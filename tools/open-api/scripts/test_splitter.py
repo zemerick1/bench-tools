@@ -17,8 +17,12 @@ if str(SCRIPTS_DIR) not in sys.path:
 from oasutil import dump_spec, normalize_servers, pointer_escape, redact_example_secrets
 from spec_fetcher import (
     _is_cert_error,
+    definition_for_category,
+    merge_oas_fragments,
+    oas_from_markdown,
     registry_entries,
     seed_local_sources,
+    sidebar_endpoints,
     specs_from_ssr_props,
 )
 from spec_splitter import assign_group, build_slice, slice_output_path, split_spec
@@ -865,6 +869,118 @@ class SpecDiscoveryTests(unittest.TestCase):
             },
         }
         self.assertEqual(specs_from_ssr_props(props)[0]["uuid"], "from-version")
+
+
+class MarkdownRebuildTests(unittest.TestCase):
+    def test_sidebar_endpoints_decode_category(self) -> None:
+        props = {
+            "sidebar": [
+                {
+                    "title": "Monitoring",
+                    "pages": [
+                        {
+                            "type": "basic",
+                            "title": "Devices",
+                            "slug": "devices",
+                            "category": "/branches/26.10/categories/reference/Monitoring",
+                            "pages": [
+                                {
+                                    "type": "endpoint",
+                                    "slug": "list-devices",
+                                    "title": "List Devices",
+                                    "category": "/branches/26.10/categories/reference/Monitoring",
+                                }
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "type": "endpoint",
+                    "slug": "list-roles",
+                    "category": "/branches/26.10/categories/reference/Roles%20%26%20Policy",
+                },
+            ]
+        }
+        self.assertEqual(
+            sidebar_endpoints(props),
+            [
+                {"slug": "list-devices", "category": "Monitoring"},
+                {"slug": "list-roles", "category": "Roles & Policy"},
+            ],
+        )
+
+    def test_category_maps_exact_suffix_single_and_unmapped(self) -> None:
+        filenames = ["roles-policy.json", "monitoring-81.json", "vlans-networks.json"]
+        self.assertEqual(definition_for_category("Roles & Policy", filenames), "roles-policy.json")
+        self.assertEqual(definition_for_category("VLANs & Networks", filenames), "vlans-networks.json")
+        self.assertEqual(definition_for_category("Monitoring", filenames), "monitoring-81.json")
+        self.assertEqual(
+            definition_for_category("HPE Networking UXI Configuration", ["hpe-networking-uxi-configuration-1.json"]),
+            "hpe-networking-uxi-configuration-1.json",
+        )
+        self.assertIsNone(definition_for_category("Nope", filenames))
+        self.assertIsNone(
+            definition_for_category("Monitoring", ["monitoring-81.json", "monitoring-82.json"])
+        )
+
+    def test_merge_fragments_unions_paths_components_and_tags(self) -> None:
+        first = {
+            "openapi": "3.0.0",
+            "info": {"title": "Monitoring", "version": "1"},
+            "servers": [{"url": "https://example.test"}],
+            "security": [{"bearer": []}],
+            "tags": [{"name": "Devices", "description": "device calls"}],
+            "paths": {
+                "/devices": {
+                    "get": {"operationId": "listDevices", "responses": {"200": {"description": "ok"}}},
+                    "parameters": [{"name": "limit", "in": "query"}],
+                }
+            },
+            "components": {"schemas": {"Device": {"type": "object"}}},
+        }
+        second = {
+            "openapi": "3.0.0",
+            "info": {"title": "Other", "version": "9"},
+            "tags": [{"name": "Devices", "description": "ignored"}, {"name": "Sites"}],
+            "paths": {
+                "/devices": {"post": {"operationId": "createDevice"}},
+                "/sites": {"get": {"operationId": "listSites"}},
+            },
+            "components": {
+                "schemas": {"Device": {"type": "object"}, "Site": {"type": "object"}},
+                "parameters": {"SiteId": {"name": "siteId", "in": "path"}},
+            },
+        }
+        conflict = {
+            "paths": {"/devices": {"get": {"operationId": "listDevicesV2"}}},
+            "components": {"schemas": {"Device": {"type": "string"}}},
+        }
+        with self.assertLogs("spec_fetcher", level="WARNING") as logs:
+            merged = merge_oas_fragments([first, second, conflict])
+        self.assertEqual(merged["info"]["title"], "Monitoring")
+        self.assertEqual(merged["servers"], [{"url": "https://example.test"}])
+        self.assertEqual(merged["security"], [{"bearer": []}])
+        self.assertEqual(set(merged["paths"]), {"/devices", "/sites"})
+        self.assertEqual(merged["paths"]["/devices"]["get"]["operationId"], "listDevices")
+        self.assertEqual(merged["paths"]["/devices"]["post"]["operationId"], "createDevice")
+        self.assertEqual(merged["paths"]["/devices"]["parameters"][0]["name"], "limit")
+        self.assertEqual(set(merged["components"]["schemas"]), {"Device", "Site"})
+        self.assertEqual(merged["components"]["schemas"]["Device"], {"type": "object"})
+        self.assertIn("SiteId", merged["components"]["parameters"])
+        self.assertEqual([tag["name"] for tag in merged["tags"]], ["Devices", "Sites"])
+        self.assertTrue(any("GET /devices" in line for line in logs.output))
+        self.assertTrue(any("components.schemas.Device" in line for line in logs.output))
+
+    def test_oas_block_from_markdown(self) -> None:
+        oas = {
+            "openapi": "3.0.0",
+            "info": {"title": "T", "version": "1"},
+            "paths": {"/x": {"get": {"responses": {"200": {"description": "ok"}}}}},
+        }
+        text = "intro\n\n```json\n" + '{"note": true}' + "\n```\n\n```json\n" + json.dumps(oas) + "\n```\n"
+        self.assertEqual(oas_from_markdown(text), oas)
+        self.assertIsNone(oas_from_markdown("no fence here"))
+        self.assertIsNone(oas_from_markdown('```json\n{"openapi": "3.0.0"}\n```'))
 
 
 if __name__ == "__main__":
