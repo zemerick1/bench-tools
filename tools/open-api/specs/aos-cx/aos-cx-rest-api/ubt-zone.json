@@ -2,12 +2,12 @@
   "openapi": "3.0.0",
   "info": {
     "title": "UBT_Zone",
-    "version": "10.16",
+    "version": "10.18",
     "description": "RESTful interface for AOS-CX switch software"
   },
   "servers": [
     {
-      "url": "https://{switchIp}/rest/v10.16",
+      "url": "https://{switchIp}/rest/v10.18",
       "description": "AOS-CX switch",
       "variables": {
         "switchIp": {
@@ -120,6 +120,14 @@
                       "description": "Failure reason. Only applicable when operational_state is 'down'.",
                       "maxLength": 64,
                       "minLength": 1
+                    },
+                    "is_backup_ip_virtual": {
+                      "type": "boolean",
+                      "description": "Indicates if the configured Backup controller IP is Virtual IP or not."
+                    },
+                    "is_primary_ip_virtual": {
+                      "type": "boolean",
+                      "description": "Indicates if the configured Primary controller IP is Virtual IP or not."
                     },
                     "name": {
                       "type": "string",
@@ -267,10 +275,11 @@
                     },
                     "switch_bootstrap_state": {
                       "type": "string",
-                      "description": " `not_started`:            bootstrap process has not started.  `bootstrapping`:          bootstrap process is on-going.  `standalone`:             device has bootstrapped with the SAC node.  `redundant`:              device has bootstrapped with the SAC and                             the Standby-SAC nodes.  `failover`:               heartbeat to the SAC node timedout and                             the device is failing over to the Standby-SAC.  `unbootstrapping`:        de-registering from the SAC and Standby-SAC nodes.",
+                      "description": " `not_started`:              bootstrap process has not started.  `virtual_ip_bootstrapping`: bootstrap process with the configured Virtual IP                              of controller is on-going.  `bootstrapping`:            bootstrap process is on-going.  `standalone`:               device has bootstrapped with the SAC node.  `redundant`:                device has bootstrapped with the SAC and                               the Standby-SAC nodes.  `failover`:                 heartbeat to the SAC node timedout and                               the device is failing over to the Standby-SAC.  `unbootstrapping`:          de-registering from the SAC and Standby-SAC nodes.",
                       "enum": [
                         "not_started",
                         "bootstrapping",
+                        "virtual_ip_bootstrapping",
                         "standalone",
                         "redundant",
                         "failover",
@@ -284,6 +293,32 @@
                       "minimum": 1
                     },
                     "ubt_uacs": {},
+                    "virtual_ip_statistics": {
+                      "type": "object",
+                      "description": "Statistics of various control plane packets exchanged between the switch and  the primary/backup controllers through configured virtual IPs.",
+                      "properties": {
+                        "string": {
+                          "type": "object",
+                          "properties": {
+                            "virtual_ip_bootstrap_rx": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Number of bootstrap packets received from the configured  virtual ip of controller."
+                            },
+                            "virtual_ip_bootstrap_tx": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Number of bootstrap packets transmitted to the configured  virtual ip of controller."
+                            },
+                            "virtual_ip_redirect_rx": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Number of redirect packets received from the configured  virtual ip of controller."
+                            }
+                          }
+                        }
+                      }
+                    },
                     "vrf": {
                       "type": "string",
                       "description": "Reference Resource: [UBT_Zone](#/UBT_Zone)<br>VRF associated with this zone."
@@ -384,25 +419,28 @@
               "items": {
                 "type": "string",
                 "enum": [
+                  "failure_reason",
+                  "sac_heartbeat_interval",
+                  "is_primary_ip_virtual",
+                  "sac_nodes",
+                  "cluster_name",
+                  "node_list",
+                  "is_backup_ip_virtual",
+                  "name",
                   "controller_nodes",
                   "controller_nodes_handshake_state",
-                  "controller_nodes_operational_role",
                   "wol_vlans",
-                  "sac_nodes",
-                  "papi_security_key",
-                  "uac_keepalive_interval",
                   "wol_bootstrap_state",
-                  "cluster_name",
-                  "bucket_map",
+                  "cluster_alias",
+                  "sac_node_statistics",
+                  "virtual_ip_statistics",
+                  "papi_security_key",
+                  "controller_nodes_operational_role",
+                  "uac_keepalive_interval",
                   "enable",
                   "switch_bootstrap_state",
-                  "sac_node_statistics",
-                  "name",
-                  "sac_heartbeat_interval",
-                  "cluster_alias",
-                  "node_list",
+                  "bucket_map",
                   "operational_state",
-                  "failure_reason",
                   "ubt_uacs"
                 ]
               }
@@ -672,6 +710,14 @@
                       "maxLength": 64,
                       "minLength": 1
                     },
+                    "is_backup_ip_virtual": {
+                      "type": "boolean",
+                      "description": "Indicates if the configured Backup controller IP is Virtual IP or not."
+                    },
+                    "is_primary_ip_virtual": {
+                      "type": "boolean",
+                      "description": "Indicates if the configured Primary controller IP is Virtual IP or not."
+                    },
                     "name": {
                       "type": "string",
                       "description": "Reference Resource: [UBT_Zone](#/UBT_Zone)<br>Zone name.",
@@ -818,10 +864,11 @@
                     },
                     "switch_bootstrap_state": {
                       "type": "string",
-                      "description": " `not_started`:            bootstrap process has not started.  `bootstrapping`:          bootstrap process is on-going.  `standalone`:             device has bootstrapped with the SAC node.  `redundant`:              device has bootstrapped with the SAC and                             the Standby-SAC nodes.  `failover`:               heartbeat to the SAC node timedout and                             the device is failing over to the Standby-SAC.  `unbootstrapping`:        de-registering from the SAC and Standby-SAC nodes.",
+                      "description": " `not_started`:              bootstrap process has not started.  `virtual_ip_bootstrapping`: bootstrap process with the configured Virtual IP                              of controller is on-going.  `bootstrapping`:            bootstrap process is on-going.  `standalone`:               device has bootstrapped with the SAC node.  `redundant`:                device has bootstrapped with the SAC and                               the Standby-SAC nodes.  `failover`:                 heartbeat to the SAC node timedout and                               the device is failing over to the Standby-SAC.  `unbootstrapping`:          de-registering from the SAC and Standby-SAC nodes.",
                       "enum": [
                         "not_started",
                         "bootstrapping",
+                        "virtual_ip_bootstrapping",
                         "standalone",
                         "redundant",
                         "failover",
@@ -835,6 +882,32 @@
                       "minimum": 1
                     },
                     "ubt_uacs": {},
+                    "virtual_ip_statistics": {
+                      "type": "object",
+                      "description": "Statistics of various control plane packets exchanged between the switch and  the primary/backup controllers through configured virtual IPs.",
+                      "properties": {
+                        "string": {
+                          "type": "object",
+                          "properties": {
+                            "virtual_ip_bootstrap_rx": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Number of bootstrap packets received from the configured  virtual ip of controller."
+                            },
+                            "virtual_ip_bootstrap_tx": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Number of bootstrap packets transmitted to the configured  virtual ip of controller."
+                            },
+                            "virtual_ip_redirect_rx": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Number of redirect packets received from the configured  virtual ip of controller."
+                            }
+                          }
+                        }
+                      }
+                    },
                     "vrf": {
                       "type": "string",
                       "description": "Reference Resource: [UBT_Zone](#/UBT_Zone)<br>VRF associated with this zone."
@@ -944,25 +1017,28 @@
               "items": {
                 "type": "string",
                 "enum": [
-                  "enable",
-                  "switch_bootstrap_state",
-                  "sac_node_statistics",
-                  "name",
-                  "sac_heartbeat_interval",
-                  "cluster_alias",
-                  "node_list",
-                  "operational_state",
                   "failure_reason",
+                  "sac_heartbeat_interval",
+                  "is_primary_ip_virtual",
+                  "sac_nodes",
+                  "cluster_name",
+                  "node_list",
+                  "is_backup_ip_virtual",
+                  "name",
                   "controller_nodes",
                   "controller_nodes_handshake_state",
-                  "controller_nodes_operational_role",
                   "wol_vlans",
-                  "sac_nodes",
-                  "papi_security_key",
-                  "uac_keepalive_interval",
                   "wol_bootstrap_state",
-                  "cluster_name",
+                  "cluster_alias",
+                  "sac_node_statistics",
+                  "virtual_ip_statistics",
+                  "papi_security_key",
+                  "controller_nodes_operational_role",
+                  "uac_keepalive_interval",
+                  "enable",
+                  "switch_bootstrap_state",
                   "bucket_map",
+                  "operational_state",
                   "ubt_uacs"
                 ]
               }

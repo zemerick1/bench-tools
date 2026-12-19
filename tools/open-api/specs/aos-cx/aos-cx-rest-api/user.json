@@ -2,12 +2,12 @@
   "openapi": "3.0.0",
   "info": {
     "title": "User",
-    "version": "10.16",
+    "version": "10.18",
     "description": "RESTful interface for AOS-CX switch software"
   },
   "servers": [
     {
-      "url": "https://{switchIp}/rest/v10.16",
+      "url": "https://{switchIp}/rest/v10.18",
       "description": "AOS-CX switch",
       "variables": {
         "switchIp": {
@@ -50,6 +50,21 @@
                       "description": "The plaintext password of the user, required for password updates when password complexity is enabled.",
                       "maxLength": 192
                     },
+                    "disable_status": {
+                      "type": "string",
+                      "description": "Status of user disablement.  `not_disabled`:                 is_disabled is not set. `disabled`:                     is_disabled is set and user has been disabled. `disable_failed_svos_prompt`:   User cannot be disabled, serviceos password-prompt is enabled `disable_failed_no_admin:       User cannot be disabled, there must be at least one administrator `disable_failed_expect_delete`: User cannot be disabled, this user is not built-in and should be deleted instead",
+                      "enum": [
+                        "not_disabled",
+                        "disabled",
+                        "disable_failed_svos_prompt",
+                        "disable_failed_expect_delete",
+                        "disable_failed_no_admin"
+                      ]
+                    },
+                    "is_disabled": {
+                      "type": "boolean",
+                      "description": "Disables a built-in user. Users that are not built-in should be deleted instead of using this column."
+                    },
                     "is_user_lockedout": {
                       "type": "boolean",
                       "description": "Indicates whether this user is currently locked out from accessing the device."
@@ -75,7 +90,7 @@
                     },
                     "password": {
                       "type": "string",
-                      "description": "SHA1 or SHA512 encrypted password of the user. If not set, it indicates that the user is created with an empty password.",
+                      "description": "Encrypted password of the user. Management interfaces like REST or CLI may accept the plaintext value for this field when writing configurations but it is ultimately stored and read as a ciphertext. If not set, it indicates that the user is created with an empty password.",
                       "maxLength": 192
                     },
                     "user_group": {
@@ -127,12 +142,14 @@
                 "type": "string",
                 "enum": [
                   "origin",
-                  "is_user_lockedout",
-                  "authorized_keys",
+                  "password",
                   "user_group",
-                  "login_failure_attempts",
+                  "is_disabled",
+                  "disable_status",
                   "name",
-                  "password"
+                  "login_failure_attempts",
+                  "is_user_lockedout",
+                  "authorized_keys"
                 ]
               }
             },
@@ -217,6 +234,10 @@
                     "description": "The plaintext password of the user, required for password updates when password complexity is enabled.",
                     "maxLength": 192
                   },
+                  "is_disabled": {
+                    "type": "boolean",
+                    "description": "Disables a built-in user. Users that are not built-in should be deleted instead of using this column."
+                  },
                   "name": {
                     "type": "string",
                     "description": "Reference Resource: [User](#/User)<br>Name of the user.",
@@ -233,7 +254,7 @@
                   },
                   "password": {
                     "type": "string",
-                    "description": "SHA1 or SHA512 encrypted password of the user. If not set, it indicates that the user is created with an empty password.",
+                    "description": "Encrypted password of the user. Management interfaces like REST or CLI may accept the plaintext value for this field when writing configurations but it is ultimately stored and read as a ciphertext. If not set, it indicates that the user is created with an empty password.",
                     "maxLength": 192
                   },
                   "user_group": {
@@ -307,6 +328,21 @@
                       "description": "The plaintext password of the user, required for password updates when password complexity is enabled.",
                       "maxLength": 192
                     },
+                    "disable_status": {
+                      "type": "string",
+                      "description": "Status of user disablement.  `not_disabled`:                 is_disabled is not set. `disabled`:                     is_disabled is set and user has been disabled. `disable_failed_svos_prompt`:   User cannot be disabled, serviceos password-prompt is enabled `disable_failed_no_admin:       User cannot be disabled, there must be at least one administrator `disable_failed_expect_delete`: User cannot be disabled, this user is not built-in and should be deleted instead",
+                      "enum": [
+                        "not_disabled",
+                        "disabled",
+                        "disable_failed_svos_prompt",
+                        "disable_failed_expect_delete",
+                        "disable_failed_no_admin"
+                      ]
+                    },
+                    "is_disabled": {
+                      "type": "boolean",
+                      "description": "Disables a built-in user. Users that are not built-in should be deleted instead of using this column."
+                    },
                     "is_user_lockedout": {
                       "type": "boolean",
                       "description": "Indicates whether this user is currently locked out from accessing the device."
@@ -332,7 +368,7 @@
                     },
                     "password": {
                       "type": "string",
-                      "description": "SHA1 or SHA512 encrypted password of the user. If not set, it indicates that the user is created with an empty password.",
+                      "description": "Encrypted password of the user. Management interfaces like REST or CLI may accept the plaintext value for this field when writing configurations but it is ultimately stored and read as a ciphertext. If not set, it indicates that the user is created with an empty password.",
                       "maxLength": 192
                     },
                     "user_group": {
@@ -392,13 +428,15 @@
               "items": {
                 "type": "string",
                 "enum": [
-                  "origin",
+                  "user_group",
+                  "is_disabled",
+                  "disable_status",
+                  "name",
+                  "login_failure_attempts",
                   "is_user_lockedout",
                   "authorized_keys",
-                  "name",
-                  "password",
-                  "user_group",
-                  "login_failure_attempts"
+                  "origin",
+                  "password"
                 ]
               }
             },
@@ -483,9 +521,13 @@
                     "description": "The plaintext password of the user, required for password updates when password complexity is enabled.",
                     "maxLength": 192
                   },
+                  "is_disabled": {
+                    "type": "boolean",
+                    "description": "Disables a built-in user. Users that are not built-in should be deleted instead of using this column."
+                  },
                   "password": {
                     "type": "string",
-                    "description": "SHA1 or SHA512 encrypted password of the user. If not set, it indicates that the user is created with an empty password.",
+                    "description": "Encrypted password of the user. Management interfaces like REST or CLI may accept the plaintext value for this field when writing configurations but it is ultimately stored and read as a ciphertext. If not set, it indicates that the user is created with an empty password.",
                     "maxLength": 192
                   }
                 },
@@ -607,9 +649,13 @@
                     "description": "The plaintext password of the user, required for password updates when password complexity is enabled.",
                     "maxLength": 192
                   },
+                  "is_disabled": {
+                    "type": "boolean",
+                    "description": "Disables a built-in user. Users that are not built-in should be deleted instead of using this column."
+                  },
                   "password": {
                     "type": "string",
-                    "description": "SHA1 or SHA512 encrypted password of the user. If not set, it indicates that the user is created with an empty password.",
+                    "description": "Encrypted password of the user. Management interfaces like REST or CLI may accept the plaintext value for this field when writing configurations but it is ultimately stored and read as a ciphertext. If not set, it indicates that the user is created with an empty password.",
                     "maxLength": 192
                   }
                 },

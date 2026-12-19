@@ -1,0 +1,729 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Feature_Set_BGP",
+    "version": "10.18",
+    "description": "RESTful interface for AOS-CX switch software"
+  },
+  "servers": [
+    {
+      "url": "https://{switchIp}/rest/v10.18",
+      "description": "AOS-CX switch",
+      "variables": {
+        "switchIp": {
+          "default": "192.0.2.1",
+          "description": "Switch management IP or hostname"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Feature_Set_BGP"
+    }
+  ],
+  "paths": {
+    "/system/feature_set_bgps": {
+      "get": {
+        "tags": [
+          "Feature_Set_BGP"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "all_instances": {
+                      "type": "boolean",
+                      "description": "Apply to all BGP neighbors across all VRFs. When true, bgp_peer_vrfs is ignored."
+                    },
+                    "bgp_peer_vrfs": {
+                      "type": "object",
+                      "description": "Reference Resource: [VRF](#/VRF)<br>Map of BGP peer IP addresses to VRF UUIDs. Ignored when all_instances is true.",
+                      "properties": {
+                        "string": {
+                          "type": "string",
+                          "description": "Reference resource URI of VRF"
+                        }
+                      }
+                    },
+                    "bgp_shutdown_coordination": {
+                      "type": "string",
+                      "description": "BGP neighbor shutdown coordination state. none: No coordination active. gshut-advertised: BGP has advertised GSHUT community, timer started. shutdown-triggered: Timer expired, BGP should shut down neighbors. shutdown-complete: BGP has completed neighbor shutdown.",
+                      "enum": [
+                        "none",
+                        "gshut-advertised",
+                        "shutdown-triggered",
+                        "shutdown-complete"
+                      ]
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "User description.",
+                      "maxLength": 255
+                    },
+                    "maintenance_status": {
+                      "type": "string",
+                      "description": "Lifecycle status: initiated, processing, in-maintenance-mode, completed.",
+                      "enum": [
+                        "initiated",
+                        "processing",
+                        "in-maintenance-mode",
+                        "completed"
+                      ]
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Feature-set name.",
+                      "maxLength": 64
+                    },
+                    "origin": {
+                      "type": "string",
+                      "description": "Built-in or user-configured feature-set.",
+                      "enum": [
+                        "built-in",
+                        "configuration"
+                      ]
+                    },
+                    "shutdown_delay_timer": {
+                      "type": "integer",
+                      "description": "Delay in seconds between GSHUT advertisement and session shutdown (0-3600). Default: 120 seconds.",
+                      "maximum": 3600,
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/304"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "attributes",
+            "in": "query",
+            "description": "Columns to display.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "bgp_shutdown_coordination",
+                  "origin",
+                  "name",
+                  "bgp_peer_vrfs",
+                  "all_instances",
+                  "shutdown_delay_timer",
+                  "description",
+                  "maintenance_status"
+                ]
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "description": "Depth to traverse.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "Select configuration, status and/or statistics. Default is all categories.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configuration",
+                "status",
+                "statistics",
+                "writable"
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter rows by attribute values.  Format: attribute:value",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Count the number of rows found.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Entity-tag value for representation comparison (see RFC 7232 - Conditional Requests - section 3.2)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Feature_Set_BGP"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "all_instances": {
+                    "type": "boolean",
+                    "description": "Apply to all BGP neighbors across all VRFs. When true, bgp_peer_vrfs is ignored."
+                  },
+                  "bgp_peer_vrfs": {
+                    "type": "object",
+                    "description": "Reference Resource: [VRF](#/VRF)<br>Map of BGP peer IP addresses to VRF UUIDs. Ignored when all_instances is true.",
+                    "properties": {
+                      "string": {
+                        "type": "string",
+                        "description": "Reference resource URI of VRF"
+                      }
+                    }
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "User description.",
+                    "maxLength": 255
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Feature-set name.",
+                    "maxLength": 64
+                  },
+                  "origin": {
+                    "type": "string",
+                    "description": "Built-in or user-configured feature-set.",
+                    "enum": [
+                      "built-in",
+                      "configuration"
+                    ]
+                  },
+                  "shutdown_delay_timer": {
+                    "type": "integer",
+                    "description": "Delay in seconds between GSHUT advertisement and session shutdown (0-3600). Default: 120 seconds.",
+                    "maximum": 3600,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/system/feature_set_bgps/{Feature_Set_BGP.name}": {
+      "get": {
+        "tags": [
+          "Feature_Set_BGP"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "all_instances": {
+                      "type": "boolean",
+                      "description": "Apply to all BGP neighbors across all VRFs. When true, bgp_peer_vrfs is ignored."
+                    },
+                    "bgp_peer_vrfs": {
+                      "type": "object",
+                      "description": "Reference Resource: [VRF](#/VRF)<br>Map of BGP peer IP addresses to VRF UUIDs. Ignored when all_instances is true.",
+                      "properties": {
+                        "string": {
+                          "type": "string",
+                          "description": "Reference resource URI of VRF"
+                        }
+                      }
+                    },
+                    "bgp_shutdown_coordination": {
+                      "type": "string",
+                      "description": "BGP neighbor shutdown coordination state. none: No coordination active. gshut-advertised: BGP has advertised GSHUT community, timer started. shutdown-triggered: Timer expired, BGP should shut down neighbors. shutdown-complete: BGP has completed neighbor shutdown.",
+                      "enum": [
+                        "none",
+                        "gshut-advertised",
+                        "shutdown-triggered",
+                        "shutdown-complete"
+                      ]
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "User description.",
+                      "maxLength": 255
+                    },
+                    "maintenance_status": {
+                      "type": "string",
+                      "description": "Lifecycle status: initiated, processing, in-maintenance-mode, completed.",
+                      "enum": [
+                        "initiated",
+                        "processing",
+                        "in-maintenance-mode",
+                        "completed"
+                      ]
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Feature-set name.",
+                      "maxLength": 64
+                    },
+                    "origin": {
+                      "type": "string",
+                      "description": "Built-in or user-configured feature-set.",
+                      "enum": [
+                        "built-in",
+                        "configuration"
+                      ]
+                    },
+                    "shutdown_delay_timer": {
+                      "type": "integer",
+                      "description": "Delay in seconds between GSHUT advertisement and session shutdown (0-3600). Default: 120 seconds.",
+                      "maximum": 3600,
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/304"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Feature_Set_BGP.name",
+            "in": "path",
+            "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Feature-set name.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "attributes",
+            "in": "query",
+            "description": "Columns to display.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "all_instances",
+                  "shutdown_delay_timer",
+                  "description",
+                  "maintenance_status",
+                  "bgp_shutdown_coordination",
+                  "origin",
+                  "name",
+                  "bgp_peer_vrfs"
+                ]
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "description": "Depth to traverse.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "Select configuration, status and/or statistics. Default is all categories.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configuration",
+                "status",
+                "statistics",
+                "writable"
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter rows by attribute values.  Format: attribute:value",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Count the number of rows found.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Entity-tag value for representation comparison (see RFC 7232 - Conditional Requests - section 3.2)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Feature_Set_BGP"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "all_instances": {
+                    "type": "boolean",
+                    "description": "Apply to all BGP neighbors across all VRFs. When true, bgp_peer_vrfs is ignored."
+                  },
+                  "bgp_peer_vrfs": {
+                    "type": "object",
+                    "description": "Reference Resource: [VRF](#/VRF)<br>Map of BGP peer IP addresses to VRF UUIDs. Ignored when all_instances is true.",
+                    "properties": {
+                      "string": {
+                        "type": "string",
+                        "description": "Reference resource URI of VRF"
+                      }
+                    }
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "User description.",
+                    "maxLength": 255
+                  },
+                  "shutdown_delay_timer": {
+                    "type": "integer",
+                    "description": "Delay in seconds between GSHUT advertisement and session shutdown (0-3600). Default: 120 seconds.",
+                    "maximum": 3600,
+                    "minimum": 0
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Feature_Set_BGP.name",
+            "in": "path",
+            "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Feature-set name.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Feature_Set_BGP"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Feature_Set_BGP.name",
+            "in": "path",
+            "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Feature-set name.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Feature_Set_BGP"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "all_instances": {
+                    "type": "boolean",
+                    "description": "Apply to all BGP neighbors across all VRFs. When true, bgp_peer_vrfs is ignored."
+                  },
+                  "bgp_peer_vrfs": {
+                    "type": "object",
+                    "description": "Reference Resource: [VRF](#/VRF)<br>Map of BGP peer IP addresses to VRF UUIDs. Ignored when all_instances is true.",
+                    "properties": {
+                      "string": {
+                        "type": "string",
+                        "description": "Reference resource URI of VRF"
+                      }
+                    }
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "User description.",
+                    "maxLength": 255
+                  },
+                  "shutdown_delay_timer": {
+                    "type": "integer",
+                    "description": "Delay in seconds between GSHUT advertisement and session shutdown (0-3600). Default: 120 seconds.",
+                    "maximum": 3600,
+                    "minimum": 0
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Feature_Set_BGP.name",
+            "in": "path",
+            "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Feature-set name.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "304": {
+        "description": "Not Modified"
+      },
+      "400": {
+        "description": "Bad Request"
+      },
+      "401": {
+        "description": "Unauthorized"
+      },
+      "403": {
+        "description": "Forbidden"
+      },
+      "404": {
+        "description": "Not Found"
+      },
+      "415": {
+        "description": "Unsupported Media Type"
+      },
+      "500": {
+        "description": "Internal Server Error"
+      },
+      "501": {
+        "description": "Not Implemented"
+      },
+      "503": {
+        "description": "Service Unavailable"
+      }
+    }
+  }
+}

@@ -2,12 +2,12 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Configuration",
-    "version": "10.16",
+    "version": "10.18",
     "description": "RESTful interface for AOS-CX switch software"
   },
   "servers": [
     {
-      "url": "https://{switchIp}/rest/v10.16",
+      "url": "https://{switchIp}/rest/v10.18",
       "description": "AOS-CX switch",
       "variables": {
         "switchIp": {
@@ -165,7 +165,17 @@
           "500": {
             "description": "Internal Server Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "skip_checkpoint",
+            "in": "query",
+            "description": "If set to true, skips creating a checkpoint from running config when acknowledging the auto-checkpoint timer. Defaults to false.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ]
       },
       "post": {
         "description": "Set the auto-checkpoint timer interval.<br><br>  This URI is not supported by Notifications or NAE.",
@@ -335,7 +345,7 @@
         ]
       },
       "put": {
-        "description": "Upload a new configuration using JSON format.<br><br>  This URI is not supported by Notifications or NAE.",
+        "description": "Upload a new configuration using JSON or base64 encoded CLI format.<br><br>  This URI is not supported by Notifications or NAE.",
         "summary": "Upload a new configuration",
         "tags": [
           "Configuration"
@@ -347,6 +357,16 @@
                 "properties": {
                   "configuration": {
                     "description": "Configuration content in JSON format",
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "properties": {
+                  "configuration": {
+                    "description": "Configuration content in base64 encoded CLI format",
                     "type": "object"
                   }
                 }
@@ -387,6 +407,18 @@
               ]
             },
             "required": true
+          },
+          {
+            "name": "operation",
+            "in": "query",
+            "description": "Operation to perform when uploading the configuration (Applies to CLI format only). Possible values are 'replace' or 'merge'",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "replace",
+                "merge"
+              ]
+            }
           }
         ]
       }
@@ -610,13 +642,9 @@
           {
             "name": "local-config",
             "in": "path",
-            "description": "Configuration name",
+            "description": "Configuration name 'running-config', 'startup-config' or a local existing checkpoint name",
             "schema": {
-              "type": "string",
-              "enum": [
-                "running-config",
-                "startup-config"
-              ]
+              "type": "string"
             },
             "required": true
           },
@@ -637,7 +665,8 @@
               "type": "string",
               "enum": [
                 "json",
-                "cli"
+                "cli",
+                "checkpoint"
               ]
             },
             "required": true

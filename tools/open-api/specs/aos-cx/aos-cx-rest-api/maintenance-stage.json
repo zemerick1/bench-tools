@@ -1,0 +1,719 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Maintenance_Stage",
+    "version": "10.18",
+    "description": "RESTful interface for AOS-CX switch software"
+  },
+  "servers": [
+    {
+      "url": "https://{switchIp}/rest/v10.18",
+      "description": "AOS-CX switch",
+      "variables": {
+        "switchIp": {
+          "default": "192.0.2.1",
+          "description": "Switch management IP or hostname"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Maintenance_Stage"
+    }
+  ],
+  "paths": {
+    "/system/maintenance_mode_profiles/{Maintenance_Mode_Profile.name}/stages": {
+      "get": {
+        "tags": [
+          "Maintenance_Stage"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "description": {
+                      "type": "string",
+                      "description": "Internal: Optional description of this stage. System-managed, typically auto-generated based on parent node profile.",
+                      "maxLength": 255
+                    },
+                    "feature_set_bgp": {
+                      "type": "array",
+                      "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Set of Feature_Set_BGP UUIDs to be executed during this stage. Each BGP feature-set specifies BGP neighbor sessions for graceful shutdown maintenance. Feature-sets are executed in parallel (unordered) within the stage. Maximum 10 BGP feature-sets per stage to bound operational complexity. Weak reference: Feature-sets can be deleted independently of stages. BGP maintenance uses GSHUT community (65535:0) followed by session teardown after shutdown_delay_timer.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 10
+                    },
+                    "feature_set_ospf": {
+                      "type": "array",
+                      "description": "Reference Resource: [Feature_Set_OSPF](#/Feature_Set_OSPF)<br>Set of Feature_Set_OSPF UUIDs to be executed during this stage. Each OSPF feature-set specifies OSPF processes for max-metric maintenance operations. Feature-sets are executed in parallel (unordered) within the stage. Maximum 10 OSPF feature-sets per stage to bound operational complexity. Weak reference: Feature-sets can be deleted independently of stages. OSPF maintenance uses max-metric (0xFFFF) LSA advertisement for instant traffic redirection. Supports all 4 OSPF variants: OSPFv2, OSPFv3, OSPFv3-AF-IPv4, OSPFv3-AF-IPv6.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 10
+                    },
+                    "persistence": {
+                      "type": "string",
+                      "description": "Internal: Determines the persistence behavior of this stage. persistent - Stage configuration survives system reboots. volatile - Stage configuration is lost on system reboot. System-managed based on parent node profile configuration.",
+                      "enum": [
+                        "persistent",
+                        "volatile"
+                      ]
+                    },
+                    "stage_delay": {
+                      "type": "integer",
+                      "description": "Internal: Delay in seconds before proceeding to the next stage. Currently always 0 (single stage, no delay needed). Reserved for future multi-stage sequential execution.",
+                      "maximum": 300,
+                      "minimum": 0
+                    },
+                    "stage_id": {
+                      "type": "integer",
+                      "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated."
+                    }
+                  },
+                  "required": [
+                    "stage_id"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/304"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Maintenance_Mode_Profile.name",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "attributes",
+            "in": "query",
+            "description": "Columns to display.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "persistence",
+                  "stage_delay",
+                  "feature_set_bgp",
+                  "feature_set_ospf",
+                  "description"
+                ]
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "description": "Depth to traverse.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "Select configuration, status and/or statistics. Default is all categories.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configuration",
+                "status",
+                "statistics",
+                "writable"
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter rows by attribute values.  Format: attribute:value",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Count the number of rows found.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Entity-tag value for representation comparison (see RFC 7232 - Conditional Requests - section 3.2)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Maintenance_Stage"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "feature_set_bgp": {
+                    "type": "array",
+                    "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Set of Feature_Set_BGP UUIDs to be executed during this stage. Each BGP feature-set specifies BGP neighbor sessions for graceful shutdown maintenance. Feature-sets are executed in parallel (unordered) within the stage. Maximum 10 BGP feature-sets per stage to bound operational complexity. Weak reference: Feature-sets can be deleted independently of stages. BGP maintenance uses GSHUT community (65535:0) followed by session teardown after shutdown_delay_timer.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 10
+                  },
+                  "feature_set_ospf": {
+                    "type": "array",
+                    "description": "Reference Resource: [Feature_Set_OSPF](#/Feature_Set_OSPF)<br>Set of Feature_Set_OSPF UUIDs to be executed during this stage. Each OSPF feature-set specifies OSPF processes for max-metric maintenance operations. Feature-sets are executed in parallel (unordered) within the stage. Maximum 10 OSPF feature-sets per stage to bound operational complexity. Weak reference: Feature-sets can be deleted independently of stages. OSPF maintenance uses max-metric (0xFFFF) LSA advertisement for instant traffic redirection. Supports all 4 OSPF variants: OSPFv2, OSPFv3, OSPFv3-AF-IPv4, OSPFv3-AF-IPv6.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 10
+                  },
+                  "stage_id": {
+                    "type": "integer",
+                    "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated."
+                  }
+                },
+                "required": [
+                  "stage_id"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Maintenance_Mode_Profile.name",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      }
+    },
+    "/system/maintenance_mode_profiles/{Maintenance_Mode_Profile.name}/stages/{Maintenance_Stage.stage_id}": {
+      "get": {
+        "tags": [
+          "Maintenance_Stage"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "description": {
+                      "type": "string",
+                      "description": "Internal: Optional description of this stage. System-managed, typically auto-generated based on parent node profile.",
+                      "maxLength": 255
+                    },
+                    "feature_set_bgp": {
+                      "type": "array",
+                      "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Set of Feature_Set_BGP UUIDs to be executed during this stage. Each BGP feature-set specifies BGP neighbor sessions for graceful shutdown maintenance. Feature-sets are executed in parallel (unordered) within the stage. Maximum 10 BGP feature-sets per stage to bound operational complexity. Weak reference: Feature-sets can be deleted independently of stages. BGP maintenance uses GSHUT community (65535:0) followed by session teardown after shutdown_delay_timer.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 10
+                    },
+                    "feature_set_ospf": {
+                      "type": "array",
+                      "description": "Reference Resource: [Feature_Set_OSPF](#/Feature_Set_OSPF)<br>Set of Feature_Set_OSPF UUIDs to be executed during this stage. Each OSPF feature-set specifies OSPF processes for max-metric maintenance operations. Feature-sets are executed in parallel (unordered) within the stage. Maximum 10 OSPF feature-sets per stage to bound operational complexity. Weak reference: Feature-sets can be deleted independently of stages. OSPF maintenance uses max-metric (0xFFFF) LSA advertisement for instant traffic redirection. Supports all 4 OSPF variants: OSPFv2, OSPFv3, OSPFv3-AF-IPv4, OSPFv3-AF-IPv6.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 10
+                    },
+                    "persistence": {
+                      "type": "string",
+                      "description": "Internal: Determines the persistence behavior of this stage. persistent - Stage configuration survives system reboots. volatile - Stage configuration is lost on system reboot. System-managed based on parent node profile configuration.",
+                      "enum": [
+                        "persistent",
+                        "volatile"
+                      ]
+                    },
+                    "stage_delay": {
+                      "type": "integer",
+                      "description": "Internal: Delay in seconds before proceeding to the next stage. Currently always 0 (single stage, no delay needed). Reserved for future multi-stage sequential execution.",
+                      "maximum": 300,
+                      "minimum": 0
+                    },
+                    "stage_id": {
+                      "type": "integer",
+                      "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated."
+                    }
+                  },
+                  "required": [
+                    "stage_id"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/304"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Maintenance_Mode_Profile.name",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "Maintenance_Stage.stage_id",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "attributes",
+            "in": "query",
+            "description": "Columns to display.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "persistence",
+                  "stage_delay",
+                  "feature_set_bgp",
+                  "feature_set_ospf",
+                  "description"
+                ]
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "description": "Depth to traverse.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "Select configuration, status and/or statistics. Default is all categories.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configuration",
+                "status",
+                "statistics",
+                "writable"
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter rows by attribute values.  Format: attribute:value",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Count the number of rows found.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Entity-tag value for representation comparison (see RFC 7232 - Conditional Requests - section 3.2)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Maintenance_Stage"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "feature_set_bgp": {
+                    "type": "array",
+                    "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Set of Feature_Set_BGP UUIDs to be executed during this stage. Each BGP feature-set specifies BGP neighbor sessions for graceful shutdown maintenance. Feature-sets are executed in parallel (unordered) within the stage. Maximum 10 BGP feature-sets per stage to bound operational complexity. Weak reference: Feature-sets can be deleted independently of stages. BGP maintenance uses GSHUT community (65535:0) followed by session teardown after shutdown_delay_timer.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 10
+                  },
+                  "feature_set_ospf": {
+                    "type": "array",
+                    "description": "Reference Resource: [Feature_Set_OSPF](#/Feature_Set_OSPF)<br>Set of Feature_Set_OSPF UUIDs to be executed during this stage. Each OSPF feature-set specifies OSPF processes for max-metric maintenance operations. Feature-sets are executed in parallel (unordered) within the stage. Maximum 10 OSPF feature-sets per stage to bound operational complexity. Weak reference: Feature-sets can be deleted independently of stages. OSPF maintenance uses max-metric (0xFFFF) LSA advertisement for instant traffic redirection. Supports all 4 OSPF variants: OSPFv2, OSPFv3, OSPFv3-AF-IPv4, OSPFv3-AF-IPv6.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 10
+                  },
+                  "stage_id": {
+                    "type": "integer",
+                    "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated."
+                  }
+                },
+                "required": [
+                  "stage_id"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Maintenance_Mode_Profile.name",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "Maintenance_Stage.stage_id",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Maintenance_Stage"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Maintenance_Mode_Profile.name",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "Maintenance_Stage.stage_id",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Maintenance_Stage"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "feature_set_bgp": {
+                    "type": "array",
+                    "description": "Reference Resource: [Feature_Set_BGP](#/Feature_Set_BGP)<br>Set of Feature_Set_BGP UUIDs to be executed during this stage. Each BGP feature-set specifies BGP neighbor sessions for graceful shutdown maintenance. Feature-sets are executed in parallel (unordered) within the stage. Maximum 10 BGP feature-sets per stage to bound operational complexity. Weak reference: Feature-sets can be deleted independently of stages. BGP maintenance uses GSHUT community (65535:0) followed by session teardown after shutdown_delay_timer.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 10
+                  },
+                  "feature_set_ospf": {
+                    "type": "array",
+                    "description": "Reference Resource: [Feature_Set_OSPF](#/Feature_Set_OSPF)<br>Set of Feature_Set_OSPF UUIDs to be executed during this stage. Each OSPF feature-set specifies OSPF processes for max-metric maintenance operations. Feature-sets are executed in parallel (unordered) within the stage. Maximum 10 OSPF feature-sets per stage to bound operational complexity. Weak reference: Feature-sets can be deleted independently of stages. OSPF maintenance uses max-metric (0xFFFF) LSA advertisement for instant traffic redirection. Supports all 4 OSPF variants: OSPFv2, OSPFv3, OSPFv3-AF-IPv4, OSPFv3-AF-IPv6.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 10
+                  },
+                  "stage_id": {
+                    "type": "integer",
+                    "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated."
+                  }
+                },
+                "required": [
+                  "stage_id"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Maintenance_Mode_Profile.name",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "Maintenance_Stage.stage_id",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "304": {
+        "description": "Not Modified"
+      },
+      "400": {
+        "description": "Bad Request"
+      },
+      "401": {
+        "description": "Unauthorized"
+      },
+      "403": {
+        "description": "Forbidden"
+      },
+      "404": {
+        "description": "Not Found"
+      },
+      "415": {
+        "description": "Unsupported Media Type"
+      },
+      "500": {
+        "description": "Internal Server Error"
+      },
+      "501": {
+        "description": "Not Implemented"
+      },
+      "503": {
+        "description": "Service Unavailable"
+      }
+    }
+  }
+}

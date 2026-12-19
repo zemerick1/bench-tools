@@ -166,6 +166,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/search"
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -218,7 +221,7 @@
             "$ref": "#/components/parameters/site-id"
           },
           {
-            "$ref": "#/components/parameters/trendsFilterswitch"
+            "$ref": "#/components/parameters/trendsFilter"
           }
         ],
         "summary": "Get Top-N Switch interface trends",
@@ -350,7 +353,7 @@
             "$ref": "#/components/parameters/site-id"
           },
           {
-            "$ref": "#/components/parameters/trendsFilterswitch"
+            "$ref": "#/components/parameters/trendsFilter"
           }
         ],
         "summary": "Get hardware trends for a Switch",
@@ -448,7 +451,7 @@
             "$ref": "#/components/parameters/uplink"
           },
           {
-            "$ref": "#/components/parameters/trendsFilterswitch"
+            "$ref": "#/components/parameters/trendsFilter"
           }
         ],
         "summary": "Get interface trends for a Switch",
@@ -499,7 +502,7 @@
             "required": false,
             "description": "Denotes the number of interfaces that needs to be fetched. Fetches all by default.",
             "schema": {
-              "$ref": "#/components/schemas/LimitParamswitch"
+              "$ref": "#/components/schemas/LimitParam"
             },
             "example": "100"
           },
@@ -519,7 +522,7 @@
             "required": false,
             "description": "OData Version 4.0 filter string (limited functionality). Supports only 'and' conjunction ('or' and 'not' are NOT supported). Supported fields and operators are in the below given table.\n\n| Field | Operators |\n| --------- | -------- |\n| `name` | `eq` and `in` |\n| `speed` | `eq` and `in` |\n| `status` | `eq` and `in` |\n| `connector` | `eq` and `in` |\n| `duplex` | `eq` and `in` |\n| `lag` | `eq` and `in` |\n| `vlanmode` | `eq` and `in` |\n| `neighbourFamily` | `eq` and `in` |\n| `neighbourFunction` | `eq` and `in` |\n| `poeClass` | `eq` and `in` |\n| `poeStatus` | `eq` and `in` |\n| `operStatus` | `eq` and `in` |\n\n**The operators are implemented as follows:**\n\n* `eq`: Only values exactly matching the given value are returned.\n\n* `in`: Only values present in the given list are returned.\n\n",
             "schema": {
-              "$ref": "#/components/schemas/Filterswitch"
+              "$ref": "#/components/schemas/Filter"
             },
             "example": "speed eq '100000' and duplex in ('Full', 'Half')"
           },
@@ -532,7 +535,7 @@
             "required": false,
             "description": "Comma separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted the default direction is ascending.\n\nSupported fields are port, speed, neighbour, neighbourFamily, nativeVlan, neighbourRole, alias, connector, lag, vlanMode, poeClass, ipv4 and mtu. Default sort by name.\n",
             "schema": {
-              "$ref": "#/components/schemas/Sortswitch"
+              "$ref": "#/components/schemas/Sort"
             },
             "example": "lag ASC"
           }
@@ -613,6 +616,101 @@
         ]
       }
     },
+    "/network-monitoring/v1/switches/{serial-number}/update-port": {
+      "post": {
+        "tags": [
+          "Switch"
+        ],
+        "summary": "Update switch port operation",
+        "description": "Marks or unmarks one or more switch ports as critical. The operation is applied to the port names listed in `ports`; The service resolves the corresponding member serial numbers and device type using the switch serial number.\n\n**Supported Operation:**\n\n| `operation` | Description |\n|-------------|-------------|\n| `CRITICAL_PORT` | Mark or unmark ports as critical. |\n\n**Supported Actions:**\n\n| `action` | Description |\n|----------|-------------|\n| `ADD` | Mark the specified ports with the critical operation. |\n| `REMOVE` | Remove the critical designation from the specified ports. |\n",
+        "operationId": "updateSwitchPortOperationV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/serial-number"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/PortUpdateSuccessResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/SwitchNotFoundResponse"
+          },
+          "415": {
+            "description": "Unsupported Media Type. The request Content-Type is not `application/json`.\n",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/XRateLimitLimit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/XRateLimitRemaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/XRateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsupportedMediaTypeError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "Service unavailable.\n",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/XRateLimitLimit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/XRateLimitRemaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/XRateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailableErrorswitch"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ]
+      }
+    },
     "/network-monitoring/v1/switches/{serial-number}/vlans": {
       "get": {
         "tags": [
@@ -628,7 +726,7 @@
             "required": false,
             "description": "Denotes the number of vlans that needs to be fetched. Fetches all by default.",
             "schema": {
-              "$ref": "#/components/schemas/LimitParamswitch"
+              "$ref": "#/components/schemas/LimitParam"
             },
             "example": "100"
           },
@@ -648,7 +746,7 @@
             "required": false,
             "description": "OData Version 4.0 filter string (limited functionality). Supports only 'and' conjunction ('or' and 'not' are NOT supported). Supported fields and operators are in the below given table.\n\n| Field | Operators |\n| --------- | -------- |\n| `status` | `eq` and `in` |\n| `voice` | `eq` and `in` |\n| `type` | `eq` and `in` |\n\n**The operators are implemented as follows:**\n\n* `eq`: Only values exactly matching the given value are returned.\n\n* `in`: Only values present in the given list are returned.\n\n",
             "schema": {
-              "$ref": "#/components/schemas/Filterswitch"
+              "$ref": "#/components/schemas/Filter"
             },
             "example": "status in ('Up') and voice in ('Disabled')"
           },
@@ -661,7 +759,7 @@
             "required": false,
             "description": "Comma separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted the default direction is ascending.\n\nSupported fields are name, id, status, type, ipv4. Default sort by id.\n",
             "schema": {
-              "$ref": "#/components/schemas/Sortswitch"
+              "$ref": "#/components/schemas/Sort"
             },
             "example": "status ASC"
           }
@@ -1072,7 +1170,7 @@
           "httpStatusCode"
         ]
       },
-      "Filterswitch": {
+      "Filter": {
         "type": "string",
         "format": "const",
         "maxLength": 256
@@ -1249,7 +1347,7 @@
             }
           },
           {
-            "$ref": "#/components/schemas/PaginationResponsePropertiesswitch"
+            "$ref": "#/components/schemas/PaginationResponseProperties"
           }
         ]
       },
@@ -1350,7 +1448,7 @@
           }
         }
       },
-      "LimitParamswitch": {
+      "LimitParam": {
         "type": "integer",
         "format": "int32",
         "minimum": 0,
@@ -1362,7 +1460,7 @@
       },
       "NotFoundError": {
         "type": "object",
-        "description": "Not Found error details returned from the server.\n",
+        "description": "Not found error details returned from the server.",
         "required": [
           "httpStatusCode",
           "errorCode",
@@ -1374,24 +1472,29 @@
             "type": "integer",
             "minimum": 404,
             "maximum": 404,
-            "description": "HTTP status code.\n",
-            "example": 404
+            "description": "The HTTP status code.",
+            "examples": [
+              404
+            ]
           },
           "errorCode": {
             "type": "string",
-            "format": "const",
             "enum": [
-              "HPE_GL_ERROR_NOT_FOUND"
+              "HPE_GL_NETWORK_MONITORING_DEVICE_NOT_FOUND",
+              "HPE_GL_NETWORK_MONITORING_NEIGHBOUR_NOT_FOUND",
+              "HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND"
             ],
-            "description": "* A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.\n* For more details regarding error please refer to error message\n",
-            "example": "HPE_GL_ERROR_NOT_FOUND",
-            "maxLength": 256
+            "description": "* A unique, machine-friendly, but human-readable identifier for the error. It has the prefix HPE_GL_.\n* `HPE_GL_NETWORK_MONITORING_DEVICE_NOT_FOUND` - no device matches the supplied serial-number.\n* `HPE_GL_NETWORK_MONITORING_NEIGHBOUR_NOT_FOUND` - no device matches the supplied neighbour-serial-number.\n* `HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND` - both devices exist but no link is recorded between them.\n* For more details regarding the error please refer to the error message",
+            "maxLength": 256,
+            "examples": [
+              "HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND"
+            ]
           },
           "message": {
-            "$ref": "#/components/schemas/ErrorMessageswitch"
+            "$ref": "#/components/schemas/ErrorMessage"
           },
           "debugId": {
-            "$ref": "#/components/schemas/DebugIdswitch"
+            "$ref": "#/components/schemas/DebugId"
           }
         }
       },
@@ -1403,7 +1506,7 @@
           0
         ]
       },
-      "PaginationResponsePropertiesswitch": {
+      "PaginationResponseProperties": {
         "type": "object",
         "required": [
           "count",
@@ -1435,6 +1538,151 @@
           }
         }
       },
+      "PortUpdateItem": {
+        "type": "object",
+        "description": "Result of a port update operation for a single switch.\n",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Outcome of the operation.\n",
+            "examples": [
+              "SUCCESSFUL",
+              "FAILED"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Additional details about the result. This field may be `null` for successful operations and populated on failure.\n",
+            "examples": [
+              "operation is not supported",
+              null
+            ]
+          },
+          "ports": {
+            "type": "array",
+            "description": "Current state of each port after the operation.\n",
+            "items": {
+              "$ref": "#/components/schemas/PortUpdatePerPortResult"
+            }
+          }
+        }
+      },
+      "PortUpdatePerPortResult": {
+        "type": "object",
+        "description": "State of a single port after a port update operation.\n",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Port name.\n",
+            "examples": [
+              "1/1/1"
+            ]
+          },
+          "isCritical": {
+            "type": "boolean",
+            "description": "Indicates whether the port is currently marked as critical.\n",
+            "examples": [
+              true
+            ]
+          }
+        }
+      },
+      "PortUpdateRequest": {
+        "type": "object",
+        "description": "Request body for updating a switch port operation (e.g. mark/unmark ports as critical).\n",
+        "required": [
+          "action",
+          "operation",
+          "ports"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "The action to perform on the specified ports.\n",
+            "enum": [
+              "ADD",
+              "REMOVE"
+            ],
+            "examples": [
+              "ADD"
+            ]
+          },
+          "operation": {
+            "type": "string",
+            "description": "The port operation type.\n",
+            "enum": [
+              "CRITICAL_PORT"
+            ],
+            "examples": [
+              "CRITICAL_PORT"
+            ]
+          },
+          "ports": {
+            "type": "array",
+            "description": "List of port names to apply the operation to. Member serial numbers are resolved by the service.\n",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "examples": [
+                "1/1/1"
+              ]
+            },
+            "examples": [
+              [
+                "1/1/1"
+              ]
+            ]
+          }
+        }
+      },
+      "PortUpdateResponse": {
+        "type": "object",
+        "description": "Response returned after a port update operation.\n",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "Aggregate result for the requested switch or logical stack. Individual port results are reported in the nested `ports` array.\n",
+            "items": {
+              "$ref": "#/components/schemas/PortUpdateItem"
+            }
+          },
+          "type": {
+            "type": "string",
+            "description": "Resource type identifier.\n",
+            "examples": [
+              "network-monitoring/switch-port-operation"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "description": "Number of result sets returned.\n",
+            "examples": [
+              1
+            ]
+          }
+        },
+        "examples": [
+          {
+            "type": "network-monitoring/switch-port-operation",
+            "count": 1,
+            "items": [
+              {
+                "status": "SUCCESSFUL",
+                "message": null,
+                "ports": [
+                  {
+                    "name": "1/1/1",
+                    "isCritical": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "Sample": {
         "type": "object",
         "description": "Sample list for the trends.",
@@ -1465,14 +1713,45 @@
       "SerialNumber": {
         "type": "string",
         "format": "const",
-        "maxLength": 16,
-        "description": "The device serial number.\n",
         "example": "AP00000001"
       },
-      "SerialNumberswitch": {
-        "type": "string",
-        "format": "const",
-        "example": "AP00000001"
+      "ServiceUnavailableErrorswitch": {
+        "type": "object",
+        "description": "Service unavailable error details returned from the server.",
+        "required": [
+          "httpStatusCode",
+          "errorCode",
+          "message",
+          "debugId"
+        ],
+        "properties": {
+          "httpStatusCode": {
+            "type": "integer",
+            "minimum": 503,
+            "maximum": 503,
+            "examples": [
+              503
+            ],
+            "description": "The HTTP status code."
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "HPE_GL_NETWORK_MONITORING_SERVICE_UNAVAILABLE"
+            ],
+            "description": "* A unique, machine-friendly, but human-readable identifier for the error. It has the prefix HPE_GL_.\n* For more details regarding the error please refer to the error message.",
+            "examples": [
+              "HPE_GL_NETWORK_MONITORING_SERVICE_UNAVAILABLE"
+            ],
+            "maxLength": 256
+          },
+          "message": {
+            "$ref": "#/components/schemas/ErrorMessageswitch"
+          },
+          "debugId": {
+            "$ref": "#/components/schemas/DebugIdswitch"
+          }
+        }
       },
       "SiteId": {
         "type": "string",
@@ -1487,7 +1766,7 @@
         "maxLength": 128,
         "example": "24833497"
       },
-      "Sortswitch": {
+      "Sort": {
         "type": "string",
         "format": "const",
         "maxLength": 256
@@ -1558,69 +1837,81 @@
           }
         }
       },
+      "StackPortLink": {
+        "type": "object",
+        "description": "Details of a port link within the stack.",
+        "properties": {
+          "serial": {
+            "type": "string",
+            "description": "Serial number of the switch.",
+            "examples": [
+              "CN31HKZ0CN"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the stack port.",
+            "examples": [
+              "GigabitEthernet1/0/1"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "Operational status of the stack port.",
+            "examples": [
+              "Connected"
+            ]
+          },
+          "peerPort": {
+            "type": "string",
+            "description": "Name of the connected peer port.",
+            "examples": [
+              "GigabitEthernet1/0/24"
+            ]
+          },
+          "peerMemberId": {
+            "type": "integer",
+            "description": "Member ID of the peer switch in the stack.",
+            "examples": [
+              2
+            ]
+          },
+          "speed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Speed of the stack port in bits per second (bps).",
+            "examples": [
+              10000000000
+            ]
+          },
+          "errorReason": {
+            "type": "string",
+            "description": "Reason for any error on the stack port. The value is NO_ERROR when there is no error.",
+            "examples": [
+              "NO_ERROR"
+            ]
+          }
+        }
+      },
       "StackPortLinks": {
         "type": "object",
         "description": "Details of the stack port links for a switch.",
-        "example": {
-          "serialNumber": "CN31HKZ0CN",
-          "links": [
-            {
-              "name": "GigabitEthernet1/0/1",
-              "index": 1,
-              "alias": "GE1",
-              "status": "Up",
-              "errorReason": null,
-              "description": "Uplink to Core Switch",
-              "adminStatus": "Up",
-              "operStatus": "Up",
-              "mtu": 1500,
-              "speed": 1000,
-              "connector": "RJ45",
-              "duplex": "Full",
-              "lag": null,
-              "vlanMode": "Access",
-              "allowedVlans": [
-                "VLAN10",
-                "VLAN20"
-              ],
-              "allowedVlanIds": [
-                10,
-                20
-              ],
-              "nativeVlan": 1,
-              "poeStatus": "Enabled",
-              "poeClass": "Class4",
-              "portAlignment": "Aligned",
-              "serialNumber": "CN31HKZ0CN",
-              "peerPort": "GigabitEthernet1/0/24",
-              "peerMemberId": 2,
-              "uplink": true,
-              "type": "GigabitEthernet",
-              "portError": [],
-              "module": "1",
-              "neighbour": "CoreSwitch",
-              "neighbourPort": "GigabitEthernet1/0/24",
-              "neighbourFamily": "Aruba",
-              "neighbourFunction": "Core",
-              "neighbourRole": "Core Switch",
-              "neighbourHealth": "Good",
-              "neighbourSerial": "CN32HKZ0DN",
-              "neighbourType": "Switch",
-              "isMultipleNeighbourClients": false,
-              "transceiverType": "SFP",
-              "transceiverSerial": "SFP123456",
-              "transceiverModel": "SFP-1G-LX",
-              "transceiverProductNumber": "J4859C",
-              "transceiverStatus": "Good",
-              "ipv4": "10.1.1.1",
-              "stpInstanceType": "RSTP",
-              "stpInstanceId": 0,
-              "stpPortRole": "Root",
-              "stpPortState": "Forwarding",
-              "stpPortInconsistent": "None"
-            }
-          ]
-        },
+        "examples": [
+          {
+            "serialNumber": "CN31HKZ0CN",
+            "links": [
+              {
+                "name": "1/1/25",
+                "status": "Connected",
+                "errorReason": "NO_ERROR",
+                "speed": 10000000000,
+                "serial": "CN31HKZ0CN",
+                "peerPort": "2/1/26",
+                "peerMemberId": 2
+              }
+            ]
+          }
+        ],
         "required": [
           "serialNumber",
           "links"
@@ -1633,9 +1924,9 @@
           },
           "links": {
             "type": "array",
-            "description": "List of switch interfaces.",
+            "description": "List of stack port links.",
             "items": {
-              "$ref": "#/components/schemas/SwitchInterface"
+              "$ref": "#/components/schemas/StackPortLink"
             }
           }
         }
@@ -1664,12 +1955,7 @@
             "poorReasons": [
               "DEVICE_OFFLINE"
             ],
-            "fairReasons": {},
-            "primaryReason": {
-              "reasonEnum": "None",
-              "typeId": "None",
-              "totalReasons": 0
-            }
+            "fairReasons": {}
           },
           "siteId": "749988555",
           "uptimeInMillis": null,
@@ -1743,7 +2029,7 @@
             "description": "Mode of the Spanning Tree Protocol"
           },
           "serialNumber": {
-            "$ref": "#/components/schemas/SerialNumberswitch"
+            "$ref": "#/components/schemas/SerialNumber"
           },
           "ipv4": {
             "type": "string",
@@ -1792,7 +2078,7 @@
             "$ref": "#/components/schemas/SiteIdswitch"
           },
           "uptimeInMillis": {
-            "$ref": "#/components/schemas/UptimeInMillisswitch"
+            "$ref": "#/components/schemas/UptimeInMillis"
           },
           "rebootTs": {
             "type": "number",
@@ -1995,26 +2281,6 @@
           }
         }
       },
-      "SwitchHealthPrimaryReason": {
-        "type": "object",
-        "properties": {
-          "reasonEnum": {
-            "type": "string",
-            "example": "None",
-            "description": "Health Primary Reason Enum."
-          },
-          "typeId": {
-            "type": "string",
-            "example": "None",
-            "description": "Health Primary Reason TypeId."
-          },
-          "totalReasons": {
-            "type": "integer",
-            "example": "1",
-            "description": "Total health reasons."
-          }
-        }
-      },
       "SwitchHealthReasons": {
         "type": "object",
         "properties": {
@@ -2039,15 +2305,11 @@
               "Moderate latency",
               "Occasional errors"
             ]
-          },
-          "primaryReason": {
-            "$ref": "#/components/schemas/SwitchHealthPrimaryReason"
           }
         },
         "required": [
           "poorReasons",
-          "fairReasons",
-          "primaryReason"
+          "fairReasons"
         ]
       },
       "SwitchInterface": {
@@ -2451,7 +2713,7 @@
             }
           },
           {
-            "$ref": "#/components/schemas/PaginationResponsePropertiesswitch"
+            "$ref": "#/components/schemas/PaginationResponseProperties"
           }
         ]
       },
@@ -2602,7 +2864,7 @@
                       "example": "switch"
                     },
                     "serialNumber": {
-                      "$ref": "#/components/schemas/SerialNumberswitch"
+                      "$ref": "#/components/schemas/SerialNumber"
                     },
                     "macAddress": {
                       "type": "string",
@@ -2673,7 +2935,7 @@
                       "$ref": "#/components/schemas/SiteIdswitch"
                     },
                     "uptimeInMillis": {
-                      "$ref": "#/components/schemas/UptimeInMillisswitch"
+                      "$ref": "#/components/schemas/UptimeInMillis"
                     },
                     "lastSeenAt": {
                       "type": "number",
@@ -2825,7 +3087,7 @@
             "description": "Type of the switch, e.g., pvos or cx"
           },
           "serialNumber": {
-            "$ref": "#/components/schemas/SerialNumberswitch"
+            "$ref": "#/components/schemas/SerialNumber"
           },
           "ipv4": {
             "type": "string",
@@ -2874,7 +3136,7 @@
             "$ref": "#/components/schemas/SiteIdswitch"
           },
           "uptimeInMillis": {
-            "$ref": "#/components/schemas/UptimeInMillisswitch"
+            "$ref": "#/components/schemas/UptimeInMillis"
           },
           "firmwareVersion": {
             "type": "string",
@@ -2932,7 +3194,7 @@
         "type": "object",
         "properties": {
           "serialNumber": {
-            "$ref": "#/components/schemas/SerialNumberswitch"
+            "$ref": "#/components/schemas/SerialNumber"
           },
           "switchRole": {
             "type": "string",
@@ -2942,37 +3204,37 @@
           "cpuUtilization": {
             "type": "number",
             "example": "20",
-            "description": "CPU Utilization of the switch."
+            "description": "CPU Utilization of the switch, expressed as a percentage (0–100)."
           },
           "memoryUtilization": {
             "type": "number",
             "example": "20",
-            "description": "Memory Utilization of the switch."
+            "description": "Memory Utilization of the switch, expressed as a percentage (0–100)."
           },
           "poeAvailable": {
             "type": "number",
             "example": "136",
-            "description": "Total Poe available."
+            "description": "Total Poe available, expressed as watts (W)."
           },
           "poeConsumption": {
             "type": "number",
             "example": "20",
-            "description": "Poe drawn."
+            "description": "Poe drawn, expressed as watts (W)."
           },
           "powerConsumption": {
             "type": "number",
             "example": "300",
-            "description": "Total power available."
+            "description": "Total power available, expressed as watts (W)."
           },
           "totalPowerConsumption": {
             "type": "number",
             "example": "20",
-            "description": "Total power consumed."
+            "description": "Total power consumed, expressed as watts (W)."
           },
           "systemTemperature": {
             "type": "number",
             "example": "2",
-            "description": "Temperature of the switch."
+            "description": "Temperature of the switch, expressed in degrees Celsius (°C)."
           },
           "upLinkPorts": {
             "type": "string",
@@ -3061,7 +3323,7 @@
             }
           },
           {
-            "$ref": "#/components/schemas/PaginationResponsePropertiesswitch"
+            "$ref": "#/components/schemas/PaginationResponseProperties"
           }
         ]
       },
@@ -3196,7 +3458,45 @@
           }
         }
       },
-      "UptimeInMillisswitch": {
+      "UnsupportedMediaTypeError": {
+        "type": "object",
+        "description": "Unsupported media type error details returned from the server.",
+        "required": [
+          "httpStatusCode",
+          "errorCode",
+          "message",
+          "debugId"
+        ],
+        "properties": {
+          "httpStatusCode": {
+            "type": "integer",
+            "minimum": 415,
+            "maximum": 415,
+            "examples": [
+              415
+            ],
+            "description": "The HTTP status code."
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "HPE_GL_NETWORK_MONITORING_UNSUPPORTED_MEDIA_TYPE"
+            ],
+            "description": "* A unique, machine-friendly, but human-readable identifier for the error. It has the prefix HPE_GL_.\n* For more details regarding the error please refer to the error message.",
+            "examples": [
+              "HPE_GL_NETWORK_MONITORING_UNSUPPORTED_MEDIA_TYPE"
+            ],
+            "maxLength": 256
+          },
+          "message": {
+            "$ref": "#/components/schemas/ErrorMessageswitch"
+          },
+          "debugId": {
+            "$ref": "#/components/schemas/DebugIdswitch"
+          }
+        }
+      },
+      "UptimeInMillis": {
         "type": "number",
         "format": "float",
         "example": 1702794777,
@@ -3532,6 +3832,27 @@
           }
         }
       },
+      "PortUpdateSuccessResponse": {
+        "description": "Successful port update response.\n",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/XRateLimitLimit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/XRateLimitRemaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/XRateLimitReset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PortUpdateResponse"
+            }
+          }
+        }
+      },
       "StackMemberResponse": {
         "headers": {
           "X-RateLimit-Limit": {
@@ -3815,7 +4136,7 @@
         },
         "example": "2345678"
       },
-      "trendsFilterswitch": {
+      "trendsFilter": {
         "name": "filter",
         "in": "query",
         "required": false,

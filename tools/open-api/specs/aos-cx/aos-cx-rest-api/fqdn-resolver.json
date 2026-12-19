@@ -1,0 +1,786 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "FQDN_Resolver",
+    "version": "10.18",
+    "description": "RESTful interface for AOS-CX switch software"
+  },
+  "servers": [
+    {
+      "url": "https://{switchIp}/rest/v10.18",
+      "description": "AOS-CX switch",
+      "variables": {
+        "switchIp": {
+          "default": "192.0.2.1",
+          "description": "Switch management IP or hostname"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "FQDN_Resolver"
+    }
+  ],
+  "paths": {
+    "/system/fqdn_resolvers": {
+      "get": {
+        "tags": [
+          "FQDN_Resolver"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "force_refresh_request": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "To request a force refresh, write any integer value. While a request number is being processed, new duplicate request number gets ignored until status is updated. The value itself is not significant; only changes are detected.",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991
+                    },
+                    "force_refresh_status": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Reflects the last force_refresh_request value that was processed. Can be used to confirm that a refresh request was handled. For resolution result, attributes in resolution_info can be referenced.",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991
+                    },
+                    "fqdn": {
+                      "type": "string",
+                      "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>FQDN to be resolved.",
+                      "maxLength": 256
+                    },
+                    "from": {
+                      "type": "string",
+                      "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>Source of the FQDN Resolver entry: `port-access`: port-access class.",
+                      "enum": [
+                        "port-access",
+                        "ipfix"
+                      ]
+                    },
+                    "requested_address_family": {
+                      "type": "string",
+                      "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>The address resolution request type. `ipv4`:        Request for only IPv4 address resolution. `ipv6`:        Request for only IPv6 address resolution. `both`:        Request for both IPv4 and IPv6 address resolution.",
+                      "enum": [
+                        "ipv4",
+                        "ipv6",
+                        "both"
+                      ]
+                    },
+                    "resolution_info": {
+                      "type": "object",
+                      "description": "The resolution information.",
+                      "properties": {
+                        "resolution_failure_reason": {
+                          "type": "string",
+                          "description": "Resolution failure reason: `servers-not-available`:   Servers not available. `servers-not-responding`:  Servers not responding. This is only applicable when the resolution status is 'unresolved'.",
+                          "enum": [
+                            "servers-not-available",
+                            "servers-not-responding"
+                          ]
+                        },
+                        "resolved_dns_server_ip": {
+                          "type": "string",
+                          "description": "Specifies the DNS server IP that resolved the FQDN. This will only be set if the resolution status is 'resolved'."
+                        },
+                        "resolved_dns_server_type": {
+                          "type": "string",
+                          "description": "Specifies the DNS server type that resolved the FQDN. This will only be set if the resolution status is 'resolved'. `local`:     FQDN resolved by DNS host. `remote`:    FQDN resolved by DNS server.",
+                          "enum": [
+                            "local",
+                            "remote"
+                          ]
+                        },
+                        "resolved_time": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Time in seconds since the system booted up, when this FQDN entry was resolved."
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "FQDN address resolution state. `in-progress`:   Address resolution is in progress. `stale`:         The address is unresolved for FQDN.                  The entries existing in the list are now stale. `resolved`:      The address is resolved for FQDN. `unresolved`:    The address is unresolved for FQDN.",
+                          "enum": [
+                            "in-progress",
+                            "stale",
+                            "resolved",
+                            "unresolved"
+                          ]
+                        }
+                      }
+                    },
+                    "resolved_ipv4_address": {
+                      "type": "object",
+                      "description": "Resolved IPv4 addresses.",
+                      "properties": {
+                        "string": {
+                          "type": "object",
+                          "properties": {
+                            "ttl": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Specifies the number of seconds subsequent to address being resolved for which this entry is valid.",
+                              "maximum": 4294967295,
+                              "minimum": 1
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "resolved_ipv6_address": {
+                      "type": "object",
+                      "description": "Resolved IPv6 addresses.",
+                      "properties": {
+                        "string": {
+                          "type": "object",
+                          "properties": {
+                            "ttl": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Specifies the number of seconds subsequent to address being resolved for which this entry is valid.",
+                              "maximum": 4294967295,
+                              "minimum": 1
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "vrf": {
+                      "type": "string",
+                      "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>Specifies the VRF to be used to resolve FQDN to IP address.",
+                      "maxLength": 32
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/304"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "attributes",
+            "in": "query",
+            "description": "Columns to display.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "from",
+                  "fqdn",
+                  "requested_address_family",
+                  "vrf",
+                  "resolved_ipv4_address",
+                  "resolved_ipv6_address",
+                  "resolution_info",
+                  "force_refresh_request",
+                  "force_refresh_status"
+                ]
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "description": "Depth to traverse.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "Select configuration, status and/or statistics. Default is all categories.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configuration",
+                "status",
+                "statistics",
+                "writable"
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter rows by attribute values.  Format: attribute:value",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Count the number of rows found.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Entity-tag value for representation comparison (see RFC 7232 - Conditional Requests - section 3.2)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/system/fqdn_resolvers/{FQDN_Resolver.from},{FQDN_Resolver.fqdn},{FQDN_Resolver.requested_address_family},{FQDN_Resolver.vrf}": {
+      "get": {
+        "tags": [
+          "FQDN_Resolver"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "force_refresh_request": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "To request a force refresh, write any integer value. While a request number is being processed, new duplicate request number gets ignored until status is updated. The value itself is not significant; only changes are detected.",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991
+                    },
+                    "force_refresh_status": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Reflects the last force_refresh_request value that was processed. Can be used to confirm that a refresh request was handled. For resolution result, attributes in resolution_info can be referenced.",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991
+                    },
+                    "fqdn": {
+                      "type": "string",
+                      "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>FQDN to be resolved.",
+                      "maxLength": 256
+                    },
+                    "from": {
+                      "type": "string",
+                      "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>Source of the FQDN Resolver entry: `port-access`: port-access class.",
+                      "enum": [
+                        "port-access",
+                        "ipfix"
+                      ]
+                    },
+                    "requested_address_family": {
+                      "type": "string",
+                      "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>The address resolution request type. `ipv4`:        Request for only IPv4 address resolution. `ipv6`:        Request for only IPv6 address resolution. `both`:        Request for both IPv4 and IPv6 address resolution.",
+                      "enum": [
+                        "ipv4",
+                        "ipv6",
+                        "both"
+                      ]
+                    },
+                    "resolution_info": {
+                      "type": "object",
+                      "description": "The resolution information.",
+                      "properties": {
+                        "resolution_failure_reason": {
+                          "type": "string",
+                          "description": "Resolution failure reason: `servers-not-available`:   Servers not available. `servers-not-responding`:  Servers not responding. This is only applicable when the resolution status is 'unresolved'.",
+                          "enum": [
+                            "servers-not-available",
+                            "servers-not-responding"
+                          ]
+                        },
+                        "resolved_dns_server_ip": {
+                          "type": "string",
+                          "description": "Specifies the DNS server IP that resolved the FQDN. This will only be set if the resolution status is 'resolved'."
+                        },
+                        "resolved_dns_server_type": {
+                          "type": "string",
+                          "description": "Specifies the DNS server type that resolved the FQDN. This will only be set if the resolution status is 'resolved'. `local`:     FQDN resolved by DNS host. `remote`:    FQDN resolved by DNS server.",
+                          "enum": [
+                            "local",
+                            "remote"
+                          ]
+                        },
+                        "resolved_time": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Time in seconds since the system booted up, when this FQDN entry was resolved."
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "FQDN address resolution state. `in-progress`:   Address resolution is in progress. `stale`:         The address is unresolved for FQDN.                  The entries existing in the list are now stale. `resolved`:      The address is resolved for FQDN. `unresolved`:    The address is unresolved for FQDN.",
+                          "enum": [
+                            "in-progress",
+                            "stale",
+                            "resolved",
+                            "unresolved"
+                          ]
+                        }
+                      }
+                    },
+                    "resolved_ipv4_address": {
+                      "type": "object",
+                      "description": "Resolved IPv4 addresses.",
+                      "properties": {
+                        "string": {
+                          "type": "object",
+                          "properties": {
+                            "ttl": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Specifies the number of seconds subsequent to address being resolved for which this entry is valid.",
+                              "maximum": 4294967295,
+                              "minimum": 1
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "resolved_ipv6_address": {
+                      "type": "object",
+                      "description": "Resolved IPv6 addresses.",
+                      "properties": {
+                        "string": {
+                          "type": "object",
+                          "properties": {
+                            "ttl": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Specifies the number of seconds subsequent to address being resolved for which this entry is valid.",
+                              "maximum": 4294967295,
+                              "minimum": 1
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "vrf": {
+                      "type": "string",
+                      "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>Specifies the VRF to be used to resolve FQDN to IP address.",
+                      "maxLength": 32
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/304"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "FQDN_Resolver.from",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>Source of the FQDN Resolver entry: `port-access`: port-access class.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "port-access",
+                "ipfix"
+              ]
+            },
+            "required": true
+          },
+          {
+            "name": "FQDN_Resolver.fqdn",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>FQDN to be resolved.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "FQDN_Resolver.requested_address_family",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>The address resolution request type. `ipv4`:        Request for only IPv4 address resolution. `ipv6`:        Request for only IPv6 address resolution. `both`:        Request for both IPv4 and IPv6 address resolution.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ipv4",
+                "ipv6",
+                "both"
+              ]
+            },
+            "required": true
+          },
+          {
+            "name": "FQDN_Resolver.vrf",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>Specifies the VRF to be used to resolve FQDN to IP address.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "attributes",
+            "in": "query",
+            "description": "Columns to display.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "vrf",
+                  "resolved_ipv4_address",
+                  "resolved_ipv6_address",
+                  "resolution_info",
+                  "force_refresh_request",
+                  "force_refresh_status",
+                  "from",
+                  "fqdn",
+                  "requested_address_family"
+                ]
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "description": "Depth to traverse.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "Select configuration, status and/or statistics. Default is all categories.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configuration",
+                "status",
+                "statistics",
+                "writable"
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter rows by attribute values.  Format: attribute:value",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Count the number of rows found.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Entity-tag value for representation comparison (see RFC 7232 - Conditional Requests - section 3.2)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "FQDN_Resolver"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "force_refresh_request": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "To request a force refresh, write any integer value. While a request number is being processed, new duplicate request number gets ignored until status is updated. The value itself is not significant; only changes are detected.",
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "FQDN_Resolver.from",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>Source of the FQDN Resolver entry: `port-access`: port-access class.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "port-access",
+                "ipfix"
+              ]
+            },
+            "required": true
+          },
+          {
+            "name": "FQDN_Resolver.fqdn",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>FQDN to be resolved.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "FQDN_Resolver.requested_address_family",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>The address resolution request type. `ipv4`:        Request for only IPv4 address resolution. `ipv6`:        Request for only IPv6 address resolution. `both`:        Request for both IPv4 and IPv6 address resolution.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ipv4",
+                "ipv6",
+                "both"
+              ]
+            },
+            "required": true
+          },
+          {
+            "name": "FQDN_Resolver.vrf",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>Specifies the VRF to be used to resolve FQDN to IP address.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "FQDN_Resolver"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "force_refresh_request": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "To request a force refresh, write any integer value. While a request number is being processed, new duplicate request number gets ignored until status is updated. The value itself is not significant; only changes are detected.",
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "FQDN_Resolver.from",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>Source of the FQDN Resolver entry: `port-access`: port-access class.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "port-access",
+                "ipfix"
+              ]
+            },
+            "required": true
+          },
+          {
+            "name": "FQDN_Resolver.fqdn",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>FQDN to be resolved.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "FQDN_Resolver.requested_address_family",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>The address resolution request type. `ipv4`:        Request for only IPv4 address resolution. `ipv6`:        Request for only IPv6 address resolution. `both`:        Request for both IPv4 and IPv6 address resolution.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ipv4",
+                "ipv6",
+                "both"
+              ]
+            },
+            "required": true
+          },
+          {
+            "name": "FQDN_Resolver.vrf",
+            "in": "path",
+            "description": "Reference Resource: [FQDN_Resolver](#/FQDN_Resolver)<br>Specifies the VRF to be used to resolve FQDN to IP address.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "304": {
+        "description": "Not Modified"
+      },
+      "400": {
+        "description": "Bad Request"
+      },
+      "401": {
+        "description": "Unauthorized"
+      },
+      "403": {
+        "description": "Forbidden"
+      },
+      "404": {
+        "description": "Not Found"
+      },
+      "415": {
+        "description": "Unsupported Media Type"
+      },
+      "500": {
+        "description": "Internal Server Error"
+      },
+      "501": {
+        "description": "Not Implemented"
+      },
+      "503": {
+        "description": "Service Unavailable"
+      }
+    }
+  }
+}

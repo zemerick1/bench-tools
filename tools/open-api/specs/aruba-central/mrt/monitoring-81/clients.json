@@ -141,7 +141,7 @@
           },
           {
             "name": "filter",
-            "description": "OData Version 4.0 filter string (limited functionality). Supports only 'and' conjunction ('or' and 'not' are NOT supported). By default, `status eq 'Connected'` filter is applied. To retrieve clients with a different status, explicitly specify the status in the filter. If other filters are provided without status, the default connected status filter is still applied. Supported fields and operators are in the below given table.\n\n| Field | Operators |\n| --------- | --------  |\n| `clientConnectionType` | `eq` and `in` |\n| `status` | `eq` and `in` |\n| `wlanName` | `eq` and `in` |\n| `vlanId` | `eq` and `in` |\n| `tunnelType` | `eq` and `in` |\n| `role` | `eq` and `in` |\n\n**The operators are implemented as follows:**\n\n* `eq`: Only values exactly matching the given value are returned.\n* `in`: Only values present in the given list are returned.\n\n**List of applicable filters for field and terms:**\n\n| Field | Applicable Terms |\n| --------- | -------- |\n| clientConnectionType | `[\"Wired\", \"Wireless\"]`  |\n| status | `[\"Connected\", \"Failed\"]` |\n| wlanName | `string` |\n| vlanId | `string` |\n| tunnelType | `[\"Port-based\", \"User-based\", \"Overlay\"]` |\n| role | `string` |\n\n",
+            "description": "OData Version 4.0 filter string (limited functionality). Supports only 'and' conjunction ('or' and 'not' are NOT supported). By default, `status eq 'Connected'` filter is applied. To retrieve clients with a different status, explicitly specify the status in the filter. If other filters are provided without status, the default connected status filter is still applied. Supported fields and operators are in the below given table.\n\n| Field | Operators |\n| --------- | --------  |\n| `clientConnectionType` | `eq` and `in` |\n| `status` | `eq` and `in` |\n| `wlanName` | `eq` and `in` |\n| `vlanId` | `eq` and `in` |\n| `tunnelType` | `eq` and `in` |\n| `role` | `eq` and `in` |\n\n**The operators are implemented as follows:**\n\n* `eq`: Only values exactly matching the given value are returned.\n* `in`: Only values present in the given list are returned.\n\n**List of applicable filters for field and terms:**\n\n| Field | Applicable Terms |\n| --------- | -------- |\n| clientConnectionType | `[\"Wired\", \"Wireless\", \"Remote\"]`  |\n| status | `[\"Connected\", \"Failed\"]` |\n| wlanName | `string` |\n| vlanId | `string` |\n| tunnelType | `[\"Port-based\", \"User-based\", \"Overlay\"]` |\n| role | `string` |\n\n",
             "in": "query",
             "schema": {
               "type": "string",
@@ -151,7 +151,7 @@
           },
           {
             "name": "sort",
-            "description": "Sort field followed by a direction indicator ASC (ascending) or DESC (descending). Supported fields are clientName,status,clientConnectionType,macAddress,ipv4,ipv6,connectedDeviceSerial,connectedTo,lastSeenAt,port,role,wlanName,vlanId,tunnelType,tunnelId,connectedAt\n",
+            "description": "Sort field followed by a direction indicator ASC (ascending) or DESC (descending). Supported fields are clientName,status,clientConnectionType,macAddress,ipv4,ipv6,ipv6LinkLocal,connectedDeviceSerial,connectedTo,lastSeenAt,port,role,apName,apRole,switchName,switchRole,gatewayName,gatewayRole,wlanName,vlanId,tunnelType,tunnelId,connectedAt\n",
             "in": "query",
             "schema": {
               "type": "string",
@@ -391,7 +391,8 @@
               "enum": [
                 "ALL",
                 "WIRELESS",
-                "WIRED"
+                "WIRED",
+                "REMOTE"
               ],
               "default": "ALL"
             }
@@ -498,7 +499,7 @@
           {
             "name": "mac-address",
             "required": true,
-            "description": "MAC address of the Wireless/Wired Client to be queried",
+            "description": "MAC address of the Wireless/Wired/Remote Client to be queried",
             "in": "path",
             "schema": {
               "type": "string",
@@ -673,6 +674,21 @@
   },
   "components": {
     "schemas": {
+      "AirgroupServices": {
+        "type": "string",
+        "description": "Comma-separated list of AirGroup services advertised by the client.",
+        "example": "AirPlay,AirPrint"
+      },
+      "ApName": {
+        "type": "string",
+        "description": "Specifies the name of the access point that the client is connected to.",
+        "example": "AP-515-Floor1"
+      },
+      "ApRole": {
+        "type": "string",
+        "description": "Specifies the role applied to the client on the access point it is connected to.",
+        "example": "employee"
+      },
       "AuthenticationType": {
         "type": "string",
         "description": "Authentication type used by the client to connect with the device.",
@@ -746,6 +762,9 @@
           "ipv6": {
             "$ref": "#/components/schemas/IPV6"
           },
+          "ipv6LinkLocal": {
+            "$ref": "#/components/schemas/IPV6LinkLocal"
+          },
           "connectedDeviceSerial": {
             "$ref": "#/components/schemas/ConnectedDeviceSerial"
           },
@@ -763,6 +782,27 @@
           },
           "role": {
             "$ref": "#/components/schemas/Roleclients"
+          },
+          "apName": {
+            "$ref": "#/components/schemas/ApName"
+          },
+          "apRole": {
+            "$ref": "#/components/schemas/ApRole"
+          },
+          "switchName": {
+            "$ref": "#/components/schemas/SwitchName"
+          },
+          "switchRole": {
+            "$ref": "#/components/schemas/SwitchRole"
+          },
+          "gatewayName": {
+            "$ref": "#/components/schemas/GatewayName"
+          },
+          "gatewayRole": {
+            "$ref": "#/components/schemas/GatewayRole"
+          },
+          "airgroupServices": {
+            "$ref": "#/components/schemas/AirgroupServices"
           },
           "vlanId": {
             "$ref": "#/components/schemas/VlanId"
@@ -866,7 +906,8 @@
         "example": "Wireless",
         "enum": [
           "Wired",
-          "Wireless"
+          "Wireless",
+          "Remote"
         ]
       },
       "ClientDetails": {
@@ -894,6 +935,9 @@
           "ipv6": {
             "$ref": "#/components/schemas/IPV6"
           },
+          "ipv6LinkLocal": {
+            "$ref": "#/components/schemas/IPV6LinkLocal"
+          },
           "connectedDeviceSerial": {
             "$ref": "#/components/schemas/ConnectedDeviceSerial"
           },
@@ -911,6 +955,27 @@
           },
           "role": {
             "$ref": "#/components/schemas/Roleclients"
+          },
+          "apName": {
+            "$ref": "#/components/schemas/ApName"
+          },
+          "apRole": {
+            "$ref": "#/components/schemas/ApRole"
+          },
+          "switchName": {
+            "$ref": "#/components/schemas/SwitchName"
+          },
+          "switchRole": {
+            "$ref": "#/components/schemas/SwitchRole"
+          },
+          "gatewayName": {
+            "$ref": "#/components/schemas/GatewayName"
+          },
+          "gatewayRole": {
+            "$ref": "#/components/schemas/GatewayRole"
+          },
+          "airgroupServices": {
+            "$ref": "#/components/schemas/AirgroupServices"
           },
           "vlanName": {
             "$ref": "#/components/schemas/VlanName"
@@ -1092,46 +1157,6 @@
         "description": "Specifies the AP name to which the client roamed.",
         "example": "QNRR000001"
       },
-      "Error404": {
-        "type": "object",
-        "description": "Error details returned from the server.",
-        "required": [
-          "httpStatusCode",
-          "errorCode",
-          "message",
-          "debugId"
-        ],
-        "properties": {
-          "httpStatusCode": {
-            "type": "integer",
-            "minimum": 404,
-            "maximum": 404,
-            "example": 404,
-            "description": "HTTP status code."
-          },
-          "errorCode": {
-            "type": "string",
-            "format": "const",
-            "maxLength": 32,
-            "description": "Internal error code.",
-            "example": "HPE_GL_ERROR_NOT_FOUND"
-          },
-          "message": {
-            "type": "string",
-            "format": "const",
-            "maxLength": 512,
-            "description": "Not Found.",
-            "example": "Not Found"
-          },
-          "debugId": {
-            "type": "string",
-            "format": "const",
-            "maxLength": 50,
-            "description": "This can be used to help with troubleshooting",
-            "example": "abc-123-456"
-          }
-        }
-      },
       "ErrorMessage": {
         "type": "string",
         "format": "const",
@@ -1174,6 +1199,16 @@
         "type": "string",
         "description": "Specifies the channel from which the client roamed.",
         "example": "1"
+      },
+      "GatewayName": {
+        "type": "string",
+        "description": "Specifies the name of the gateway that the client is tunnelled through.",
+        "example": "GW-9004-Branch1"
+      },
+      "GatewayRole": {
+        "type": "string",
+        "description": "Specifies the role applied to the client on the gateway it is tunnelled through.",
+        "example": "employee"
       },
       "GetClientMobilityDetails": {
         "examples": [],
@@ -1235,7 +1270,8 @@
             "maxItems": 30,
             "example": [
               "Wired",
-              "Wireless"
+              "Wireless",
+              "Remote"
             ],
             "description": "List of categories available for a selected filter"
           },
@@ -1266,20 +1302,23 @@
           "interval": "5 mins",
           "keys": [
             "Wired",
-            "Wireless"
+            "Wireless",
+            "Remote"
           ],
           "samples": [
             {
               "data": [
                 2,
-                4
+                4,
+                1
               ],
               "ts": "2025-08-29T03:45:00Z"
             },
             {
               "data": [
                 2,
-                4
+                4,
+                1
               ],
               "ts": "2025-08-29T03:50:00Z"
             }
@@ -1397,7 +1436,8 @@
                   "description": "Specifies the type of client",
                   "enum": [
                     "Wired",
-                    "Wireless"
+                    "Wireless",
+                    "Remote"
                   ]
                 },
                 "siteName": {
@@ -1421,7 +1461,7 @@
           }
         },
         "example": {
-          "count": 3,
+          "count": 4,
           "items": [
             {
               "clientName": "34:1B:9F:BE:40:01",
@@ -1446,6 +1486,14 @@
               "clientConnectionType": "Wired",
               "siteName": "Site-3",
               "siteId": 2778352
+            },
+            {
+              "clientName": "A8:2B:D6:4C:50:01",
+              "macAddress": "a8:2b:d6:4c:50:01",
+              "usage": 5120000,
+              "clientConnectionType": "Remote",
+              "siteName": "Site-4",
+              "siteId": 2778400
             }
           ]
         }
@@ -1469,8 +1517,13 @@
       },
       "IPV6": {
         "type": "string",
-        "description": "Specifies the IPv6 address of the client.",
+        "description": "Specifies the global unicast IPv6 address of the client.",
         "example": "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
+      },
+      "IPV6LinkLocal": {
+        "type": "string",
+        "description": "Specifies the link local IPv6 address of the client.",
+        "example": "fe80:0000:0000:0000:8a2e:0370:7334:1a2b"
       },
       "InternalServerError": {
         "type": "object",
@@ -1624,6 +1677,46 @@
           }
         }
       },
+      "NotFoundError": {
+        "type": "object",
+        "description": "Not found error details returned from the server.",
+        "required": [
+          "httpStatusCode",
+          "errorCode",
+          "message",
+          "debugId"
+        ],
+        "properties": {
+          "httpStatusCode": {
+            "type": "integer",
+            "minimum": 404,
+            "maximum": 404,
+            "description": "The HTTP status code.",
+            "examples": [
+              404
+            ]
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "HPE_GL_NETWORK_MONITORING_DEVICE_NOT_FOUND",
+              "HPE_GL_NETWORK_MONITORING_NEIGHBOUR_NOT_FOUND",
+              "HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND"
+            ],
+            "description": "* A unique, machine-friendly, but human-readable identifier for the error. It has the prefix HPE_GL_.\n* `HPE_GL_NETWORK_MONITORING_DEVICE_NOT_FOUND` - no device matches the supplied serial-number.\n* `HPE_GL_NETWORK_MONITORING_NEIGHBOUR_NOT_FOUND` - no device matches the supplied neighbour-serial-number.\n* `HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND` - both devices exist but no link is recorded between them.\n* For more details regarding the error please refer to the error message",
+            "maxLength": 256,
+            "examples": [
+              "HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "$ref": "#/components/schemas/ErrorMessage"
+          },
+          "debugId": {
+            "$ref": "#/components/schemas/DebugId"
+          }
+        }
+      },
       "OccurredAt": {
         "type": "string",
         "description": "Specifies the transition time of the client.",
@@ -1700,6 +1793,16 @@
           "Disconnected",
           "Blocked"
         ]
+      },
+      "SwitchName": {
+        "type": "string",
+        "description": "Specifies the name of the switch that the client is connected to.",
+        "example": "SW-6300-Floor1"
+      },
+      "SwitchRole": {
+        "type": "string",
+        "description": "Specifies the role applied to the client on the switch it is connected to.",
+        "example": "employee"
       },
       "ToChannel": {
         "type": "string",
@@ -1880,20 +1983,23 @@
               "interval": "5 mins",
               "keys": [
                 "Wired",
-                "Wireless"
+                "Wireless",
+                "Remote"
               ],
               "samples": [
                 {
                   "data": [
                     2,
-                    4
+                    4,
+                    1
                   ],
                   "ts": "2025-08-29T03:45:00Z"
                 },
                 {
                   "data": [
                     2,
-                    4
+                    4,
+                    1
                   ],
                   "ts": "2025-08-29T03:50:00Z"
                 }
@@ -2034,22 +2140,22 @@
         }
       },
       "NotFoundError": {
-        "description": "Not Found error",
+        "description": "Not Found. The source device, the neighbour device, or a link between them does not exist.",
         "headers": {
           "X-RateLimit-Limit": {
-            "$ref": "#/components/headers/XRateLimitLimitHeader"
+            "$ref": "#/components/headers/X-RateLimit-Limit"
           },
           "X-RateLimit-Remaining": {
-            "$ref": "#/components/headers/XRateLimitRemainingHeader"
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
           },
           "X-RateLimit-Reset": {
-            "$ref": "#/components/headers/XRateLimitResetHeader"
+            "$ref": "#/components/headers/X-RateLimit-Reset"
           }
         },
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/Error404"
+              "$ref": "#/components/schemas/NotFoundError"
             }
           }
         }
@@ -2226,32 +2332,6 @@
           "maxLength": 20
         },
         "description": "The date-time (RFC 3339 timestamp in UTC+0) at which the current rate limit window resets."
-      },
-      "XRateLimitLimitHeader": {
-        "schema": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 0,
-          "maximum": 9223372036854776000,
-          "description": "The request limit per hour."
-        }
-      },
-      "XRateLimitRemainingHeader": {
-        "schema": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 0,
-          "maximum": 9223372036854776000,
-          "description": "The number of requests left for the time window."
-        }
-      },
-      "XRateLimitResetHeader": {
-        "schema": {
-          "type": "string",
-          "format": "date-time",
-          "maxLength": 20
-        },
-        "description": "The UTC date/time at which the current rate limit window resets."
       }
     },
     "securitySchemes": {

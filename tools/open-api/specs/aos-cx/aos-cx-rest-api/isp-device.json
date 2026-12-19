@@ -1,0 +1,511 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "ISP_Device",
+    "version": "10.18",
+    "description": "RESTful interface for AOS-CX switch software"
+  },
+  "servers": [
+    {
+      "url": "https://{switchIp}/rest/v10.18",
+      "description": "AOS-CX switch",
+      "variables": {
+        "switchIp": {
+          "default": "192.0.2.1",
+          "description": "Switch management IP or hostname"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "ISP_Device"
+    }
+  ],
+  "paths": {
+    "/system/subsystems/{Subsystem.type},{Subsystem.name}/isp_devices": {
+      "get": {
+        "tags": [
+          "ISP_Device"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "chassis_slot": {
+                      "type": "integer",
+                      "description": "External chassis slot number for slot-based modules as reported by ISP.",
+                      "maximum": 100,
+                      "minimum": 0
+                    },
+                    "device": {
+                      "type": "string",
+                      "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>The device name as reported by ISP (e.g., 'svos_primary', 'flash_fw_primary').",
+                      "maxLength": 2048
+                    },
+                    "instance": {
+                      "type": "integer",
+                      "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>Instance number for devices that have multiple instances as reported by ISP.",
+                      "maximum": 2048,
+                      "minimum": 0
+                    },
+                    "model_info": {
+                      "type": "string",
+                      "description": "Model information for this device.",
+                      "maxLength": 2048
+                    },
+                    "module": {
+                      "type": "string",
+                      "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>The module name as reported by ISP (e.g., 'chassis', 'mc', 'lc', 'switch', 'poe', 'psu', 'sc').",
+                      "maxLength": 2048
+                    },
+                    "serial_info": {
+                      "type": "string",
+                      "description": "Serial information for this device.",
+                      "maxLength": 2048
+                    },
+                    "slot": {
+                      "type": "integer",
+                      "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>Internal slot number for modules that are slot-based as reported by ISP.",
+                      "maximum": 100,
+                      "minimum": 0
+                    },
+                    "subsystem": {
+                      "type": "string",
+                      "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>Reference to the management module subsystem that contains this ISP device."
+                    },
+                    "version": {
+                      "type": "string",
+                      "description": "Firmware version of this device.",
+                      "maxLength": 2048
+                    },
+                    "write_protected": {
+                      "type": "string",
+                      "description": "Write protection status. Possible values are 'yes', 'NO'",
+                      "enum": [
+                        "None",
+                        "Yes",
+                        "No"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/304"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Subsystem.type",
+            "in": "path",
+            "description": "Reference Resource: [Subsystem](#/Subsystem)<br>",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "uninitialized",
+                "system",
+                "chassis",
+                "line_card",
+                "mezz_card",
+                "fabric_card",
+                "management_module",
+                "rear_display_card",
+                "fan_tray",
+                "services_card",
+                "io_module"
+              ]
+            },
+            "required": true
+          },
+          {
+            "name": "Subsystem.name",
+            "in": "path",
+            "description": "Reference Resource: [Subsystem](#/Subsystem)<br>",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "attributes",
+            "in": "query",
+            "description": "Columns to display.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "module",
+                  "slot",
+                  "device",
+                  "chassis_slot",
+                  "version",
+                  "write_protected",
+                  "instance",
+                  "model_info",
+                  "serial_info"
+                ]
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "description": "Depth to traverse.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "Select configuration, status and/or statistics. Default is all categories.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configuration",
+                "status",
+                "statistics",
+                "writable"
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter rows by attribute values.  Format: attribute:value",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Count the number of rows found.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Entity-tag value for representation comparison (see RFC 7232 - Conditional Requests - section 3.2)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/system/subsystems/{Subsystem.type},{Subsystem.name}/isp_devices/{ISP_Device.module},{ISP_Device.slot},{ISP_Device.device},{ISP_Device.instance}": {
+      "get": {
+        "tags": [
+          "ISP_Device"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "chassis_slot": {
+                      "type": "integer",
+                      "description": "External chassis slot number for slot-based modules as reported by ISP.",
+                      "maximum": 100,
+                      "minimum": 0
+                    },
+                    "device": {
+                      "type": "string",
+                      "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>The device name as reported by ISP (e.g., 'svos_primary', 'flash_fw_primary').",
+                      "maxLength": 2048
+                    },
+                    "instance": {
+                      "type": "integer",
+                      "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>Instance number for devices that have multiple instances as reported by ISP.",
+                      "maximum": 2048,
+                      "minimum": 0
+                    },
+                    "model_info": {
+                      "type": "string",
+                      "description": "Model information for this device.",
+                      "maxLength": 2048
+                    },
+                    "module": {
+                      "type": "string",
+                      "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>The module name as reported by ISP (e.g., 'chassis', 'mc', 'lc', 'switch', 'poe', 'psu', 'sc').",
+                      "maxLength": 2048
+                    },
+                    "serial_info": {
+                      "type": "string",
+                      "description": "Serial information for this device.",
+                      "maxLength": 2048
+                    },
+                    "slot": {
+                      "type": "integer",
+                      "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>Internal slot number for modules that are slot-based as reported by ISP.",
+                      "maximum": 100,
+                      "minimum": 0
+                    },
+                    "subsystem": {
+                      "type": "string",
+                      "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>Reference to the management module subsystem that contains this ISP device."
+                    },
+                    "version": {
+                      "type": "string",
+                      "description": "Firmware version of this device.",
+                      "maxLength": 2048
+                    },
+                    "write_protected": {
+                      "type": "string",
+                      "description": "Write protection status. Possible values are 'yes', 'NO'",
+                      "enum": [
+                        "None",
+                        "Yes",
+                        "No"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/304"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Subsystem.type",
+            "in": "path",
+            "description": "Reference Resource: [Subsystem](#/Subsystem)<br>",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "uninitialized",
+                "system",
+                "chassis",
+                "line_card",
+                "mezz_card",
+                "fabric_card",
+                "management_module",
+                "rear_display_card",
+                "fan_tray",
+                "services_card",
+                "io_module"
+              ]
+            },
+            "required": true
+          },
+          {
+            "name": "Subsystem.name",
+            "in": "path",
+            "description": "Reference Resource: [Subsystem](#/Subsystem)<br>",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "ISP_Device.module",
+            "in": "path",
+            "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>The module name as reported by ISP (e.g., 'chassis', 'mc', 'lc', 'switch', 'poe', 'psu', 'sc').",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "ISP_Device.slot",
+            "in": "path",
+            "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>Internal slot number for modules that are slot-based as reported by ISP.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "ISP_Device.device",
+            "in": "path",
+            "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>The device name as reported by ISP (e.g., 'svos_primary', 'flash_fw_primary').",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "ISP_Device.instance",
+            "in": "path",
+            "description": "Reference Resource: [ISP_Device](#/ISP_Device)<br>Instance number for devices that have multiple instances as reported by ISP.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "attributes",
+            "in": "query",
+            "description": "Columns to display.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "model_info",
+                  "serial_info",
+                  "module",
+                  "slot",
+                  "device",
+                  "chassis_slot",
+                  "version",
+                  "write_protected",
+                  "instance"
+                ]
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "description": "Depth to traverse.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "Select configuration, status and/or statistics. Default is all categories.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configuration",
+                "status",
+                "statistics",
+                "writable"
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter rows by attribute values.  Format: attribute:value",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Count the number of rows found.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Entity-tag value for representation comparison (see RFC 7232 - Conditional Requests - section 3.2)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "304": {
+        "description": "Not Modified"
+      },
+      "400": {
+        "description": "Bad Request"
+      },
+      "401": {
+        "description": "Unauthorized"
+      },
+      "403": {
+        "description": "Forbidden"
+      },
+      "404": {
+        "description": "Not Found"
+      },
+      "500": {
+        "description": "Internal Server Error"
+      },
+      "501": {
+        "description": "Not Implemented"
+      },
+      "503": {
+        "description": "Service Unavailable"
+      }
+    }
+  }
+}

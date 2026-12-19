@@ -112,10 +112,10 @@
                 "$ref": "#/components/headers/X-RateLimit-Limit"
               },
               "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remainingfco"
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
               },
               "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Resetfco"
+                "$ref": "#/components/headers/X-RateLimit-Reset"
               }
             },
             "content": {
@@ -178,10 +178,10 @@
                 "$ref": "#/components/headers/X-RateLimit-Limit"
               },
               "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remainingfco"
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
               },
               "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Resetfco"
+                "$ref": "#/components/headers/X-RateLimit-Reset"
               }
             },
             "content": {
@@ -225,125 +225,12 @@
         "description": "A unique identifier used for troubleshooting and debugging purposes.\n",
         "example": "78f002e32e0cefba3d8cc94fa8179342"
       },
-      "ErrorDetails500": {
-        "type": "array",
-        "description": "A list of detailed error information.",
-        "items": {
-          "type": "object",
-          "description": "Details about a specific error.",
-          "properties": {
-            "type": {
-              "type": "string",
-              "description": "The type of the error.",
-              "example": "validation_error"
-            },
-            "retryAfterSeconds": {
-              "type": "integer",
-              "description": "The number of seconds to wait before retrying the request.",
-              "example": 30
-            },
-            "source": {
-              "type": "string",
-              "description": "The source of the issue.",
-              "example": "requestBody"
-            },
-            "metadata": {
-              "type": "object",
-              "description": "Additional metadata about the error.",
-              "properties": {
-                "field": {
-                  "type": "string",
-                  "description": "The field related to the error.",
-                  "example": "name"
-                },
-                "reason": {
-                  "type": "string",
-                  "description": "The reason for the error.",
-                  "example": "Field is required."
-                }
-              },
-              "additionalProperties": true
-            },
-            "issues": {
-              "type": "array",
-              "description": "A list of issues related to the error.",
-              "items": {
-                "type": "object",
-                "description": "Details about a specific issue.",
-                "properties": {
-                  "source": {
-                    "type": "string",
-                    "description": "The source of the issue.",
-                    "example": "requestBody"
-                  },
-                  "subject": {
-                    "type": "string",
-                    "description": "The subject of the issue.",
-                    "example": "name"
-                  },
-                  "description": {
-                    "type": "string",
-                    "description": "A detailed description of the issue.",
-                    "example": "The 'name' field is required."
-                  }
-                },
-                "required": [
-                  "source",
-                  "subject"
-                ]
-              }
-            }
-          },
-          "required": [
-            "type",
-            "retryAfterSeconds"
-          ]
-        }
-      },
-      "ErrorMessagewebhooks": {
+      "ErrorMessage": {
         "type": "string",
         "format": "const",
-        "maxLength": 512,
+        "maxLength": 1024,
         "description": "Error message indicating the cause of the failure.\n",
-        "example": "Reason for the error"
-      },
-      "InternalServerErrorSchema": {
-        "type": "object",
-        "description": "Internal server error details returned from the server.\n",
-        "required": [
-          "httpStatusCode",
-          "errorCode",
-          "message",
-          "debugId"
-        ],
-        "properties": {
-          "httpStatusCode": {
-            "type": "integer",
-            "minimum": 500,
-            "maximum": 500,
-            "example": 500,
-            "description": "HTTP status code."
-          },
-          "errorCode": {
-            "type": "string",
-            "enum": [
-              "HPE_GL_NETWORK_SERVICES_INTERNAL_SERVER_ERROR"
-            ],
-            "format": "const",
-            "maxLength": 128,
-            "description": "* A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.\n* For more details regarding errors, please refer to the error message\n",
-            "example": "HPE_GL_NETWORK_SERVICES_INTERNAL_SERVER_ERROR"
-          },
-          "message": {
-            "$ref": "#/components/schemas/ErrorMessagewebhooks"
-          },
-          "debugId": {
-            "$ref": "#/components/schemas/DebugId"
-          },
-          "errorDetails": {
-            "$ref": "#/components/schemas/ErrorDetails500"
-          }
-        }
+        "example": "Missing required parameter: start-at"
       },
       "Limitfco": {
         "type": "integer",
@@ -388,7 +275,7 @@
             "$ref": "#/components/schemas/message"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/debugId"
           }
         }
       },
@@ -419,22 +306,24 @@
             "$ref": "#/components/schemas/message"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/debugId"
           }
         }
       },
-      "X-RateLimit-Remainingfco": {
+      "X-RateLimit-Remaining": {
         "type": "integer",
         "format": "int64",
         "minimum": 0,
-        "maximum": 9223372036854776000
+        "maximum": 9223372036854776000,
+        "description": "The number of requests left for the time window."
       },
-      "X-RateLimit-Resetfco": {
+      "X-RateLimit-Reset": {
         "type": "string",
         "format": "date-time",
-        "maxLength": 20
+        "maxLength": 20,
+        "description": "The UTC date/time at which the current rate limit window resets."
       },
-      "debugIdwifi": {
+      "debugId": {
         "type": "string",
         "format": "const",
         "maxLength": 1024,
@@ -766,22 +655,61 @@
         }
       },
       "InternalServerError": {
+        "description": "Internal Server Error.",
         "headers": {
           "X-RateLimit-Limit": {
-            "$ref": "#/components/headers/XRateLimitLimit"
+            "$ref": "#/components/headers/X-Rate-Limit-Limit"
           },
           "X-RateLimit-Remaining": {
-            "$ref": "#/components/headers/XRateLimitRemaining"
+            "$ref": "#/components/headers/X-Rate-Limit-Remaining"
           },
           "X-RateLimit-Reset": {
-            "$ref": "#/components/headers/XRateLimitReset"
+            "$ref": "#/components/headers/X-Rate-Limit-Reset"
           }
         },
-        "description": "Internal server error.\n",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/InternalServerErrorSchema"
+              "type": "object",
+              "description": "Error details returned from the server.",
+              "required": [
+                "errorCode",
+                "message",
+                "debugId",
+                "httpStatusCode"
+              ],
+              "properties": {
+                "errorCode": {
+                  "type": "string",
+                  "enum": [
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INTERNAL_SERVER_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_UNKNOWN_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_CLICKHOUSE_DATABASE_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_ARANGODB_DATABASE_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_KAFKA_PUBLISH_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_FILE_STORAGE_ERROR"
+                  ],
+                  "description": "Internal error code.",
+                  "examples": [
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INTERNAL_SERVER_ERROR"
+                  ]
+                },
+                "message": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                },
+                "debugId": {
+                  "$ref": "#/components/schemas/DebugId"
+                },
+                "httpStatusCode": {
+                  "type": "integer",
+                  "minimum": 500,
+                  "maximum": 500,
+                  "examples": [
+                    500
+                  ],
+                  "description": "HTTP status code."
+                }
+              }
             }
           }
         }
@@ -830,6 +758,32 @@
       }
     },
     "headers": {
+      "X-Rate-Limit-Limit": {
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854776000
+        },
+        "description": "Request limit per hour."
+      },
+      "X-Rate-Limit-Remaining": {
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854776000
+        },
+        "description": "The number of requests left for the time window."
+      },
+      "X-Rate-Limit-Reset": {
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 20
+        },
+        "description": "The UTC date/time at which the current rate limit window resets."
+      },
       "X-RateLimit-Limit": {
         "schema": {
           "type": "integer",
@@ -840,32 +794,15 @@
         "description": "The request limit per hour."
       },
       "X-RateLimit-Remaining": {
-        "schema": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 0,
-          "maximum": 9223372036854776000
-        },
-        "description": "The number of requests left for the time window."
-      },
-      "X-RateLimit-Remainingfco": {
         "description": "The number of requests left for the time window.",
         "schema": {
-          "$ref": "#/components/schemas/X-RateLimit-Remainingfco"
+          "$ref": "#/components/schemas/X-RateLimit-Remaining"
         }
       },
       "X-RateLimit-Reset": {
-        "schema": {
-          "type": "string",
-          "format": "date-time",
-          "maxLength": 20
-        },
-        "description": "The UTC date/time at which the current rate limit window resets."
-      },
-      "X-RateLimit-Resetfco": {
         "description": "The UTC date/time at which the current rate limit window resets.",
         "schema": {
-          "$ref": "#/components/schemas/X-RateLimit-Resetfco"
+          "$ref": "#/components/schemas/X-RateLimit-Reset"
         }
       },
       "XRateLimitLimit": {

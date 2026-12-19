@@ -85,7 +85,12 @@
         ],
         "operationId": "getWebhooksV1",
         "summary": "List all Webhooks",
-        "description": "This API endpoint retrieves a list of Webhooks and the details associated to the receiver such as the endpointURL and the authMechanism along with createdAt and updatedAt timestamps.",
+        "description": "This API endpoint retrieves a list of Webhooks and the details associated to the receiver such as the endpointURL and the authMechanism along with createdAt and updatedAt timestamps. Results can optionally be narrowed using an OData filter query parameter.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Filterwebhooks"
+          }
+        ],
         "responses": {
           "200": {
             "$ref": "#/components/responses/WebhookDetailsList"
@@ -497,9 +502,11 @@
       "CreatedAt": {
         "type": "string",
         "format": "date-time",
-        "maxLength": 30,
-        "description": "Provides the timestamp ISO 8601 format when the computed client location is persisted in database.\n",
-        "example": "2023-02-14T12:23:00.000Z"
+        "maxLength": 24,
+        "description": "Time of resource creation. RFC 3339 (and ISO 8601) in UTC+0 timezone.",
+        "examples": [
+          "2023-10-01T12:00:00.000Z"
+        ]
       },
       "CreatedAtwebhooks": {
         "type": "string",
@@ -519,7 +526,7 @@
       },
       "Error404": {
         "type": "object",
-        "description": "Resource not found error details",
+        "description": "Error details returned from the server.",
         "required": [
           "httpStatusCode",
           "errorCode",
@@ -536,71 +543,23 @@
           },
           "errorCode": {
             "type": "string",
-            "enum": [
-              "HPE_GL_NETWORK_SERVICES_WIFI_CLIENT_LOCATION_CLIENT_MAC_NOT_FOUND"
-            ],
             "format": "const",
-            "maxLength": 128,
-            "description": "A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.",
-            "example": "HPE_GL_NETWORK_SERVICES_WIFI_CLIENT_LOCATION_CLIENT_MAC_NOT_FOUND"
+            "maxLength": 32,
+            "description": "Internal error code.",
+            "example": "HPE_GL_NETWORK_SERVICES_ERROR_NOT_FOUND"
           },
           "message": {
-            "$ref": "#/components/schemas/message"
+            "$ref": "#/components/schemas/ErrorMessagewebhooks"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/DebugId"
+          },
+          "errorDetails": {
+            "$ref": "#/components/schemas/ErrorDetails"
           }
         }
       },
-      "ErrorDetails400": {
-        "type": "array",
-        "description": "A list of detailed error information for bad requests.",
-        "items": {
-          "type": "object",
-          "description": "Details about a specific error.",
-          "properties": {
-            "type": {
-              "type": "string",
-              "description": "The type of the error.",
-              "example": "validation_error"
-            },
-            "issues": {
-              "type": "array",
-              "description": "A list of issues related to the error.",
-              "items": {
-                "type": "object",
-                "description": "Details about a specific issue.",
-                "properties": {
-                  "source": {
-                    "type": "string",
-                    "description": "The source of the issue.",
-                    "example": "requestBody"
-                  },
-                  "subject": {
-                    "type": "string",
-                    "description": "The subject of the issue.",
-                    "example": "name"
-                  },
-                  "description": {
-                    "type": "string",
-                    "description": "A detailed description of the issue.",
-                    "example": "The 'name' field is required."
-                  }
-                },
-                "required": [
-                  "source",
-                  "subject"
-                ]
-              }
-            }
-          },
-          "required": [
-            "type",
-            "issues"
-          ]
-        }
-      },
-      "ErrorDetails500": {
+      "ErrorDetails": {
         "type": "array",
         "description": "A list of detailed error information.",
         "items": {
@@ -611,11 +570,6 @@
               "type": "string",
               "description": "The type of the error.",
               "example": "validation_error"
-            },
-            "retryAfterSeconds": {
-              "type": "integer",
-              "description": "The number of seconds to wait before retrying the request.",
-              "example": 30
             },
             "source": {
               "type": "string",
@@ -671,9 +625,66 @@
           },
           "required": [
             "type",
-            "retryAfterSeconds"
+            "issues",
+            "source",
+            "metadata"
           ]
         }
+      },
+      "ErrorDetails400": {
+        "type": "array",
+        "description": "A list of detailed error information for bad requests.",
+        "items": {
+          "type": "object",
+          "description": "Details about a specific error.",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "The type of the error.",
+              "example": "validation_error"
+            },
+            "issues": {
+              "type": "array",
+              "description": "A list of issues related to the error.",
+              "items": {
+                "type": "object",
+                "description": "Details about a specific issue.",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "description": "The source of the issue.",
+                    "example": "requestBody"
+                  },
+                  "subject": {
+                    "type": "string",
+                    "description": "The subject of the issue.",
+                    "example": "name"
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "A detailed description of the issue.",
+                    "example": "The 'name' field is required."
+                  }
+                },
+                "required": [
+                  "source",
+                  "subject"
+                ]
+              }
+            }
+          },
+          "required": [
+            "type",
+            "issues"
+          ]
+        }
+      },
+      "ErrorMessage": {
+        "type": "string",
+        "format": "const",
+        "maxLength": 1024,
+        "description": "Error message indicating the cause of the failure.\n",
+        "example": "Missing required parameter: start-at"
       },
       "ErrorMessagewebhooks": {
         "type": "string",
@@ -709,7 +720,7 @@
             "$ref": "#/components/schemas/message"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/debugId"
           }
         }
       },
@@ -725,49 +736,27 @@
         "maxLength": 32,
         "description": "The HMAC key used for signing webhook payloads."
       },
-      "InternalServerErrorSchema": {
-        "type": "object",
-        "description": "Internal server error details returned from the server.\n",
-        "required": [
-          "httpStatusCode",
-          "errorCode",
-          "message",
-          "debugId"
-        ],
-        "properties": {
-          "httpStatusCode": {
-            "type": "integer",
-            "minimum": 500,
-            "maximum": 500,
-            "example": 500,
-            "description": "HTTP status code."
-          },
-          "errorCode": {
-            "type": "string",
-            "enum": [
-              "HPE_GL_NETWORK_SERVICES_INTERNAL_SERVER_ERROR"
-            ],
-            "format": "const",
-            "maxLength": 128,
-            "description": "* A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.\n* For more details regarding errors, please refer to the error message\n",
-            "example": "HPE_GL_NETWORK_SERVICES_INTERNAL_SERVER_ERROR"
-          },
-          "message": {
-            "$ref": "#/components/schemas/ErrorMessagewebhooks"
-          },
-          "debugId": {
-            "$ref": "#/components/schemas/DebugId"
-          },
-          "errorDetails": {
-            "$ref": "#/components/schemas/ErrorDetails500"
-          }
-        }
-      },
-      "Messagewebhooks": {
+      "Message": {
         "type": "string",
         "description": "A message providing additional information about the operation."
       },
+      "MessageFormat": {
+        "type": "string",
+        "description": "The message payload format used for webhook delivery.",
+        "enum": [
+          "JSON",
+          "SLACK"
+        ]
+      },
       "Name": {
+        "type": "string",
+        "description": "Name of the monitored AP",
+        "maxLength": 128,
+        "examples": [
+          "Procurve Net-A5:E3:A1"
+        ]
+      },
+      "Namewebhooks": {
         "type": "string",
         "maxLength": 64,
         "description": "Name of the webhook. Must be unique per customer."
@@ -853,7 +842,7 @@
             "$ref": "#/components/schemas/message"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/debugId"
           }
         }
       },
@@ -891,7 +880,7 @@
             "$ref": "#/components/schemas/message"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/debugId"
           }
         }
       },
@@ -957,7 +946,8 @@
             "updatedAt": "2025-08-12T01:50:03Z",
             "success": true,
             "message": "Webhook registered!",
-            "hmacKey": "5e175c081f53ca19894cbb6d541560f5c5e9a0754ae69639ef4d56b774b4e04e"
+            "hmacKey": "5e175c081f53ca19894cbb6d541560f5c5e9a0754ae69639ef4d56b774b4e04e",
+            "messageFormat": "JSON"
           }
         },
         "type": "object",
@@ -976,10 +966,10 @@
             ],
             "properties": {
               "id": {
-                "$ref": "#/components/schemas/idwebhooks"
+                "$ref": "#/components/schemas/id"
               },
               "name": {
-                "$ref": "#/components/schemas/Name"
+                "$ref": "#/components/schemas/Namewebhooks"
               },
               "type": {
                 "$ref": "#/components/schemas/Typewebhooks"
@@ -997,10 +987,13 @@
                 "$ref": "#/components/schemas/Success"
               },
               "message": {
-                "$ref": "#/components/schemas/Messagewebhooks"
+                "$ref": "#/components/schemas/Message"
               },
               "hmacKey": {
                 "$ref": "#/components/schemas/HmacKey"
+              },
+              "messageFormat": {
+                "$ref": "#/components/schemas/MessageFormat"
               }
             }
           }
@@ -1058,10 +1051,10 @@
         "description": "Details of a single webhook.",
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/idwebhooks"
+            "$ref": "#/components/schemas/id"
           },
           "name": {
-            "$ref": "#/components/schemas/Name"
+            "$ref": "#/components/schemas/Namewebhooks"
           },
           "endpoint": {
             "$ref": "#/components/schemas/Endpoint"
@@ -1080,6 +1073,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/Typewebhooks"
+          },
+          "messageFormat": {
+            "$ref": "#/components/schemas/MessageFormat"
           }
         },
         "required": [
@@ -1155,7 +1151,8 @@
             "createdAt": "2025-10-10T07:20:28Z",
             "updatedAt": "2025-10-14T15:00:25Z",
             "success": true,
-            "message": "Webhook patched successfully!"
+            "message": "Webhook patched successfully!",
+            "messageFormat": "JSON"
           }
         },
         "type": "object",
@@ -1174,10 +1171,10 @@
             ],
             "properties": {
               "id": {
-                "$ref": "#/components/schemas/idwebhooks"
+                "$ref": "#/components/schemas/id"
               },
               "name": {
-                "$ref": "#/components/schemas/Name"
+                "$ref": "#/components/schemas/Namewebhooks"
               },
               "type": {
                 "$ref": "#/components/schemas/Typewebhooks"
@@ -1195,7 +1192,10 @@
                 "$ref": "#/components/schemas/Success"
               },
               "message": {
-                "$ref": "#/components/schemas/Messagewebhooks"
+                "$ref": "#/components/schemas/Message"
+              },
+              "messageFormat": {
+                "$ref": "#/components/schemas/MessageFormat"
               }
             }
           }
@@ -1236,7 +1236,7 @@
             "description": "Predefined authentication mechanism for this payload type."
           },
           "name": {
-            "$ref": "#/components/schemas/Name"
+            "$ref": "#/components/schemas/Namewebhooks"
           },
           "endpoint": {
             "$ref": "#/components/schemas/Endpoint"
@@ -1271,10 +1271,13 @@
         "type": "object",
         "properties": {
           "name": {
-            "$ref": "#/components/schemas/Name"
+            "$ref": "#/components/schemas/Namewebhooks"
           },
           "endpoint": {
             "$ref": "#/components/schemas/Endpoint"
+          },
+          "messageFormat": {
+            "$ref": "#/components/schemas/MessageFormat"
           }
         },
         "not": {
@@ -1314,7 +1317,7 @@
             "description": "Predefined authentication mechanism for this payload type."
           },
           "name": {
-            "$ref": "#/components/schemas/Name"
+            "$ref": "#/components/schemas/Namewebhooks"
           },
           "endpoint": {
             "$ref": "#/components/schemas/Endpoint"
@@ -1342,13 +1345,17 @@
         ],
         "properties": {
           "name": {
-            "$ref": "#/components/schemas/Name"
+            "$ref": "#/components/schemas/Namewebhooks"
           },
           "endpoint": {
             "$ref": "#/components/schemas/Endpoint"
           },
           "authMechanism": {
             "$ref": "#/components/schemas/AuthMechanismRequest"
+          },
+          "messageFormat": {
+            "$ref": "#/components/schemas/MessageFormat",
+            "default": "JSON"
           }
         }
       },
@@ -1391,7 +1398,7 @@
             ],
             "properties": {
               "id": {
-                "$ref": "#/components/schemas/idwebhooks"
+                "$ref": "#/components/schemas/id"
               },
               "hmacKey": {
                 "$ref": "#/components/schemas/HmacKey"
@@ -1400,7 +1407,7 @@
                 "$ref": "#/components/schemas/Success"
               },
               "message": {
-                "$ref": "#/components/schemas/Messagewebhooks"
+                "$ref": "#/components/schemas/Message"
               }
             }
           }
@@ -1417,7 +1424,8 @@
             "updatedAt": "2025-10-14T14:47:21Z",
             "success": true,
             "message": "Webhook updated!",
-            "hmacKey": "b27e63985fce36484959fd03118821e8641028bd9f0e0baa564fb3389c1e0219"
+            "hmacKey": "b27e63985fce36484959fd03118821e8641028bd9f0e0baa564fb3389c1e0219",
+            "messageFormat": "JSON"
           }
         },
         "type": "object",
@@ -1437,10 +1445,10 @@
             ],
             "properties": {
               "id": {
-                "$ref": "#/components/schemas/idwebhooks"
+                "$ref": "#/components/schemas/id"
               },
               "name": {
-                "$ref": "#/components/schemas/Name"
+                "$ref": "#/components/schemas/Namewebhooks"
               },
               "type": {
                 "$ref": "#/components/schemas/Typewebhooks"
@@ -1458,10 +1466,13 @@
                 "$ref": "#/components/schemas/Success"
               },
               "message": {
-                "$ref": "#/components/schemas/Messagewebhooks"
+                "$ref": "#/components/schemas/Message"
               },
               "hmacKey": {
                 "$ref": "#/components/schemas/HmacKey"
+              },
+              "messageFormat": {
+                "$ref": "#/components/schemas/MessageFormat"
               }
             }
           }
@@ -1479,14 +1490,14 @@
         ],
         "description": "Wrapper for webhook update request input"
       },
-      "debugIdwifi": {
+      "debugId": {
         "type": "string",
         "format": "const",
         "maxLength": 1024,
         "description": "Debug id of the failed request. This can be used to help with troubleshooting.",
         "example": "a53ea9f0efeb99b2a9a52ef9c7e3093b"
       },
-      "idwebhooks": {
+      "id": {
         "type": "string",
         "format": "uuid",
         "maxLength": 64,
@@ -1544,22 +1555,61 @@
         }
       },
       "InternalServerError": {
+        "description": "Internal Server Error.",
         "headers": {
           "X-RateLimit-Limit": {
-            "$ref": "#/components/headers/XRateLimitLimit"
+            "$ref": "#/components/headers/X-Rate-Limit-Limit"
           },
           "X-RateLimit-Remaining": {
-            "$ref": "#/components/headers/XRateLimitRemaining"
+            "$ref": "#/components/headers/X-Rate-Limit-Remaining"
           },
           "X-RateLimit-Reset": {
-            "$ref": "#/components/headers/XRateLimitReset"
+            "$ref": "#/components/headers/X-Rate-Limit-Reset"
           }
         },
-        "description": "Internal server error.\n",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/InternalServerErrorSchema"
+              "type": "object",
+              "description": "Error details returned from the server.",
+              "required": [
+                "errorCode",
+                "message",
+                "debugId",
+                "httpStatusCode"
+              ],
+              "properties": {
+                "errorCode": {
+                  "type": "string",
+                  "enum": [
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INTERNAL_SERVER_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_UNKNOWN_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_CLICKHOUSE_DATABASE_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_ARANGODB_DATABASE_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_KAFKA_PUBLISH_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_FILE_STORAGE_ERROR"
+                  ],
+                  "description": "Internal error code.",
+                  "examples": [
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INTERNAL_SERVER_ERROR"
+                  ]
+                },
+                "message": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                },
+                "debugId": {
+                  "$ref": "#/components/schemas/DebugId"
+                },
+                "httpStatusCode": {
+                  "type": "integer",
+                  "minimum": 500,
+                  "maximum": 500,
+                  "examples": [
+                    500
+                  ],
+                  "description": "HTTP status code."
+                }
+              }
             }
           }
         }
@@ -1802,6 +1852,19 @@
       }
     },
     "parameters": {
+      "Filterwebhooks": {
+        "name": "filter",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 1024,
+          "examples": [
+            "contains(name,'prod') and authMechanism eq 'API_KEY'"
+          ]
+        },
+        "description": "Optional OData filter expression used to narrow the returned webhooks. Filtering is supported on the webhook fields (id, name, endpoint, authMechanism, type, generation, createdAt, updatedAt, messageFormat) using the comparison operators eq, ne, gt, ge, lt and le, the logical operators and, or and not, the lambda operators any and all, and the boolean string functions startswith, endswith and contains. A malformed or non-predicate filter expression returns HTTP 400."
+      },
       "Id": {
         "name": "id",
         "in": "path",
@@ -1891,6 +1954,32 @@
       }
     },
     "headers": {
+      "X-Rate-Limit-Limit": {
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854776000
+        },
+        "description": "Request limit per hour."
+      },
+      "X-Rate-Limit-Remaining": {
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854776000
+        },
+        "description": "The number of requests left for the time window."
+      },
+      "X-Rate-Limit-Reset": {
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 20
+        },
+        "description": "The UTC date/time at which the current rate limit window resets."
+      },
       "XRateLimitLimit": {
         "schema": {
           "type": "integer",

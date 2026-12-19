@@ -154,13 +154,13 @@
                 "$ref": "#/components/headers/X-RateLimit-Limit"
               },
               "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                "$ref": "#/components/headers/X-RateLimit-Remainingopen"
               },
               "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Reset"
+                "$ref": "#/components/headers/X-RateLimit-Resetopen"
               },
               "Location": {
-                "$ref": "#/components/headers/Locationopen"
+                "$ref": "#/components/headers/Location"
               }
             },
             "content": {
@@ -212,7 +212,7 @@
             "required": false,
             "description": "OData 4.0 filter (limited functionality). Supports filtering on field `metadata/labels` only.\n",
             "schema": {
-              "$ref": "#/components/schemas/Filterasset"
+              "$ref": "#/components/schemas/Filter"
             }
           },
           {
@@ -221,7 +221,7 @@
             "required": false,
             "description": "MAC address of the Asset Tag.\n\nNote: The filter, sort, limit, and offset parameters are not applicable if the MAC-address query parameter is specified.",
             "schema": {
-              "$ref": "#/components/schemas/MacAddressasset"
+              "$ref": "#/components/schemas/MacAddress"
             }
           },
           {
@@ -230,7 +230,7 @@
             "required": false,
             "description": "Retrieve data starting at the specified timestamp. Provided in RFC 3339 format. Example: `2023-01-01T23:10:41.123Z`. If no timestamp is provided, all data will be considered.\n",
             "schema": {
-              "$ref": "#/components/schemas/DateTime"
+              "$ref": "#/components/schemas/DateTimeasset"
             }
           },
           {
@@ -279,12 +279,12 @@
               },
               "X-RateLimit-Remaining": {
                 "schema": {
-                  "$ref": "#/components/schemas/X-RateLimit-Remainingasset"
+                  "$ref": "#/components/schemas/X-RateLimit-Remaining"
                 }
               },
               "X-RateLimit-Reset": {
                 "schema": {
-                  "$ref": "#/components/schemas/X-RateLimit-Resetasset"
+                  "$ref": "#/components/schemas/X-RateLimit-Reset"
                 }
               }
             },
@@ -349,12 +349,12 @@
               },
               "X-RateLimit-Remaining": {
                 "schema": {
-                  "$ref": "#/components/schemas/X-RateLimit-Remainingasset"
+                  "$ref": "#/components/schemas/X-RateLimit-Remaining"
                 }
               },
               "X-RateLimit-Reset": {
                 "schema": {
-                  "$ref": "#/components/schemas/X-RateLimit-Resetasset"
+                  "$ref": "#/components/schemas/X-RateLimit-Reset"
                 }
               }
             },
@@ -376,7 +376,251 @@
             "$ref": "#/components/responses/ForbiddenRequestasset"
           },
           "404": {
-            "$ref": "#/components/responses/NotFoundasset"
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/network-services/v1/asset-tags/{asset-tag-id}/image": {
+      "get": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Get Asset Tag image",
+        "description": "Returns the image associated with the specified Asset Tag. Returns 404 if the Asset Tag does not exist or has no image.",
+        "operationId": "getAssetTagImageV1",
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset-tag-id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the Asset Tag",
+            "schema": {
+              "$ref": "#/components/schemas/DeviceId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image file associated with the Asset Tag.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "$ref": "#/components/schemas/X-RateLimit-Limit"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "$ref": "#/components/schemas/X-RateLimit-Remaining"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "schema": {
+                  "$ref": "#/components/schemas/X-RateLimit-Reset"
+                }
+              }
+            },
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "JPEG image of the Asset Tag."
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "PNG image of the Asset Tag."
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "WebP image of the Asset Tag."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestasset"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenRequestasset"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Upload or replace Asset Tag image",
+        "description": "Uploads an image for the specified Asset Tag, replacing any existing image. Supported formats: JPEG (.jpg, .jpeg), PNG (.png), and WebP (.webp). Maximum file size: 4 MB.",
+        "operationId": "updateAssetTagImageV1",
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset-tag-id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the Asset Tag",
+            "schema": {
+              "$ref": "#/components/schemas/DeviceId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Image file to upload. Supported formats: JPEG (.jpg, .jpeg), PNG (.png), WebP (.webp). Maximum size: 4 MB."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Image uploaded successfully.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "$ref": "#/components/schemas/X-RateLimit-Limit"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "$ref": "#/components/schemas/X-RateLimit-Remaining"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "schema": {
+                  "$ref": "#/components/schemas/X-RateLimit-Reset"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetTagImageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestasset"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenRequestasset"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Delete Asset Tag image",
+        "description": "Removes the image associated with the specified Asset Tag. This operation is idempotent: if the Asset Tag has no image, 204 is returned with no error.",
+        "operationId": "deleteAssetTagImageV1",
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset-tag-id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the Asset Tag",
+            "schema": {
+              "$ref": "#/components/schemas/DeviceId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Image deleted successfully, or the Asset Tag had no image.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "$ref": "#/components/schemas/X-RateLimit-Limit"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "$ref": "#/components/schemas/X-RateLimit-Remaining"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "schema": {
+                  "$ref": "#/components/schemas/X-RateLimit-Reset"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestasset"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenRequestasset"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -448,12 +692,12 @@
               },
               "X-RateLimit-Remaining": {
                 "schema": {
-                  "$ref": "#/components/schemas/X-RateLimit-Remainingasset"
+                  "$ref": "#/components/schemas/X-RateLimit-Remaining"
                 }
               },
               "X-RateLimit-Reset": {
                 "schema": {
-                  "$ref": "#/components/schemas/X-RateLimit-Resetasset"
+                  "$ref": "#/components/schemas/X-RateLimit-Reset"
                 }
               },
               "Location": {
@@ -480,7 +724,7 @@
             "$ref": "#/components/responses/ForbiddenRequestasset"
           },
           "404": {
-            "$ref": "#/components/responses/NotFoundasset"
+            "$ref": "#/components/responses/NotFound"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -550,12 +794,12 @@
               },
               "X-RateLimit-Remaining": {
                 "schema": {
-                  "$ref": "#/components/schemas/X-RateLimit-Remainingasset"
+                  "$ref": "#/components/schemas/X-RateLimit-Remaining"
                 }
               },
               "X-RateLimit-Reset": {
                 "schema": {
-                  "$ref": "#/components/schemas/X-RateLimit-Resetasset"
+                  "$ref": "#/components/schemas/X-RateLimit-Reset"
                 }
               },
               "Location": {
@@ -582,7 +826,7 @@
             "$ref": "#/components/responses/ForbiddenRequestasset"
           },
           "404": {
-            "$ref": "#/components/responses/NotFoundasset"
+            "$ref": "#/components/responses/NotFound"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -626,12 +870,12 @@
               },
               "X-RateLimit-Remaining": {
                 "schema": {
-                  "$ref": "#/components/schemas/X-RateLimit-Remainingasset"
+                  "$ref": "#/components/schemas/X-RateLimit-Remaining"
                 }
               },
               "X-RateLimit-Reset": {
                 "schema": {
-                  "$ref": "#/components/schemas/X-RateLimit-Resetasset"
+                  "$ref": "#/components/schemas/X-RateLimit-Reset"
                 }
               },
               "Location": {
@@ -658,7 +902,7 @@
             "$ref": "#/components/responses/ForbiddenRequestasset"
           },
           "404": {
-            "$ref": "#/components/responses/NotFoundasset"
+            "$ref": "#/components/responses/NotFound"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -734,10 +978,10 @@
                 "$ref": "#/components/headers/X-RateLimit-Limit"
               },
               "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                "$ref": "#/components/headers/X-RateLimit-Remainingopen"
               },
               "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Reset"
+                "$ref": "#/components/headers/X-RateLimit-Resetopen"
               }
             },
             "content": {
@@ -820,10 +1064,10 @@
                 "$ref": "#/components/headers/X-RateLimit-Limit"
               },
               "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                "$ref": "#/components/headers/X-RateLimit-Remainingopen"
               },
               "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Reset"
+                "$ref": "#/components/headers/X-RateLimit-Resetopen"
               }
             },
             "content": {
@@ -904,13 +1148,13 @@
                 "$ref": "#/components/headers/X-RateLimit-Limit"
               },
               "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                "$ref": "#/components/headers/X-RateLimit-Remainingopen"
               },
               "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Reset"
+                "$ref": "#/components/headers/X-RateLimit-Resetopen"
               },
               "Location": {
-                "$ref": "#/components/headers/Locationopen"
+                "$ref": "#/components/headers/Location"
               }
             },
             "content": {
@@ -973,7 +1217,7 @@
             "required": false,
             "description": "OData 4.0 filter (limited functionality). Supports only 'and' conjunction ('or' and 'not' are NOT supported). Supports filtering on fields floorId and buildingId only.\n",
             "schema": {
-              "$ref": "#/components/schemas/Filter"
+              "$ref": "#/components/schemas/Filterdeviceloc"
             }
           },
           {
@@ -1018,10 +1262,10 @@
                 "$ref": "#/components/headers/X-RateLimit-Limit"
               },
               "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                "$ref": "#/components/headers/X-RateLimit-Remainingdeviceloc"
               },
               "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Reset"
+                "$ref": "#/components/headers/X-RateLimit-Resetdeviceloc"
               }
             },
             "content": {
@@ -1093,10 +1337,10 @@
                 "$ref": "#/components/headers/X-RateLimit-Limit"
               },
               "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                "$ref": "#/components/headers/X-RateLimit-Remainingdeviceloc"
               },
               "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Reset"
+                "$ref": "#/components/headers/X-RateLimit-Resetdeviceloc"
               }
             },
             "content": {
@@ -1164,16 +1408,16 @@
         ],
         "responses": {
           "200": {
-            "description": "Object containing the device's geographic coordinates matching the request criteria. \nIf no device with the requested information is found, then an empty list is returned.\n",
+            "description": "Object containing the device's geographic coordinates matching the request criteria. \nIf no device with the requested information is found, then a 404 error is returned.\n",
             "headers": {
               "X-RateLimit-Limit": {
                 "$ref": "#/components/headers/X-RateLimit-Limit"
               },
               "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                "$ref": "#/components/headers/X-RateLimit-Remainingdeviceloc"
               },
               "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Reset"
+                "$ref": "#/components/headers/X-RateLimit-Resetdeviceloc"
               }
             },
             "content": {
@@ -1252,7 +1496,7 @@
                 ],
                 "properties": {
                   "cartesianCoordinates": {
-                    "$ref": "#/components/schemas/CartesianCoordinates"
+                    "$ref": "#/components/schemas/CartesianCoordinatesdeviceloc"
                   },
                   "center": {
                     "$ref": "#/components/schemas/Center"
@@ -1276,13 +1520,13 @@
                 "$ref": "#/components/headers/X-RateLimit-Limit"
               },
               "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                "$ref": "#/components/headers/X-RateLimit-Remainingdeviceloc"
               },
               "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Reset"
+                "$ref": "#/components/headers/X-RateLimit-Resetdeviceloc"
               },
               "Location": {
-                "$ref": "#/components/headers/Location"
+                "$ref": "#/components/headers/Locationdeviceloc"
               }
             },
             "content": {
@@ -1355,13 +1599,13 @@
                 "$ref": "#/components/headers/X-RateLimit-Limit"
               },
               "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                "$ref": "#/components/headers/X-RateLimit-Remainingdeviceloc"
               },
               "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Reset"
+                "$ref": "#/components/headers/X-RateLimit-Resetdeviceloc"
               },
               "Location": {
-                "$ref": "#/components/headers/Location"
+                "$ref": "#/components/headers/Locationdeviceloc"
               }
             },
             "content": {
@@ -1427,7 +1671,7 @@
             "schema": {
               "type": "integer",
               "format": "int64",
-              "$ref": "#/components/schemas/DateTime"
+              "$ref": "#/components/schemas/DateTimewifi"
             }
           },
           {
@@ -1489,7 +1733,7 @@
             "$ref": "#/components/responses/Forbidden"
           },
           "404": {
-            "$ref": "#/components/responses/Error404"
+            "$ref": "#/components/responses/Error404wifi"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -1665,6 +1909,26 @@
           }
         }
       },
+      "AssetTagImageResponse": {
+        "type": "object",
+        "description": "Response body returned after a successful asset tag image upload.",
+        "required": [
+          "id",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/DeviceId"
+          },
+          "type": {
+            "type": "string",
+            "format": "const",
+            "maxLength": 64,
+            "description": "Resource type.",
+            "example": "network-services/asset-tags"
+          }
+        }
+      },
       "Associated": {
         "type": "boolean",
         "description": "Provides Boolean indication of whether this client is associated to an AP.\n",
@@ -1771,17 +2035,6 @@
       },
       "BuildingId": {
         "type": [
-          "string"
-        ],
-        "format": "uuid",
-        "maxLength": 256,
-        "description": "Building ID associated with the device in UUID format. Omitted if no specific building is associated with the device.\n",
-        "examples": [
-          "bld2bd91-de81-4097-8420-3ca7f87450fd"
-        ]
-      },
-      "BuildingIdasset": {
-        "type": [
           "string",
           "null"
         ],
@@ -1790,6 +2043,17 @@
         "description": "Building ID associated with the Asset Tag.",
         "examples": [
           "3b5b-0e6c-4b73-9f6e-4e895a080190"
+        ]
+      },
+      "BuildingIddeviceloc": {
+        "type": [
+          "string"
+        ],
+        "format": "uuid",
+        "maxLength": 256,
+        "description": "Building ID associated with the device in UUID format. Omitted if no specific building is associated with the device.\n",
+        "examples": [
+          "bld2bd91-de81-4097-8420-3ca7f87450fd"
         ]
       },
       "BuildingIdwifi": {
@@ -1811,6 +2075,26 @@
         "example": "Building A"
       },
       "CartesianCoordinates": {
+        "type": "object",
+        "description": "X and Y coordinates on the plane representing the associated floorplan for this Asset Tag.\n",
+        "required": [
+          "xInMetre",
+          "yInMetre"
+        ],
+        "properties": {
+          "xInMetre": {
+            "type": "number",
+            "description": "The position of the client in metres on the horizontal axis of the floorplan.\n",
+            "example": 19.12
+          },
+          "yInMetre": {
+            "type": "number",
+            "description": "The position of the client in metres on the vertical axis of the floorplan.\n",
+            "example": 74.9
+          }
+        }
+      },
+      "CartesianCoordinatesdeviceloc": {
         "type": "object",
         "description": "The x and y coordinates on the plane representing the associated floorplan for this device.\n",
         "required": [
@@ -1855,26 +2139,6 @@
           }
         }
       },
-      "CartesianCoordinatesasset": {
-        "type": "object",
-        "description": "X and Y coordinates on the plane representing the associated floorplan for this Asset Tag.\n",
-        "required": [
-          "xInMetre",
-          "yInMetre"
-        ],
-        "properties": {
-          "xInMetre": {
-            "type": "number",
-            "description": "The position of the client in metres on the horizontal axis of the floorplan.\n",
-            "example": 19.12
-          },
-          "yInMetre": {
-            "type": "number",
-            "description": "The position of the client in metres on the vertical axis of the floorplan.\n",
-            "example": 74.9
-          }
-        }
-      },
       "CartesianCoordinateswifi": {
         "type": "object",
         "description": "x and y coordinates on the plane representing the associated floorplan for this client.\n",
@@ -1904,10 +2168,10 @@
         ],
         "properties": {
           "longitude": {
-            "$ref": "#/components/schemas/Longitude"
+            "$ref": "#/components/schemas/Longitudedeviceloc"
           },
           "latitude": {
-            "$ref": "#/components/schemas/Latitude"
+            "$ref": "#/components/schemas/Latitudedeviceloc"
           }
         }
       },
@@ -1961,7 +2225,7 @@
             "$ref": "#/components/schemas/FloorIdwifi"
           },
           "macAddress": {
-            "$ref": "#/components/schemas/MacAddress"
+            "$ref": "#/components/schemas/MacAddresswifi"
           },
           "hashedMacAddress": {
             "$ref": "#/components/schemas/HashedMacAddress"
@@ -1976,7 +2240,7 @@
             "$ref": "#/components/schemas/CartesianCoordinateswifi"
           },
           "geoCoordinates": {
-            "$ref": "#/components/schemas/GeoCoordinates"
+            "$ref": "#/components/schemas/GeoCoordinateswifi"
           },
           "clientClassification": {
             "$ref": "#/components/schemas/ClientClassification"
@@ -1991,7 +2255,7 @@
             "$ref": "#/components/schemas/Connected"
           },
           "createdAt": {
-            "$ref": "#/components/schemas/CreatedAt"
+            "$ref": "#/components/schemas/CreatedAtwifi"
           }
         }
       },
@@ -2005,19 +2269,12 @@
         "description": "The location of the tag.",
         "properties": {
           "cartesianCoordinates": {
-            "$ref": "#/components/schemas/CartesianCoordinatesasset"
+            "$ref": "#/components/schemas/CartesianCoordinates"
           },
           "geoCoordinates": {
-            "$ref": "#/components/schemas/GeoCoordinatesasset"
+            "$ref": "#/components/schemas/GeoCoordinates"
           }
         }
-      },
-      "CreatedAt": {
-        "type": "string",
-        "format": "date-time",
-        "maxLength": 30,
-        "description": "Provides the timestamp ISO 8601 format when the computed client location is persisted in database.\n",
-        "example": "2023-02-14T12:23:00.000Z"
       },
       "CreatedAtasset": {
         "type": "string",
@@ -2025,6 +2282,13 @@
         "maxLength": 20,
         "description": "Time of resource creation.",
         "example": "2023-10-01T12:00:00Z"
+      },
+      "CreatedAtwifi": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 30,
+        "description": "Provides the timestamp ISO 8601 format when the computed client location is persisted in database.\n",
+        "example": "2023-02-14T12:23:00.000Z"
       },
       "CustomId": {
         "type": [
@@ -2068,11 +2332,18 @@
             "$ref": "#/components/schemas/message"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/debugId"
           }
         }
       },
-      "DateTime": {
+      "DateTimeasset": {
+        "type": "string",
+        "format": "date-time",
+        "description": "Date-time in RFC 3339 format (ISO 8601) in UTC+0 timezone.",
+        "example": "2025-08-06T12:34:56.324Z",
+        "maxLength": 30
+      },
+      "DateTimewifi": {
         "type": "string",
         "format": "date-time",
         "description": "Date-time in RFC 3339 format (ISO 8601) in UTC+0 timezone.",
@@ -2123,7 +2394,7 @@
             "$ref": "#/components/schemas/DeviceSerial"
           },
           "type": {
-            "$ref": "#/components/schemas/DeviceType"
+            "$ref": "#/components/schemas/DeviceTypedeviceloc"
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp"
@@ -2132,10 +2403,10 @@
             "$ref": "#/components/schemas/SiteIddeviceloc"
           },
           "buildingId": {
-            "$ref": "#/components/schemas/BuildingId"
+            "$ref": "#/components/schemas/BuildingIddeviceloc"
           },
           "floorId": {
-            "$ref": "#/components/schemas/FloorId"
+            "$ref": "#/components/schemas/FloorIddeviceloc"
           },
           "floorLevel": {
             "$ref": "#/components/schemas/FloorLevel"
@@ -2217,7 +2488,7 @@
           "AP00000001"
         ]
       },
-      "DeviceType": {
+      "DeviceTypedeviceloc": {
         "type": "string",
         "description": "A string indicating the networking device type.\n",
         "enum": [
@@ -2263,11 +2534,11 @@
             "$ref": "#/components/schemas/message"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/debugId"
           }
         }
       },
-      "Error404": {
+      "Error404wifi": {
         "type": "object",
         "description": "Resource not found error details",
         "required": [
@@ -2298,7 +2569,7 @@
             "$ref": "#/components/schemas/message"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/debugId"
           }
         }
       },
@@ -2350,80 +2621,12 @@
           ]
         }
       },
-      "ErrorDetails500": {
-        "type": "array",
-        "description": "A list of detailed error information.",
-        "items": {
-          "type": "object",
-          "description": "Details about a specific error.",
-          "properties": {
-            "type": {
-              "type": "string",
-              "description": "The type of the error.",
-              "example": "validation_error"
-            },
-            "retryAfterSeconds": {
-              "type": "integer",
-              "description": "The number of seconds to wait before retrying the request.",
-              "example": 30
-            },
-            "source": {
-              "type": "string",
-              "description": "The source of the issue.",
-              "example": "requestBody"
-            },
-            "metadata": {
-              "type": "object",
-              "description": "Additional metadata about the error.",
-              "properties": {
-                "field": {
-                  "type": "string",
-                  "description": "The field related to the error.",
-                  "example": "name"
-                },
-                "reason": {
-                  "type": "string",
-                  "description": "The reason for the error.",
-                  "example": "Field is required."
-                }
-              },
-              "additionalProperties": true
-            },
-            "issues": {
-              "type": "array",
-              "description": "A list of issues related to the error.",
-              "items": {
-                "type": "object",
-                "description": "Details about a specific issue.",
-                "properties": {
-                  "source": {
-                    "type": "string",
-                    "description": "The source of the issue.",
-                    "example": "requestBody"
-                  },
-                  "subject": {
-                    "type": "string",
-                    "description": "The subject of the issue.",
-                    "example": "name"
-                  },
-                  "description": {
-                    "type": "string",
-                    "description": "A detailed description of the issue.",
-                    "example": "The 'name' field is required."
-                  }
-                },
-                "required": [
-                  "source",
-                  "subject"
-                ]
-              }
-            }
-          },
-          "required": [
-            "type",
-            "retryAfterSeconds"
-          ]
-        }
+      "ErrorMessage": {
+        "type": "string",
+        "format": "const",
+        "maxLength": 1024,
+        "description": "Error message indicating the cause of the failure.\n",
+        "example": "Missing required parameter: start-at"
       },
       "ErrorMessagewebhooks": {
         "type": "string",
@@ -2436,16 +2639,16 @@
         "type": "string",
         "format": "const",
         "maxLength": 256,
-        "description": "OData Version 4.0 filter string (limited functionality).\nSupports only 'eq' operations ('gt', 'ge', 'lt', 'le' and 'in' are NOT supported).\nSupports only 'and' conjunction ('or' and 'not' are NOT supported).\nSupported filter fields are: floorId and buildingId.\n"
-      },
-      "Filterasset": {
-        "type": "string",
-        "format": "const",
-        "maxLength": 256,
         "description": "OData Version 4.0 filter string (limited functionality).\nSupports only 'eq' and 'in' for 'any' operation.",
         "example": "metadata/labels/any(t:t in ('Wheelchair', 'Prenatal'))"
       },
-      "FirstSeen": {
+      "Filterdeviceloc": {
+        "type": "string",
+        "format": "const",
+        "maxLength": 256,
+        "description": "OData Version 4.0 filter string (limited functionality).\nSupports only 'eq' operations ('gt', 'ge', 'lt', 'le' and 'in' are NOT supported).\nSupports only 'and' conjunction ('or' and 'not' are NOT supported).\nSupported filter fields are: floorId and buildingId.\n"
+      },
+      "FirstSeenasset": {
         "type": "string",
         "format": "date-time",
         "maxLength": 20,
@@ -2453,6 +2656,15 @@
         "example": "2023-10-01T12:00:00Z"
       },
       "FloorId": {
+        "type": "string",
+        "format": "uuid",
+        "maxLength": 128,
+        "description": "Floor ID associated with the Asset Tag.",
+        "examples": [
+          "3b5b-0e6c-4b73-9f6e-4e895a080190"
+        ]
+      },
+      "FloorIddeviceloc": {
         "type": [
           "string"
         ],
@@ -2461,15 +2673,6 @@
         "description": "Floor ID associated with the device in UUID format.\n",
         "examples": [
           "16a-aad7-4070-8a19-fd6b8e1ff012"
-        ]
-      },
-      "FloorIdasset": {
-        "type": "string",
-        "format": "uuid",
-        "maxLength": 128,
-        "description": "Floor ID associated with the Asset Tag.",
-        "examples": [
-          "3b5b-0e6c-4b73-9f6e-4e895a080190"
         ]
       },
       "FloorIdopen": {
@@ -2535,11 +2738,26 @@
             "$ref": "#/components/schemas/message"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/debugId"
           }
         }
       },
       "GeoCoordinates": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "The geo-coordinates of Asset Tag in both Cartesian and Latitude/Longitude format.\n",
+        "properties": {
+          "latitude": {
+            "$ref": "#/components/schemas/Latitude"
+          },
+          "longitude": {
+            "$ref": "#/components/schemas/Longitude"
+          }
+        }
+      },
+      "GeoCoordinateswifi": {
         "type": [
           "object",
           "null"
@@ -2551,21 +2769,6 @@
           },
           "longitude": {
             "$ref": "#/components/schemas/Longitudewifi"
-          }
-        }
-      },
-      "GeoCoordinatesasset": {
-        "type": [
-          "object",
-          "null"
-        ],
-        "description": "The geo-coordinates of Asset Tag in both Cartesian and Latitude/Longitude format.\n",
-        "properties": {
-          "latitude": {
-            "$ref": "#/components/schemas/Latitudeasset"
-          },
-          "longitude": {
-            "$ref": "#/components/schemas/Longitudeasset"
           }
         }
       },
@@ -2585,44 +2788,6 @@
         "maxLength": 31,
         "description": "Resource ID: client MAC address and createdAt.\n",
         "example": "11:22:33:44:55:66-1234567890123"
-      },
-      "InternalServerErrorSchema": {
-        "type": "object",
-        "description": "Internal server error details returned from the server.\n",
-        "required": [
-          "httpStatusCode",
-          "errorCode",
-          "message",
-          "debugId"
-        ],
-        "properties": {
-          "httpStatusCode": {
-            "type": "integer",
-            "minimum": 500,
-            "maximum": 500,
-            "example": 500,
-            "description": "HTTP status code."
-          },
-          "errorCode": {
-            "type": "string",
-            "enum": [
-              "HPE_GL_NETWORK_SERVICES_INTERNAL_SERVER_ERROR"
-            ],
-            "format": "const",
-            "maxLength": 128,
-            "description": "* A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.\n* For more details regarding errors, please refer to the error message\n",
-            "example": "HPE_GL_NETWORK_SERVICES_INTERNAL_SERVER_ERROR"
-          },
-          "message": {
-            "$ref": "#/components/schemas/ErrorMessagewebhooks"
-          },
-          "debugId": {
-            "$ref": "#/components/schemas/DebugId"
-          },
-          "errorDetails": {
-            "$ref": "#/components/schemas/ErrorDetails500"
-          }
-        }
       },
       "LCIUncertainty": {
         "type": "object",
@@ -2675,7 +2840,7 @@
         "description": "MAC address for the client\n",
         "example": "11:22:33:44:55:66"
       },
-      "LastSeen": {
+      "LastSeenasset": {
         "type": "string",
         "format": "date-time",
         "maxLength": 20,
@@ -2691,6 +2856,13 @@
         "example": 1
       },
       "Latitude": {
+        "type": "number",
+        "description": "Latitude of the Asset Tag location in decimal degrees with 6 decimal places of precision.\n\nThe allowed range is from -90 to +90. Positive values represent latitudes north of the equator; negative values south of the equator.\n\nThe value shall be relative to the WGS 84 datum.\n",
+        "minimum": -90,
+        "maximum": 90,
+        "example": 45.687416
+      },
+      "Latitudedeviceloc": {
         "type": [
           "number"
         ],
@@ -2700,13 +2872,6 @@
         "examples": [
           45.687416
         ]
-      },
-      "Latitudeasset": {
-        "type": "number",
-        "description": "Latitude of the Asset Tag location in decimal degrees with 6 decimal places of precision.\n\nThe allowed range is from -90 to +90. Positive values represent latitudes north of the equator; negative values south of the equator.\n\nThe value shall be relative to the WGS 84 datum.\n",
-        "minimum": -90,
-        "maximum": 90,
-        "example": 45.687416
       },
       "Latitudewifi": {
         "type": "number",
@@ -2820,7 +2985,7 @@
             }
           },
           {
-            "$ref": "#/components/schemas/PaginationResponseProperties"
+            "$ref": "#/components/schemas/PaginationResponsePropertieswifi"
           }
         ]
       },
@@ -2897,7 +3062,7 @@
             "$ref": "#/components/schemas/Timestamp"
           },
           "cartesianCoordinates": {
-            "$ref": "#/components/schemas/CartesianCoordinates"
+            "$ref": "#/components/schemas/CartesianCoordinatesdeviceloc"
           },
           "center": {
             "$ref": "#/components/schemas/Center"
@@ -2994,6 +3159,13 @@
         }
       },
       "Longitude": {
+        "type": "number",
+        "description": "Longitude of the Asset Tag location in decimal degrees with 6 decimal places of precision.\n\nThe allowed range is from -180 to +180. Positive values represent longitudes east of the prime meridian; negative values west of the prime meridian.\n\nThe value shall be relative to the WGS 84 datum.\n",
+        "minimum": -180,
+        "maximum": 180,
+        "example": -73.622016
+      },
+      "Longitudedeviceloc": {
         "type": [
           "number"
         ],
@@ -3004,13 +3176,6 @@
           -73.622016
         ]
       },
-      "Longitudeasset": {
-        "type": "number",
-        "description": "Longitude of the Asset Tag location in decimal degrees with 6 decimal places of precision.\n\nThe allowed range is from -180 to +180. Positive values represent longitudes east of the prime meridian; negative values west of the prime meridian.\n\nThe value shall be relative to the WGS 84 datum.\n",
-        "minimum": -180,
-        "maximum": 180,
-        "example": -73.622016
-      },
       "Longitudewifi": {
         "type": "number",
         "description": "Longitude of the client location in decimal degrees with 6 decimal places of precision.\n\nThe allowed range is from -180 to +180. Positive values represent longitudes east of the prime meridian; negative values west of the prime meridian.\n\nThe value shall be relative to the WGS 84 datum.\n",
@@ -3020,6 +3185,16 @@
       },
       "MacAddress": {
         "type": [
+          "string"
+        ],
+        "format": "mac",
+        "minLength": 17,
+        "maxLength": 17,
+        "description": "MAC address of the Asset Tag.",
+        "example": "11:22:33:44:55:66"
+      },
+      "MacAddresswifi": {
+        "type": [
           "string",
           "null"
         ],
@@ -3027,16 +3202,6 @@
         "minLength": 17,
         "maxLength": 17,
         "description": "MAC address for the client.\n",
-        "example": "11:22:33:44:55:66"
-      },
-      "MacAddressasset": {
-        "type": [
-          "string"
-        ],
-        "format": "mac",
-        "minLength": 17,
-        "maxLength": 17,
-        "description": "MAC address of the Asset Tag.",
         "example": "11:22:33:44:55:66"
       },
       "MetadataLevelType": {
@@ -3085,9 +3250,9 @@
         "maximum": 2147483647,
         "example": 1
       },
-      "PaginationResponseProperties": {
+      "PaginationResponsePropertiesasset": {
         "type": "object",
-        "description": "Fields appended to a list to facilitate paging.\n",
+        "description": "Fields appended to a list to facilitate paging.",
         "required": [
           "count"
         ],
@@ -3118,9 +3283,9 @@
           }
         }
       },
-      "PaginationResponsePropertiesasset": {
+      "PaginationResponsePropertieswifi": {
         "type": "object",
-        "description": "Fields appended to a list to facilitate paging.",
+        "description": "Fields appended to a list to facilitate paging.\n",
         "required": [
           "count"
         ],
@@ -3296,7 +3461,8 @@
           "deviceClassifications",
           "firstSeen",
           "metadata",
-          "lastKnownLocation"
+          "lastKnownLocation",
+          "imagePresent"
         ],
         "properties": {
           "id": {
@@ -3309,19 +3475,23 @@
             "$ref": "#/components/schemas/CreatedAtasset"
           },
           "macAddress": {
-            "$ref": "#/components/schemas/MacAddressasset"
+            "$ref": "#/components/schemas/MacAddress"
           },
           "deviceClassifications": {
             "$ref": "#/components/schemas/DeviceClassification"
           },
           "firstSeen": {
-            "$ref": "#/components/schemas/FirstSeen"
+            "$ref": "#/components/schemas/FirstSeenasset"
           },
           "metadata": {
             "$ref": "#/components/schemas/TagMetadata"
           },
           "lastKnownLocation": {
             "$ref": "#/components/schemas/TagLastKnownLocation"
+          },
+          "imagePresent": {
+            "type": "boolean",
+            "description": "Indicates whether an image is currently associated with the tag. `true` when an image has been uploaded via the image PUT endpoint and has not been removed via the image DELETE endpoint; `false` otherwise."
           }
         }
       },
@@ -3416,10 +3586,10 @@
             "$ref": "#/components/schemas/SiteIdasset"
           },
           "buildingId": {
-            "$ref": "#/components/schemas/BuildingIdasset"
+            "$ref": "#/components/schemas/BuildingId"
           },
           "floorId": {
-            "$ref": "#/components/schemas/FloorIdasset"
+            "$ref": "#/components/schemas/FloorId"
           },
           "siteName": {
             "$ref": "#/components/schemas/SiteNameasset"
@@ -3434,7 +3604,7 @@
             "$ref": "#/components/schemas/FloorNumber"
           },
           "lastSeen": {
-            "$ref": "#/components/schemas/LastSeen"
+            "$ref": "#/components/schemas/LastSeenasset"
           },
           "batteryLevel": {
             "$ref": "#/components/schemas/BatteryLevel"
@@ -3563,7 +3733,7 @@
             "$ref": "#/components/schemas/message"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/debugId"
           }
         }
       },
@@ -3601,7 +3771,7 @@
             "$ref": "#/components/schemas/message"
           },
           "debugId": {
-            "$ref": "#/components/schemas/debugIdwifi"
+            "$ref": "#/components/schemas/debugId"
           }
         }
       },
@@ -3624,28 +3794,18 @@
       },
       "X-RateLimit-Remaining": {
         "type": "integer",
-        "description": "The number of requests remaining in the current rate limit window.",
-        "example": 750
-      },
-      "X-RateLimit-Remainingasset": {
-        "type": "integer",
         "format": "int64",
         "minimum": 0,
         "maximum": 9223372036854776000,
         "description": "The number of requests left for the time window."
       },
       "X-RateLimit-Reset": {
-        "type": "integer",
-        "description": "The time at which the current rate limit window resets in UTC epoch seconds.",
-        "example": 1733124000
-      },
-      "X-RateLimit-Resetasset": {
         "type": "string",
         "format": "date-time",
         "maxLength": 20,
         "description": "The UTC date/time at which the current rate limit window resets."
       },
-      "debugIdwifi": {
+      "debugId": {
         "type": "string",
         "format": "const",
         "maxLength": 1024,
@@ -3863,7 +4023,7 @@
           }
         }
       },
-      "Error404": {
+      "Error404wifi": {
         "description": "Resource not found error response.",
         "headers": {
           "X-RateLimit-Limit": {
@@ -3879,7 +4039,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/Error404"
+              "$ref": "#/components/schemas/Error404wifi"
             }
           }
         }
@@ -3972,22 +4132,61 @@
         }
       },
       "InternalServerError": {
+        "description": "Internal Server Error.",
         "headers": {
           "X-RateLimit-Limit": {
-            "$ref": "#/components/headers/XRateLimitLimit"
+            "$ref": "#/components/headers/X-Rate-Limit-Limit"
           },
           "X-RateLimit-Remaining": {
-            "$ref": "#/components/headers/XRateLimitRemaining"
+            "$ref": "#/components/headers/X-Rate-Limit-Remaining"
           },
           "X-RateLimit-Reset": {
-            "$ref": "#/components/headers/XRateLimitReset"
+            "$ref": "#/components/headers/X-Rate-Limit-Reset"
           }
         },
-        "description": "Internal server error.\n",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/InternalServerErrorSchema"
+              "type": "object",
+              "description": "Error details returned from the server.",
+              "required": [
+                "errorCode",
+                "message",
+                "debugId",
+                "httpStatusCode"
+              ],
+              "properties": {
+                "errorCode": {
+                  "type": "string",
+                  "enum": [
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INTERNAL_SERVER_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_UNKNOWN_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_CLICKHOUSE_DATABASE_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_ARANGODB_DATABASE_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_KAFKA_PUBLISH_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_FILE_STORAGE_ERROR"
+                  ],
+                  "description": "Internal error code.",
+                  "examples": [
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INTERNAL_SERVER_ERROR"
+                  ]
+                },
+                "message": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                },
+                "debugId": {
+                  "$ref": "#/components/schemas/DebugId"
+                },
+                "httpStatusCode": {
+                  "type": "integer",
+                  "minimum": 500,
+                  "maximum": 500,
+                  "examples": [
+                    500
+                  ],
+                  "description": "HTTP status code."
+                }
+              }
             }
           }
         }
@@ -4062,7 +4261,7 @@
           }
         }
       },
-      "NotFoundasset": {
+      "NotFound": {
         "description": "Resource not found.",
         "headers": {
           "X-RateLimit-Limit": {
@@ -4270,15 +4469,41 @@
           "format": "const",
           "maxLength": 512
         },
-        "description": "The URI to query the modified device location."
+        "description": "The URI to query the ftm scan."
       },
-      "Locationopen": {
+      "Locationdeviceloc": {
         "schema": {
           "type": "string",
           "format": "const",
           "maxLength": 512
         },
-        "description": "The URI to query the ftm scan."
+        "description": "The URI to query the modified device location."
+      },
+      "X-Rate-Limit-Limit": {
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854776000
+        },
+        "description": "Request limit per hour."
+      },
+      "X-Rate-Limit-Remaining": {
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854776000
+        },
+        "description": "The number of requests left for the time window."
+      },
+      "X-Rate-Limit-Reset": {
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 20
+        },
+        "description": "The UTC date/time at which the current rate limit window resets."
       },
       "X-RateLimit-Limit": {
         "schema": {
@@ -4290,6 +4515,21 @@
         "description": "The request limit per hour."
       },
       "X-RateLimit-Remaining": {
+        "description": "The number of requests left for the time window.",
+        "schema": {
+          "$ref": "#/components/schemas/X-RateLimit-Remaining"
+        }
+      },
+      "X-RateLimit-Remainingdeviceloc": {
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854776000
+        },
+        "description": "The number of requests left for the time window."
+      },
+      "X-RateLimit-Remainingopen": {
         "schema": {
           "type": "integer",
           "format": "int64",
@@ -4299,6 +4539,20 @@
         "description": "The number of requests left for the time window."
       },
       "X-RateLimit-Reset": {
+        "description": "The UTC date/time at which the current rate limit window resets.",
+        "schema": {
+          "$ref": "#/components/schemas/X-RateLimit-Reset"
+        }
+      },
+      "X-RateLimit-Resetdeviceloc": {
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 20
+        },
+        "description": "The UTC date/time at which the current rate limit window resets."
+      },
+      "X-RateLimit-Resetopen": {
         "schema": {
           "type": "string",
           "format": "date-time",

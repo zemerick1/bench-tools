@@ -1,0 +1,549 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Mist",
+    "version": "10.18",
+    "description": "RESTful interface for AOS-CX switch software"
+  },
+  "servers": [
+    {
+      "url": "https://{switchIp}/rest/v10.18",
+      "description": "AOS-CX switch",
+      "variables": {
+        "switchIp": {
+          "default": "192.0.2.1",
+          "description": "Switch management IP or hostname"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Mist"
+    }
+  ],
+  "paths": {
+    "/system/mist": {
+      "get": {
+        "tags": [
+          "Mist"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "agent_status": {
+                      "type": "object",
+                      "description": "Mist agent status.",
+                      "properties": {
+                        "reason": {
+                          "type": "string",
+                          "description": "Detailed description of the current status."
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Current status of the Mist agent: 'not_started':  Mist agent is not running. 'initializing': Mist agent is initializing. 'ready':        Mist agent is fully operational. 'upgrading':    Mist agent is in the process of upgrading to a new version. 'error':        Mist agent has encountered an error and is not operational.",
+                          "enum": [
+                            "not_started",
+                            "initializing",
+                            "ready",
+                            "upgrading",
+                            "error"
+                          ]
+                        },
+                        "version": {
+                          "type": "string",
+                          "description": "Current version of the Mist agent."
+                        }
+                      }
+                    },
+                    "agent_upgrade": {
+                      "type": "object",
+                      "description": "Mist agent upgrade and rollback configuration. Setting this map triggers a package upgrade workflow (validation, unpack, install) and optionally a rollback workflow. This map is automatically cleared after the upgrade and rollback workflow finishes (success or failure).",
+                      "properties": {
+                        "check_config": {
+                          "type": "boolean",
+                          "description": "If set to true, the Mist agent will delay marking itself as 'ready' until it has successfully retrieved the device configuration from the Mist Cloud. Enable this option when you want an upgrade to be considered successful only after the agent comes back online and fetches the device configuration."
+                        },
+                        "check_telemetry": {
+                          "type": "boolean",
+                          "description": "If set to true, the Mist agent will delay marking itself as 'ready' until it is actively collecting and sending telemetry data to the Mist Cloud. Enable this option when you want an upgrade to be considered successful only after the agent comes back online and begins reporting telemetry to the cloud."
+                        },
+                        "current_package_src_url": {
+                          "type": "string",
+                          "description": "Source URL of the current Mist agent package to rollback to. An empty value indicates that no rollback should be attempted.",
+                          "maxLength": 2048
+                        },
+                        "rollback_timeout": {
+                          "type": "integer",
+                          "description": "Timeout in seconds for the rollback operation. The rollback will be attempted if the Mist agent does not reach the 'ready' state within this timeout after the upgrade. A zero value indicates that no rollback should be attempted.",
+                          "maximum": 1800,
+                          "minimum": 0
+                        },
+                        "session_id": {
+                          "type": "string",
+                          "description": "Identifier of the Mist Cloud session that initiated the upgrade. When present, indicates that the upgrade was initiated via a Mist Cloud request, allowing the Mist agent to send status updates back to the Mist Cloud."
+                        },
+                        "target_package_src_url": {
+                          "type": "string",
+                          "description": "Source URL of the target Mist agent package to upgrade to. This field is automatically cleared after the upgrade workflow finishes (success or failure).",
+                          "maxLength": 2048
+                        }
+                      }
+                    },
+                    "clear_registration_info_requested": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Write any integer value different from the current one to request for a clear of the registration info. When a new value is written, the system will attempt to clear the registration info. If the action is not possible, the clear_registration_info_status will be updated with the request number and reason.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0
+                    },
+                    "clear_registration_info_status": {
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "type": "string",
+                          "description": "Provides details if the clear registration info action failed. This field will be empty if the action was successful."
+                        },
+                        "request": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "The value written to clear_registration_info_requested. This is used to track the request number for the clear registration info action."
+                        },
+                        "result": {
+                          "type": "string",
+                          "description": "'success': The clear registration info action was completed successfully. 'failure': The clear registration info action failed. See 'reason' for details.",
+                          "enum": [
+                            "success",
+                            "failure"
+                          ]
+                        }
+                      }
+                    },
+                    "connectivity_status": {
+                      "type": "object",
+                      "description": "Mist connectivity status.",
+                      "properties": {
+                        "cc_error_code": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Numeric code representing the current cloud connectivity error.",
+                          "maximum": 4294967295,
+                          "minimum": 0
+                        },
+                        "cc_state": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Numeric code representing the current cloud connectivity state. By default, this field is set to 110 (service_down).",
+                          "maximum": 4294967295,
+                          "minimum": 0
+                        },
+                        "last_connection_time": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Timestamp (in seconds from epoch) of the last successful connection to the Mist Cloud."
+                        },
+                        "last_disconnection_reason": {
+                          "type": "string",
+                          "description": "Reason for the last disconnection from the Mist Cloud."
+                        },
+                        "reason": {
+                          "type": "string",
+                          "description": "Detailed description of the current status."
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Current connectivity status to the Mist Cloud: 'registering':                 device is in the process of registering with the Mist Cloud. 'connecting':                  connecting with the Mist Cloud. 'authenticating':              authenticating with the Mist Cloud. 'connected':                   connected to the Mist Cloud. 'no_ip_address':               no DHCP lease or static IP configured (DHCP server not configured or not working). 'no_default_gateway':          no default gateway received or configured statically on the device. 'default_gateway_unreachable': no ARP response from the default gateway. 'no_dns_server':               no DNS server(s) in DHCP lease or static configuration. 'dns_lookup_failed':           DNS lookup for the Mist Cloud failed. 'cloud_unreachable':           cannot reach the Mist Cloud. 'tls_error':                   TLS error during connection with the Mist Cloud. 'cloud_auth_failed':           authentication with the Mist Cloud failed. 'service_down':                Mist Cloud connectivity is unavailable because the Mist agent service is not running (feature disabled or not yet started). 'missing_registration_code':   no registration code configured on the device. 'registration_code_expired':   the configured registration code has expired. 'registration_failed':         device registration with the Mist Cloud failed.",
+                          "enum": [
+                            "registering",
+                            "connecting",
+                            "authenticating",
+                            "connected",
+                            "no_ip_address",
+                            "no_default_gateway",
+                            "default_gateway_unreachable",
+                            "no_dns_server",
+                            "dns_lookup_failed",
+                            "cloud_unreachable",
+                            "tls_error",
+                            "cloud_auth_failed",
+                            "service_down",
+                            "missing_registration_code",
+                            "registration_code_expired",
+                            "registration_failed"
+                          ]
+                        }
+                      }
+                    },
+                    "enable": {
+                      "type": "boolean",
+                      "description": "Enable or disable Mist Cloud connectivity."
+                    },
+                    "last_used_vrf": {
+                      "type": "string",
+                      "description": "Reference Resource: [VRF](#/VRF)<br>Last VRF used to connect to the Mist Cloud."
+                    },
+                    "proxy_url": {
+                      "type": "string",
+                      "description": "URL of the proxy server to use for connecting to the Mist Cloud."
+                    },
+                    "registration_code": {
+                      "type": "string",
+                      "description": "The registration code is a temporary onboarding token that allows a device to securely register to a Mist organization during initial provisioning. Once the device has successfully registered with the Mist Cloud, the registration code is cleared from the device configuration."
+                    },
+                    "registration_info": {
+                      "type": "object",
+                      "description": "Mist registration information.",
+                      "properties": {
+                        "env": {
+                          "type": "string",
+                          "description": "Deployment environment."
+                        },
+                        "epterm_url": {
+                          "type": "string",
+                          "description": "Endpoint terminator websocket URL."
+                        },
+                        "org_id": {
+                          "type": "string",
+                          "description": "Organization identifier."
+                        },
+                        "provider": {
+                          "type": "string",
+                          "description": "Deployment provider."
+                        }
+                      }
+                    },
+                    "registration_info_devices": {
+                      "type": "object",
+                      "description": "Mist registration information per device. In the case of a chassis or a standalone switch, this will contain a single entry. In the case of a VSF stack, this will contain an entry for each member switch. Each entry is keyed by the device serial number.",
+                      "properties": {
+                        "string": {
+                          "type": "object",
+                          "properties": {
+                            "device_id": {
+                              "type": "string",
+                              "description": "Device identifier assigned by the Mist Cloud."
+                            },
+                            "model": {
+                              "type": "string",
+                              "description": "Device model as recognized by the Mist Cloud."
+                            },
+                            "secret": {
+                              "type": "string",
+                              "description": "Encrypted secret for authentication."
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "source_ip": {
+                      "type": "string",
+                      "description": "Source IP address used for the connection to the Mist Cloud."
+                    },
+                    "source_ip_overridden": {
+                      "type": "boolean",
+                      "description": "Indicates whether the source IP address was overridden."
+                    },
+                    "ssh_local_key": {
+                      "type": "string",
+                      "description": "Public SSH key generated by the Mist agent for local authentication.",
+                      "maxLength": 8192
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "URL of the Mist Cloud."
+                    },
+                    "vrf_overridden": {
+                      "type": "boolean",
+                      "description": "Indicates whether the VRF override is in effect."
+                    },
+                    "vrf_override": {
+                      "type": "string",
+                      "description": "Reference Resource: [VRF](#/VRF)<br>VRF to use for connecting to the Mist Cloud. If not specified, the connection will be established through any available VRF that has connectivity to the Mist Cloud."
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/304"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "attributes",
+            "in": "query",
+            "description": "Columns to display.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "registration_code",
+                  "vrf_override",
+                  "url",
+                  "source_ip",
+                  "agent_status",
+                  "enable",
+                  "registration_info",
+                  "registration_info_devices",
+                  "ssh_local_key",
+                  "clear_registration_info_status",
+                  "vrf_overridden",
+                  "last_used_vrf",
+                  "source_ip_overridden",
+                  "agent_upgrade",
+                  "proxy_url",
+                  "connectivity_status",
+                  "clear_registration_info_requested"
+                ]
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "description": "Depth to traverse.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "Select configuration, status and/or statistics. Default is all categories.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configuration",
+                "status",
+                "statistics",
+                "writable"
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter rows by attribute values.  Format: attribute:value",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Count the number of rows found.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Entity-tag value for representation comparison (see RFC 7232 - Conditional Requests - section 3.2)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Mist"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "clear_registration_info_requested": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Write any integer value different from the current one to request for a clear of the registration info. When a new value is written, the system will attempt to clear the registration info. If the action is not possible, the clear_registration_info_status will be updated with the request number and reason.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0
+                  },
+                  "enable": {
+                    "type": "boolean",
+                    "description": "Enable or disable Mist Cloud connectivity."
+                  },
+                  "registration_code": {
+                    "type": "string",
+                    "description": "The registration code is a temporary onboarding token that allows a device to securely register to a Mist organization during initial provisioning. Once the device has successfully registered with the Mist Cloud, the registration code is cleared from the device configuration."
+                  },
+                  "vrf_override": {
+                    "type": "string",
+                    "description": "Reference Resource: [VRF](#/VRF)<br>VRF to use for connecting to the Mist Cloud. If not specified, the connection will be established through any available VRF that has connectivity to the Mist Cloud."
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Mist"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "clear_registration_info_requested": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Write any integer value different from the current one to request for a clear of the registration info. When a new value is written, the system will attempt to clear the registration info. If the action is not possible, the clear_registration_info_status will be updated with the request number and reason.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0
+                  },
+                  "enable": {
+                    "type": "boolean",
+                    "description": "Enable or disable Mist Cloud connectivity."
+                  },
+                  "registration_code": {
+                    "type": "string",
+                    "description": "The registration code is a temporary onboarding token that allows a device to securely register to a Mist organization during initial provisioning. Once the device has successfully registered with the Mist Cloud, the registration code is cleared from the device configuration."
+                  },
+                  "vrf_override": {
+                    "type": "string",
+                    "description": "Reference Resource: [VRF](#/VRF)<br>VRF to use for connecting to the Mist Cloud. If not specified, the connection will be established through any available VRF that has connectivity to the Mist Cloud."
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "304": {
+        "description": "Not Modified"
+      },
+      "400": {
+        "description": "Bad Request"
+      },
+      "401": {
+        "description": "Unauthorized"
+      },
+      "403": {
+        "description": "Forbidden"
+      },
+      "404": {
+        "description": "Not Found"
+      },
+      "415": {
+        "description": "Unsupported Media Type"
+      },
+      "500": {
+        "description": "Internal Server Error"
+      },
+      "501": {
+        "description": "Not Implemented"
+      },
+      "503": {
+        "description": "Service Unavailable"
+      }
+    }
+  }
+}

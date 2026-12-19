@@ -78,14 +78,14 @@
     }
   ],
   "paths": {
-    "/network-msp/v1/list-tenants": {
+    "/network-msp/v2/list-tenants": {
       "get": {
         "tags": [
           "MSP"
         ],
         "summary": "Get all MSP tenants information.",
         "description": "This API provides the list of tenants for an MSP. Tenants list includes details like tenant name, tenant CID, sites count, devices count with health status, alerts count, etc. The query parameters allow you to narrow down the results that meet specific criteria, ensuring you receive only the relevant data.",
-        "operationId": "listTenantsV1",
+        "operationId": "listTenantsV2",
         "security": [
           {
             "OAuth2": []
@@ -93,13 +93,13 @@
         ],
         "parameters": [
           {
-            "$ref": "#/components/parameters/Filter"
+            "$ref": "#/components/parameters/Filtermsp"
           },
           {
-            "$ref": "#/components/parameters/Sort"
+            "$ref": "#/components/parameters/Sortmsp"
           },
           {
-            "$ref": "#/components/parameters/Limit"
+            "$ref": "#/components/parameters/Limitmsp"
           },
           {
             "$ref": "#/components/parameters/Next"
@@ -107,7 +107,7 @@
         ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/ListTenantsResponse"
+            "$ref": "#/components/responses/ListTenantsResponsemsp"
           },
           "400": {
             "$ref": "#/components/responses/BadRequestError"
@@ -126,8 +126,12 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
           }
-        }
+        },
+        "x-internal": false
       }
     }
   },
@@ -148,22 +152,26 @@
             "minimum": 400,
             "maximum": 400,
             "description": "HTTP status code.\n",
-            "example": 400
+            "examples": [
+              400
+            ]
           },
           "errorCode": {
             "type": "string",
             "enum": [
-              "HPE_GL_NETWORK_SERVICES_INVALID_INPUT"
+              "HPE_GL_NETWORK_MSP_INVALID_INPUT"
             ],
             "maxLength": 128,
             "description": "Error code\n",
-            "example": "HPE_GL_NETWORK_SERVICES_INVALID_INPUT"
+            "examples": [
+              "HPE_GL_NETWORK_MSP_INVALID_INPUT"
+            ]
           },
           "message": {
-            "$ref": "#/components/schemas/ErrorMessage"
+            "$ref": "#/components/schemas/ErrorMessagemsp"
           },
           "debugId": {
-            "$ref": "#/components/schemas/DebugId"
+            "$ref": "#/components/schemas/DebugIdmsp"
           }
         }
       },
@@ -174,6 +182,15 @@
         "description": "A unique identifier used for troubleshooting and debugging purposes.\n",
         "example": "78f002e32e0cefba3d8cc94fa8179342"
       },
+      "DebugIdmsp": {
+        "type": "string",
+        "format": "const",
+        "maxLength": 512,
+        "description": "A unique identifier used for troubleshooting and debugging purposes.\n",
+        "examples": [
+          "78f002e32e0cefba3d8cc94fa8179342"
+        ]
+      },
       "ErrorMessage": {
         "type": "string",
         "format": "const",
@@ -181,11 +198,22 @@
         "description": "Error message indicating the cause of the failure.\n",
         "example": "Reason for the error"
       },
-      "Filter": {
+      "ErrorMessagemsp": {
+        "type": "string",
+        "format": "const",
+        "maxLength": 1024,
+        "description": "Error message indicating the cause of the failure.\n",
+        "examples": [
+          "Reason for the error"
+        ]
+      },
+      "Filtermsp": {
         "type": "string",
         "format": "const",
         "maxLength": 256,
-        "example": "deviceOwnership in ('MSP')"
+        "examples": [
+          "tenantName eq 'tenant A' and deviceOwnership in ('MSP', 'TENANT')"
+        ]
       },
       "ForbiddenError": {
         "type": "object",
@@ -232,119 +260,193 @@
             "type": "integer",
             "minimum": 500,
             "maximum": 500,
-            "example": 500,
+            "examples": [
+              500
+            ],
             "description": "HTTP status code."
           },
           "errorCode": {
             "type": "string",
             "enum": [
-              "HPE_GL_NETWORK_SERVICES_INTERNAL_SERVER_ERROR"
+              "HPE_GL_NETWORK_MSP_INTERNAL_SERVER_ERROR"
             ],
             "format": "const",
             "maxLength": 128,
             "description": "* A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.\n* For more details regarding error please refer to error message\n",
-            "example": "HPE_GL_NETWORK_SERVICES_INTERNAL_SERVER_ERROR"
+            "examples": [
+              "HPE_GL_NETWORK_MSP_INTERNAL_SERVER_ERROR"
+            ]
           },
           "message": {
-            "$ref": "#/components/schemas/ErrorMessage"
+            "$ref": "#/components/schemas/ErrorMessagemsp"
           },
           "debugId": {
-            "$ref": "#/components/schemas/DebugId"
+            "$ref": "#/components/schemas/DebugIdmsp"
           }
         }
       },
-      "Limit": {
+      "Limitmsp": {
         "type": "integer",
         "format": "int32",
         "default": 10,
+        "minimum": 1,
         "maximum": 100,
-        "example": 10
+        "examples": [
+          10
+        ]
       },
-      "ListTenantsResponse": {
+      "ListTenantsResponsemsp": {
         "type": "object",
         "description": "List of all the tenants for an MSP. It includes details like tenant name, tenant CID, sites count, devices count with health status, alerts count, etc.",
-        "example": {
-          "count": 10,
-          "total": 100,
-          "next": "2",
-          "items": [
-            {
-              "tenantName": "Tenant A",
-              "tenantId": "fa451230e38a11ef8a28061d9656",
-              "totalSites": 12,
-              "degradedSites": 1,
-              "deviceOwnership": "MSP",
-              "deviceHealthStatus": {
-                "total": 150,
-                "good": 130,
-                "fair": 15,
-                "poor": 5
-              },
-              "alerts": {
-                "total": 58,
-                "critical": 8,
-                "major": 10,
-                "minor": 40
-              },
-              "lastUpdatedTime": 1732320000,
-              "createdTime": 1633036806
-            }
-          ]
-        },
+        "required": [
+          "count",
+          "items",
+          "next"
+        ],
+        "examples": [
+          {
+            "count": 10,
+            "total": 100,
+            "next": "2",
+            "items": [
+              {
+                "id": "fa451230e38a11ef8a28061d9656",
+                "type": "network-msp/tenant",
+                "generation": 1,
+                "createdAt": "2021-10-01T12:00:06Z",
+                "updatedAt": "2024-11-23T00:00:00Z",
+                "tenantName": "Tenant A",
+                "totalSites": 12,
+                "degradedSites": 1,
+                "deviceOwnership": "MSP",
+                "deviceHealthStatus": {
+                  "total": 150,
+                  "good": 130,
+                  "fair": 15,
+                  "poor": 5
+                },
+                "alerts": {
+                  "total": 58,
+                  "critical": 8,
+                  "major": 10,
+                  "minor": 40
+                }
+              }
+            ]
+          }
+        ],
         "properties": {
           "count": {
             "type": "integer",
             "format": "int32",
             "description": "The number of objects returned in the current response.",
-            "example": 10
+            "examples": [
+              10
+            ]
           },
           "total": {
             "type": "integer",
             "format": "int64",
             "description": "The total number of objects contained in the database.",
-            "example": 200
+            "examples": [
+              200
+            ]
           },
           "next": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "const",
-            "description": "Specifies the pagination cursor for the next page of resources.",
-            "example": "2"
+            "description": "Specifies the pagination cursor for the next page of resources. `null` if there are no further pages.",
+            "examples": [
+              "2"
+            ]
           },
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MSPTenant"
+              "$ref": "#/components/schemas/MSPTenantmsp"
             }
           }
         }
       },
-      "MSPTenant": {
+      "MSPTenantmsp": {
         "type": "object",
         "description": "An object containing details of a tenant under MSP.",
+        "required": [
+          "id",
+          "type",
+          "generation",
+          "createdAt",
+          "updatedAt"
+        ],
         "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Unique identifier of the tenant.",
+            "examples": [
+              "fa451230e38a11ef8a28061d9656"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "The resource type, unique across the API group and prefixed by the API group name.",
+            "examples": [
+              "network-msp/tenant"
+            ]
+          },
+          "generation": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Resource generation counter. Currently always 1.",
+            "examples": [
+              1
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "RFC 3339 timestamp indicating when the tenant was created.",
+            "examples": [
+              "2021-10-01T12:00:06Z"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "RFC 3339 timestamp indicating when the tenant details were last updated.",
+            "examples": [
+              "2024-11-23T00:00:00Z"
+            ]
+          },
           "tenantName": {
             "type": "string",
             "format": "const",
+            "maxLength": 256,
             "description": "Name of the tenant.",
-            "example": "Tenant A"
-          },
-          "tenantId": {
-            "type": "string",
-            "format": "const",
-            "description": "Application CID of the tenant.",
-            "example": "fa451230e38a11ef8a28061d9656"
+            "examples": [
+              "Tenant A"
+            ]
           },
           "totalSites": {
             "type": "integer",
             "format": "int32",
             "description": "The total number of sites belonging to the tenant.",
-            "example": 8
+            "examples": [
+              8
+            ]
           },
           "degradedSites": {
             "type": "integer",
             "format": "int32",
             "description": "The total number of sites belonging to the tenant where at least one device health is poor.",
-            "example": 3
+            "examples": [
+              3
+            ]
           },
           "deviceOwnership": {
             "type": "string",
@@ -354,8 +456,10 @@
             ],
             "format": "const",
             "maxLength": 128,
-            "description": "Indicates devices ownership by MSP or tenant",
-            "example": "MSP"
+            "description": "Indicates devices ownership by MSP or tenant.",
+            "examples": [
+              "MSP"
+            ]
           },
           "deviceHealthStatus": {
             "type": "object",
@@ -365,25 +469,33 @@
                 "type": "integer",
                 "format": "int32",
                 "description": "The total number of devices.",
-                "example": 150
+                "examples": [
+                  150
+                ]
               },
               "good": {
                 "type": "integer",
                 "format": "int32",
                 "description": "The total number of devices with health status good.",
-                "example": 130
+                "examples": [
+                  130
+                ]
               },
               "fair": {
                 "type": "integer",
                 "format": "int32",
                 "description": "The total number of devices with health status fair.",
-                "example": 15
+                "examples": [
+                  15
+                ]
               },
               "poor": {
                 "type": "integer",
                 "format": "int32",
                 "description": "The total number of devices with health status poor.",
-                "example": 5
+                "examples": [
+                  5
+                ]
               }
             }
           },
@@ -395,39 +507,35 @@
                 "type": "integer",
                 "format": "int32",
                 "description": "The total number of alerts.",
-                "example": 58
+                "examples": [
+                  58
+                ]
               },
               "critical": {
                 "type": "integer",
                 "format": "int32",
                 "description": "The total number of critical alerts.",
-                "example": 8
+                "examples": [
+                  8
+                ]
               },
               "major": {
                 "type": "integer",
                 "format": "int32",
                 "description": "The total number of major alerts.",
-                "example": 10
+                "examples": [
+                  10
+                ]
               },
               "minor": {
                 "type": "integer",
                 "format": "int32",
                 "description": "The total number of minor alerts.",
-                "example": 40
+                "examples": [
+                  40
+                ]
               }
             }
-          },
-          "lastUpdatedTime": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Timestamp in seconds indicating last update of a tenant details.",
-            "example": 1732320000
-          },
-          "createdTime": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Timestamp in seconds indicating creation time of a tenant.",
-            "example": 1633036806
           }
         }
       },
@@ -435,7 +543,9 @@
         "type": "string",
         "format": "const",
         "description": "Specifies the pagination cursor for the next page of resources.",
-        "example": "2"
+        "examples": [
+          "2"
+        ]
       },
       "NotFoundError": {
         "type": "object",
@@ -452,7 +562,9 @@
             "minimum": 404,
             "maximum": 404,
             "description": "HTTP status code.\n",
-            "example": 404
+            "examples": [
+              404
+            ]
           },
           "errorCode": {
             "type": "string",
@@ -461,8 +573,45 @@
               "HPE_GL_ERROR_NOT_FOUND"
             ],
             "description": "* A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.\n* For more details regarding error please refer to error message\n",
-            "example": "HPE_GL_ERROR_NOT_FOUND",
+            "examples": [
+              "HPE_GL_ERROR_NOT_FOUND"
+            ],
             "maxLength": 256
+          },
+          "message": {
+            "$ref": "#/components/schemas/ErrorMessagemsp"
+          },
+          "debugId": {
+            "$ref": "#/components/schemas/DebugIdmsp"
+          }
+        }
+      },
+      "ServiceUnavailableError": {
+        "type": "object",
+        "description": "Service unavailable error details returned from the server.\n",
+        "required": [
+          "httpStatusCode",
+          "errorCode",
+          "message",
+          "debugId"
+        ],
+        "properties": {
+          "httpStatusCode": {
+            "type": "integer",
+            "minimum": 503,
+            "maximum": 503,
+            "description": "HTTP status code.\n",
+            "examples": [
+              503
+            ]
+          },
+          "errorCode": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "* A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.\n* For more details regarding error please refer to error message\n",
+            "examples": [
+              "HPE_GL_ERROR_SERVICE_UNAVAILABLE"
+            ]
           },
           "message": {
             "$ref": "#/components/schemas/ErrorMessage"
@@ -472,11 +621,14 @@
           }
         }
       },
-      "Sort": {
+      "Sortmsp": {
         "type": "string",
         "format": "const",
         "maxLength": 256,
-        "default": "alerts DESC"
+        "default": "alerts desc",
+        "examples": [
+          "alerts desc"
+        ]
       },
       "TooManyRequestsError": {
         "type": "object",
@@ -524,19 +676,23 @@
             "minimum": 401,
             "maximum": 401,
             "description": "HTTP status code.\n",
-            "example": 401
+            "examples": [
+              401
+            ]
           },
           "errorCode": {
             "type": "string",
             "description": "* A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.\n* For more details regarding error please refer to error message\n",
-            "example": "HPE_GL_ERROR_UNAUTHORIZED",
+            "examples": [
+              "HPE_GL_ERROR_UNAUTHORIZED"
+            ],
             "maxLength": 256
           },
           "message": {
-            "$ref": "#/components/schemas/ErrorMessage"
+            "$ref": "#/components/schemas/ErrorMessagemsp"
           },
           "debugId": {
-            "$ref": "#/components/schemas/DebugId"
+            "$ref": "#/components/schemas/DebugIdmsp"
           }
         }
       }
@@ -605,7 +761,7 @@
           }
         }
       },
-      "ListTenantsResponse": {
+      "ListTenantsResponsemsp": {
         "headers": {
           "X-RateLimit-Limit": {
             "$ref": "#/components/headers/XRateLimitLimit"
@@ -621,7 +777,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/ListTenantsResponse"
+              "$ref": "#/components/schemas/ListTenantsResponsemsp"
             }
           }
         }
@@ -643,6 +799,27 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/NotFoundError"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Service unavailable.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/XRateLimitLimit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/XRateLimitRemaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/XRateLimitReset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ServiceUnavailableError"
             }
           }
         }
@@ -691,45 +868,41 @@
       }
     },
     "parameters": {
-      "Filter": {
+      "Filtermsp": {
         "name": "filter",
         "in": "query",
         "required": false,
         "description": "OData Version 4.0 filter string (limited functionality). Supports only 'and' conjunction ('or' and 'not' are NOT supported). Supported fields and operators are in the below given table.\n| Field | Operators |\n| ----------------- | ---- |\n| `tenantName`    | `eq` |\n| `deviceOwnership` | `in` |\n\n**The operators are implemented as follows:**\n\n* `eq`: Only values exactly matching the given value are returned.\n\n* `in`: Only values present in the given list are returned.\n\n**Using Special Character for filtering the `tenantName`**\n\n* If the `tenantName` needs to be filtered with a special character like a single quote `'`, then it has to be passed as escaped character.\n\n* For example: `tenantName eq 'Tenant\\\\'s account 1'`\n",
-        "example": "tenantName eq 'tenant A' and deviceOwnership in ('MSP', 'TENANT')",
         "schema": {
-          "$ref": "#/components/schemas/Filter"
+          "$ref": "#/components/schemas/Filtermsp"
         }
       },
-      "Limit": {
+      "Limitmsp": {
         "name": "limit",
         "in": "query",
-        "required": true,
-        "description": "Denotes the maximum number of tenants returned in the response. Maximum value is 100.",
+        "required": false,
+        "description": "Denotes the maximum number of tenants returned in the response. Minimum value is 1, maximum value is 100. Defaults to 10 if not specified.",
         "schema": {
-          "$ref": "#/components/schemas/Limit"
-        },
-        "example": 10
+          "$ref": "#/components/schemas/Limitmsp"
+        }
       },
       "Next": {
         "name": "next",
         "in": "query",
-        "required": true,
-        "description": "Specifies the pagination cursor for the next page of resources. The minimum value is 1.",
+        "required": false,
+        "description": "Specifies the pagination cursor for the next page of resources. If omitted, the first page is returned.",
         "schema": {
           "$ref": "#/components/schemas/Next"
-        },
-        "example": "2"
+        }
       },
-      "Sort": {
+      "Sortmsp": {
         "name": "sort",
         "in": "query",
         "required": false,
-        "description": "Sorting can be supported on the following fields: `tenantName`, `totalSites`, `deviceHealthStatus`, `degradedSites`, `alerts`, `deviceOwnership` and `createdTime`.\n\nFor `alerts`, sorting will be done in order of `critical`, `major` and `minor` counts. For example if input is `alerts DESC`, then the tenant row with the highest `critical` alerts count will appear at the top.\n\nFor `deviceHealthStatus` sorting will be done in order of `poor`, `fair` and `good` counts. For example if input is `deviceHealthStatus DESC`, then the tenant row with the highest `poor` health count will appear at the top.\n",
+        "description": "Sorting can be supported on the following fields: `tenantName`, `totalSites`, `deviceHealthStatus`, `degradedSites`, `alerts`, `deviceOwnership` and `createdAt`.\n\nFor `alerts`, sorting will be done in order of `critical`, `major` and `minor` counts. For example if input is `alerts DESC`, then the tenant row with the highest `critical` alerts count will appear at the top.\n\nFor `deviceHealthStatus` sorting will be done in order of `poor`, `fair` and `good` counts. For example if input is `deviceHealthStatus DESC`, then the tenant row with the highest `poor` health count will appear at the top.\n",
         "schema": {
-          "$ref": "#/components/schemas/Sort"
-        },
-        "example": "alerts DESC"
+          "$ref": "#/components/schemas/Sortmsp"
+        }
       }
     },
     "headers": {

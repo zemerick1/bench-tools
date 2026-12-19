@@ -2,12 +2,12 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Daemon",
-    "version": "10.16",
+    "version": "10.18",
     "description": "RESTful interface for AOS-CX switch software"
   },
   "servers": [
     {
-      "url": "https://{switchIp}/rest/v10.16",
+      "url": "https://{switchIp}/rest/v10.18",
       "description": "AOS-CX switch",
       "variables": {
         "switchIp": {
@@ -35,6 +35,15 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "command_line": {
+                      "type": "string",
+                      "description": "Full command line if available; otherwise executable name."
+                    },
+                    "cpu_id": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "CPU number (ID) on which the process was last executed or is currently running."
+                    },
                     "heartbeat_timeout": {
                       "type": "integer",
                       "description": "Specifies the time limit for starting a service. It's specified in seconds. The maximum time after which a timeout will be declared for obtaining the  status of the daemon. Its equivalent to `TimeoutStartSec` in service file. Eg: 60 - systemd should wait up to 60 seconds for the service to start.",
@@ -50,9 +59,27 @@
                         "unknown"
                       ]
                     },
+                    "is_reset_handler": {
+                      "type": "boolean",
+                      "description": "Indicates whether this daemon has to indicate  [reset_ok](#/Daemon) before the system may gracefully  reset."
+                    },
+                    "is_standby_ready_handler": {
+                      "type": "boolean",
+                      "description": "Indicates whether this daemon has to indicate  [standby_ready_ok](#/Daemon) before the standby management module can be declared Standby ."
+                    },
                     "name": {
                       "type": "string",
                       "description": "Reference Resource: [Daemon](#/Daemon)<br>The name of the daemon."
+                    },
+                    "ni": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Nice value."
+                    },
+                    "pid": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Specifies the Process ID."
                     },
                     "plugins": {
                       "type": "object",
@@ -64,6 +91,15 @@
                         }
                       }
                     },
+                    "pri": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Scheduling Priority of the daemon."
+                    },
+                    "reset_ok": {
+                      "type": "boolean",
+                      "description": "Indicates whether daemon agrees to proceed with graceful reset.  Only matters if [is_reset_handler](#/Daemon) is  true."
+                    },
                     "resource_utilization": {
                       "type": "object",
                       "description": "Specifies the resource utilization of the daemon",
@@ -72,6 +108,11 @@
                           "type": "integer",
                           "format": "int64",
                           "description": "Specifies the percentage of CPU utilization of the daemon  averaged across all the CPUs of the system"
+                        },
+                        "cpu_time_ms": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Cumulative CPU time in ms."
                         },
                         "memory": {
                           "type": "integer",
@@ -82,6 +123,21 @@
                           "type": "integer",
                           "format": "int64",
                           "description": "Specifies the total number of open file descriptors of daemon."
+                        },
+                        "res_kb": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Resident set size in KB."
+                        },
+                        "size_kb": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Virtual memory size in KB."
+                        },
+                        "threads": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Number of threads."
                         }
                       }
                     },
@@ -102,6 +158,10 @@
                       "maximum": 3600,
                       "minimum": 0
                     },
+                    "standby_ready_ok": {
+                      "type": "boolean",
+                      "description": "Indicates whether daemon agrees to declare that it is Standby ready.  Only matters if [is_standby_ready_handler](#/Daemon) is  true."
+                    },
                     "state": {
                       "type": "string",
                       "description": "The state of the daemon.  `running`: Daemon is running on the subsystem. `down`:    Daemon is not running currently. `stopped`: Daemon is paused and is not currently executing.",
@@ -119,6 +179,10 @@
                       "type": "string",
                       "description": "The timestamp indicates a time when the daemon was last started. Eg: Sun May  5 06:23:59 2024.",
                       "maxLength": 50
+                    },
+                    "username": {
+                      "type": "string",
+                      "description": "Effective user name owning the process."
                     }
                   },
                   "type": "object"
@@ -192,15 +256,25 @@
               "items": {
                 "type": "string",
                 "enum": [
+                  "resource_utilization",
+                  "reset_ok",
                   "hotpatch_ready",
                   "restarts_allowed",
                   "heartbeat_timeout",
                   "name",
+                  "restart_count",
                   "time_started",
-                  "resource_utilization",
+                  "pri",
+                  "is_reset_handler",
+                  "is_standby_ready_handler",
+                  "standby_ready_ok",
                   "plugins",
                   "state",
-                  "restart_count",
+                  "pid",
+                  "ni",
+                  "cpu_id",
+                  "username",
+                  "command_line",
                   "restarts_timeinterval"
                 ]
               }
@@ -275,6 +349,15 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "command_line": {
+                      "type": "string",
+                      "description": "Full command line if available; otherwise executable name."
+                    },
+                    "cpu_id": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "CPU number (ID) on which the process was last executed or is currently running."
+                    },
                     "heartbeat_timeout": {
                       "type": "integer",
                       "description": "Specifies the time limit for starting a service. It's specified in seconds. The maximum time after which a timeout will be declared for obtaining the  status of the daemon. Its equivalent to `TimeoutStartSec` in service file. Eg: 60 - systemd should wait up to 60 seconds for the service to start.",
@@ -290,9 +373,27 @@
                         "unknown"
                       ]
                     },
+                    "is_reset_handler": {
+                      "type": "boolean",
+                      "description": "Indicates whether this daemon has to indicate  [reset_ok](#/Daemon) before the system may gracefully  reset."
+                    },
+                    "is_standby_ready_handler": {
+                      "type": "boolean",
+                      "description": "Indicates whether this daemon has to indicate  [standby_ready_ok](#/Daemon) before the standby management module can be declared Standby ."
+                    },
                     "name": {
                       "type": "string",
                       "description": "Reference Resource: [Daemon](#/Daemon)<br>The name of the daemon."
+                    },
+                    "ni": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Nice value."
+                    },
+                    "pid": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Specifies the Process ID."
                     },
                     "plugins": {
                       "type": "object",
@@ -304,6 +405,15 @@
                         }
                       }
                     },
+                    "pri": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Scheduling Priority of the daemon."
+                    },
+                    "reset_ok": {
+                      "type": "boolean",
+                      "description": "Indicates whether daemon agrees to proceed with graceful reset.  Only matters if [is_reset_handler](#/Daemon) is  true."
+                    },
                     "resource_utilization": {
                       "type": "object",
                       "description": "Specifies the resource utilization of the daemon",
@@ -312,6 +422,11 @@
                           "type": "integer",
                           "format": "int64",
                           "description": "Specifies the percentage of CPU utilization of the daemon  averaged across all the CPUs of the system"
+                        },
+                        "cpu_time_ms": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Cumulative CPU time in ms."
                         },
                         "memory": {
                           "type": "integer",
@@ -322,6 +437,21 @@
                           "type": "integer",
                           "format": "int64",
                           "description": "Specifies the total number of open file descriptors of daemon."
+                        },
+                        "res_kb": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Resident set size in KB."
+                        },
+                        "size_kb": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Virtual memory size in KB."
+                        },
+                        "threads": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Number of threads."
                         }
                       }
                     },
@@ -342,6 +472,10 @@
                       "maximum": 3600,
                       "minimum": 0
                     },
+                    "standby_ready_ok": {
+                      "type": "boolean",
+                      "description": "Indicates whether daemon agrees to declare that it is Standby ready.  Only matters if [is_standby_ready_handler](#/Daemon) is  true."
+                    },
                     "state": {
                       "type": "string",
                       "description": "The state of the daemon.  `running`: Daemon is running on the subsystem. `down`:    Daemon is not running currently. `stopped`: Daemon is paused and is not currently executing.",
@@ -359,6 +493,10 @@
                       "type": "string",
                       "description": "The timestamp indicates a time when the daemon was last started. Eg: Sun May  5 06:23:59 2024.",
                       "maxLength": 50
+                    },
+                    "username": {
+                      "type": "string",
+                      "description": "Effective user name owning the process."
                     }
                   },
                   "type": "object"
@@ -441,16 +579,26 @@
               "items": {
                 "type": "string",
                 "enum": [
-                  "heartbeat_timeout",
+                  "name",
+                  "restart_count",
+                  "time_started",
+                  "pri",
+                  "is_reset_handler",
+                  "is_standby_ready_handler",
+                  "standby_ready_ok",
+                  "plugins",
+                  "state",
+                  "pid",
+                  "ni",
+                  "cpu_id",
+                  "username",
+                  "command_line",
+                  "restarts_timeinterval",
+                  "resource_utilization",
+                  "reset_ok",
                   "hotpatch_ready",
                   "restarts_allowed",
-                  "name",
-                  "time_started",
-                  "resource_utilization",
-                  "plugins",
-                  "restarts_timeinterval",
-                  "state",
-                  "restart_count"
+                  "heartbeat_timeout"
                 ]
               }
             },

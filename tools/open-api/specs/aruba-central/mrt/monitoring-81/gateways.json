@@ -537,7 +537,7 @@
         "tags": [
           "Gateways"
         ],
-        "operationId": "getGatewayListV1",
+        "operationId": "getGatewaysV1",
         "summary": "List Gateways",
         "description": "Retrieves a list of gateways with details like serialNumber, deviceName, macAddress, siteId, status and more. The query parameters allow you to narrow down the results to gateways that meet specific criteria, ensuring you receive only the relevant data.\n",
         "parameters": [
@@ -2845,10 +2845,10 @@
                       "$ref": "#/components/schemas/ClusterNamegw"
                     },
                     "ipv4": {
-                      "$ref": "#/components/schemas/Ipv4Addressgw"
+                      "$ref": "#/components/schemas/Ipv4Address"
                     },
                     "ipv6": {
-                      "$ref": "#/components/schemas/Ipv6Addressgw"
+                      "$ref": "#/components/schemas/Ipv6Address"
                     },
                     "lastSeenAt": {
                       "$ref": "#/components/schemas/LastSeenAtgw"
@@ -2906,7 +2906,7 @@
         "type": "string",
         "format": "const",
         "maxLength": 256,
-        "description": "The name of the cluster to which the device belongs. If the device is not part of any cluster then the cluster name will be null.\n",
+        "description": "The name of the cluster to which the device belongs. If the device is not part of any cluster, then the cluster name will be null.",
         "example": "cluster 1"
       },
       "ClusterNamegw": {
@@ -3031,7 +3031,8 @@
           "type": "network-monitoring/gateway-monitoring"
         },
         "required": [
-          "clusterName",
+          "good",
+          "poor",
           "id",
           "type"
         ],
@@ -3110,7 +3111,7 @@
         "example": "gw_1",
         "description": "The gateway name.\n"
       },
-      "Duplexgw": {
+      "Duplex": {
         "type": "string",
         "enum": [
           "Full",
@@ -3148,46 +3149,6 @@
         ],
         "example": "AES-256",
         "description": "The encryption method used in the tunnel.\n"
-      },
-      "Error404": {
-        "type": "object",
-        "description": "Error details returned from the server.",
-        "required": [
-          "httpStatusCode",
-          "errorCode",
-          "message",
-          "debugId"
-        ],
-        "properties": {
-          "httpStatusCode": {
-            "type": "integer",
-            "minimum": 404,
-            "maximum": 404,
-            "example": 404,
-            "description": "HTTP status code."
-          },
-          "errorCode": {
-            "type": "string",
-            "format": "const",
-            "maxLength": 32,
-            "description": "Internal error code.",
-            "example": "HPE_GL_ERROR_NOT_FOUND"
-          },
-          "message": {
-            "type": "string",
-            "format": "const",
-            "maxLength": 512,
-            "description": "Not Found.",
-            "example": "Not Found"
-          },
-          "debugId": {
-            "type": "string",
-            "format": "const",
-            "maxLength": 50,
-            "description": "This can be used to help with troubleshooting",
-            "example": "abc-123-456"
-          }
-        }
       },
       "ErrorMessage": {
         "type": "string",
@@ -3258,7 +3219,7 @@
               "destinationIpAddress": "198.167.10.1",
               "mode": "ORCH",
               "ssid": "REDACTED",
-              "vni": null,
+              "vni": "",
               "uptime": 123456789,
               "id": "ap-ipsecmap-00:01:b2:22:02:1f",
               "type": "network-monitoring/gateway-monitoring"
@@ -3696,13 +3657,13 @@
                     "cpuUtilization": {
                       "type": "number",
                       "format": "float",
-                      "description": "The latest CPU utilization of the gateway.\n",
+                      "description": "The latest CPU utilization of the gateway, expressed as a percentage (0–100).\n",
                       "example": 32
                     },
                     "memoryUtilization": {
                       "type": "number",
                       "format": "float",
-                      "description": "The latest memory utilization of the gateway.\n",
+                      "description": "The latest memory utilization of the gateway, expressed as a percentage (0–100).\n",
                       "example": 32
                     },
                     "siteId": {
@@ -3712,7 +3673,7 @@
                       "$ref": "#/components/schemas/FirmwareVersiongw"
                     },
                     "ipAddress": {
-                      "$ref": "#/components/schemas/Ipv4Addressgw"
+                      "$ref": "#/components/schemas/Ipv4Address"
                     },
                     "uptimeInMillis": {
                       "$ref": "#/components/schemas/UptimeInMillisgw"
@@ -3789,11 +3750,11 @@
               "name": "GE 0/0/1",
               "health": "Good",
               "healthReasons": [],
-              "portNumber": 0,
+              "portNumber": "0",
               "duplex": "Full",
               "speed": "1000",
               "vlan": "304-310",
-              "mtu": 1500,
+              "mtu": "1500 bytes",
               "usage": {
                 "received": 10000,
                 "sent": 3000,
@@ -3890,10 +3851,10 @@
                       "$ref": "#/components/schemas/PortNumber"
                     },
                     "duplex": {
-                      "$ref": "#/components/schemas/Duplexgw"
+                      "$ref": "#/components/schemas/Duplex"
                     },
                     "speed": {
-                      "$ref": "#/components/schemas/Speedgw"
+                      "$ref": "#/components/schemas/Speed"
                     },
                     "vlan": {
                       "$ref": "#/components/schemas/Vlan"
@@ -4000,7 +3961,7 @@
                       "example": 0
                     },
                     "macAddress": {
-                      "$ref": "#/components/schemas/PortMacAddressgw"
+                      "$ref": "#/components/schemas/PortMacAddress"
                     },
                     "adminState": {
                       "type": "string",
@@ -4023,7 +3984,7 @@
                       "description": "The operational state of the port.\n"
                     },
                     "portType": {
-                      "$ref": "#/components/schemas/VlanModegw"
+                      "$ref": "#/components/schemas/VlanMode"
                     },
                     "connectorType": {
                       "$ref": "#/components/schemas/PortType"
@@ -4050,11 +4011,11 @@
           "name": "GE 0/0/1",
           "health": "Good",
           "healthReasons": [],
-          "portNumber": 0,
+          "portNumber": "0",
           "duplex": "Full",
           "speed": "1000",
           "vlan": "304-310",
-          "mtu": 1500,
+          "mtu": "1500 bytes",
           "usage": {
             "received": 10000,
             "sent": 3000,
@@ -4133,10 +4094,10 @@
             "$ref": "#/components/schemas/PortNumber"
           },
           "duplex": {
-            "$ref": "#/components/schemas/Duplexgw"
+            "$ref": "#/components/schemas/Duplex"
           },
           "speed": {
-            "$ref": "#/components/schemas/Speedgw"
+            "$ref": "#/components/schemas/Speed"
           },
           "vlan": {
             "$ref": "#/components/schemas/Vlan"
@@ -4243,7 +4204,7 @@
             "example": 0
           },
           "macAddress": {
-            "$ref": "#/components/schemas/PortMacAddressgw"
+            "$ref": "#/components/schemas/PortMacAddress"
           },
           "adminState": {
             "type": "string",
@@ -4266,7 +4227,7 @@
             "description": "The operational state of the port.\n"
           },
           "portType": {
-            "$ref": "#/components/schemas/VlanModegw"
+            "$ref": "#/components/schemas/VlanMode"
           },
           "connectorType": {
             "$ref": "#/components/schemas/PortType"
@@ -4338,13 +4299,13 @@
           "cpuUtilization": {
             "type": "number",
             "format": "float",
-            "description": "The latest CPU utilization of the gateway.\n",
+            "description": "The latest CPU utilization of the gateway, expressed as a percentage (0–100).\n",
             "example": 32
           },
           "memoryUtilization": {
             "type": "number",
             "format": "float",
-            "description": "The latest memory utilization of the gateway.\n",
+            "description": "The latest memory utilization of the gateway, expressed as a percentage (0–100).\n",
             "example": 32
           },
           "siteId": {
@@ -4354,7 +4315,7 @@
             "$ref": "#/components/schemas/FirmwareVersiongw"
           },
           "ipAddress": {
-            "$ref": "#/components/schemas/Ipv4Addressgw"
+            "$ref": "#/components/schemas/Ipv4Address"
           },
           "uptimeInMillis": {
             "$ref": "#/components/schemas/UptimeInMillisgw"
@@ -4430,12 +4391,12 @@
           "sourceIpAddress": "10.33.1.1",
           "destinationIpAddress": "200.1.1.1",
           "mode": "IKE",
-          "vni": null,
+          "vni": "3",
           "uptime": "3d",
           "authentication": "SHA1",
           "encryption": "AES-256",
-          "mtu": "1500",
-          "lastConnected": "Mar 02, 2025 16:56",
+          "mtu": "1500 bytes",
+          "lastConnected": "2026-10-05T12:34:56Z",
           "greTunnelId": null,
           "greTunnelIpAddress": null,
           "usage": {
@@ -4450,11 +4411,11 @@
           "droppedPackets": 4,
           "uplinkName": "inet",
           "vlanId": 340,
-          "inSpi": 123456789,
-          "outSpi": 987654321,
+          "inSpi": "123456789",
+          "outSpi": "987654321",
           "macAddress": "00:44:55:66:78:4a",
           "peerType": "Cloud Gateway",
-          "natEnabled": true,
+          "natEnabled": "Enabled",
           "nextReKey": 1741093011,
           "lastDownReason": null,
           "tunnelType": "LAN",
@@ -4661,18 +4622,16 @@
             "description": "VLAN ID associated with the LAN tunnel.\n"
           },
           "inSpi": {
-            "type": "integer",
-            "format": "int64",
-            "example": 123456789,
-            "minimum": 0,
-            "description": "Inbound Security Parameter Index (SPI) for the tunnel.\n"
+            "type": "string",
+            "example": "123456789",
+            "maxLength": 32,
+            "description": "Inbound Security Parameter Index (SPI) for the tunnel, represented as a string.\n"
           },
           "outSpi": {
-            "type": "integer",
-            "format": "int64",
-            "example": 987654321,
-            "minimum": 0,
-            "description": "Outbound Security Parameter Index (SPI) for the tunnel.\n"
+            "type": "string",
+            "example": "987654321",
+            "maxLength": 32,
+            "description": "Outbound Security Parameter Index (SPI) for the tunnel, represented as a string.\n"
           },
           "macAddress": {
             "type": "string",
@@ -4687,9 +4646,13 @@
             "description": "Type of the tunnel peer.\n"
           },
           "natEnabled": {
-            "type": "boolean",
+            "type": "string",
+            "enum": [
+              "Enabled",
+              "Disabled"
+            ],
             "description": "Indicates if NAT is enabled for the tunnel.\n",
-            "example": true
+            "example": "Enabled"
           },
           "nextReKey": {
             "type": "integer",
@@ -4814,11 +4777,11 @@
               "sourceIpAddress": "10.33.1.1",
               "destinationIpAddress": "200.1.1.1",
               "mode": "IKE",
-              "vni": null,
+              "vni": "5",
               "uptime": "123456789",
               "authentication": "SHA1",
               "encryption": "AES-256",
-              "mtu": "1500",
+              "mtu": "1500 bytes",
               "lastConnected": "2023-10-01T12:00:00Z",
               "greTunnelId": null,
               "greTunnelIpAddress": null,
@@ -4834,11 +4797,11 @@
               "droppedPackets": 4,
               "uplinkName": null,
               "vlanId": 340,
-              "inSpi": 123456789,
-              "outSpi": 987654321,
+              "inSpi": "123456789",
+              "outSpi": "987654321",
               "macAddress": "00:44:55:66:78:4a",
               "peerType": "Cloud Gateway",
-              "natEnabled": true,
+              "natEnabled": "Enabled",
               "nextReKey": 1741093011,
               "lastDownReason": null,
               "tunnelType": "LAN",
@@ -5062,18 +5025,16 @@
                       "description": "VLAN ID associated with the LAN tunnel.\n"
                     },
                     "inSpi": {
-                      "type": "integer",
-                      "format": "int64",
-                      "example": 123456789,
-                      "minimum": 0,
-                      "description": "Inbound Security Parameter Index (SPI) for the tunnel.\n"
+                      "type": "string",
+                      "example": "123456789",
+                      "maxLength": 32,
+                      "description": "Inbound Security Parameter Index (SPI) for the tunnel, represented as a string.\n"
                     },
                     "outSpi": {
-                      "type": "integer",
-                      "format": "int64",
-                      "example": 987654321,
-                      "minimum": 0,
-                      "description": "Outbound Security Parameter Index (SPI) for the tunnel.\n"
+                      "type": "string",
+                      "example": "987654321",
+                      "maxLength": 32,
+                      "description": "Outbound Security Parameter Index (SPI) for the tunnel, represented as a string.\n"
                     },
                     "macAddress": {
                       "type": "string",
@@ -5088,9 +5049,13 @@
                       "description": "Type of the tunnel peer.\n"
                     },
                     "natEnabled": {
-                      "type": "boolean",
+                      "type": "string",
+                      "enum": [
+                        "Enabled",
+                        "Disabled"
+                      ],
                       "description": "Indicates if NAT is enabled for the tunnel.\n",
-                      "example": true
+                      "example": "Enabled"
                     },
                     "nextReKey": {
                       "type": "integer",
@@ -5516,7 +5481,7 @@
             "description": "The admin status of the VLAN.\n"
           },
           "ipv4": {
-            "$ref": "#/components/schemas/Ipv4Addressgw"
+            "$ref": "#/components/schemas/Ipv4Address"
           },
           "ipv4Subnet": {
             "$ref": "#/components/schemas/Ipv4Subnet"
@@ -5617,7 +5582,7 @@
                       "description": "The admin status of the VLAN.\n"
                     },
                     "ipv4": {
-                      "$ref": "#/components/schemas/Ipv4Addressgw"
+                      "$ref": "#/components/schemas/Ipv4Address"
                     },
                     "ipv4Subnet": {
                       "$ref": "#/components/schemas/Ipv4Subnet"
@@ -5649,7 +5614,7 @@
         "example": [
           {
             "health": "Poor",
-            "healthReasons": "TUNNEL_STATUS",
+            "healthReason": "TUNNEL_STATUS",
             "tunnelHealth": {
               "poor": 2,
               "fair": 4,
@@ -5661,7 +5626,7 @@
         ],
         "required": [
           "health",
-          "healthReasons",
+          "healthReason",
           "tunnelHealth",
           "id",
           "type"
@@ -5678,16 +5643,19 @@
             "maxLength": 4,
             "description": "The cumulative health of the tunnel.\n"
           },
-          "healthReasons": {
+          "healthReason": {
             "type": "string",
             "enum": [
+              "GOOD_PERFORMANCE",
               "TUNNEL_STATUS",
               "TUNNEL_ENCAPSULATION",
               "TUNNEL_AUTHENTICATION",
               "TUNNEL_ENCRYPTION"
             ],
-            "example": "TUNNEL_STATUS",
-            "description": "The reason for the current health of the tunnel.\n"
+            "examples": [
+              "TUNNEL_STATUS"
+            ],
+            "description": "The current health reason of the tunnel. GOOD_PERFORMANCE is reported when health is Good.\n"
           },
           "tunnelHealth": {
             "type": "object",
@@ -7164,7 +7132,7 @@
           }
         }
       },
-      "Ipv4Addressgw": {
+      "Ipv4Address": {
         "type": "string",
         "format": "ipv4",
         "maxLength": 15,
@@ -7185,7 +7153,7 @@
         "example": "33.33.33.1/24",
         "description": "IP address of the VLAN's subnet.\n"
       },
-      "Ipv6Addressgw": {
+      "Ipv6Address": {
         "type": "string",
         "format": "ipv6",
         "maxLength": 39,
@@ -7198,10 +7166,10 @@
         "example": "null"
       },
       "LastConnected": {
-        "type": "number",
-        "format": "float",
-        "description": "The last time the tunnel was connected.\n",
-        "example": 1234567890
+        "type": "string",
+        "format": "date-time",
+        "example": "2026-10-05T12:34:56Z",
+        "description": "The last time the tunnel was connected, represented as an RFC 3339 timestamp string.\n"
       },
       "LastDownReason": {
         "type": "string",
@@ -7256,10 +7224,11 @@
         "description": "The gateway model.\n"
       },
       "Mtu": {
-        "type": "integer",
-        "format": "int32",
-        "description": "The MTU value of the port.\n",
-        "example": 1500
+        "type": "string",
+        "description": "The MTU value of the port, in bytes.\n",
+        "examples": [
+          "1500 bytes"
+        ]
       },
       "Name": {
         "type": "string",
@@ -7270,6 +7239,46 @@
         "type": "string",
         "description": "Specifies the pagination cursor for the next page of resources.",
         "example": "2"
+      },
+      "NotFoundError": {
+        "type": "object",
+        "description": "Not found error details returned from the server.",
+        "required": [
+          "httpStatusCode",
+          "errorCode",
+          "message",
+          "debugId"
+        ],
+        "properties": {
+          "httpStatusCode": {
+            "type": "integer",
+            "minimum": 404,
+            "maximum": 404,
+            "description": "The HTTP status code.",
+            "examples": [
+              404
+            ]
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "HPE_GL_NETWORK_MONITORING_DEVICE_NOT_FOUND",
+              "HPE_GL_NETWORK_MONITORING_NEIGHBOUR_NOT_FOUND",
+              "HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND"
+            ],
+            "description": "* A unique, machine-friendly, but human-readable identifier for the error. It has the prefix HPE_GL_.\n* `HPE_GL_NETWORK_MONITORING_DEVICE_NOT_FOUND` - no device matches the supplied serial-number.\n* `HPE_GL_NETWORK_MONITORING_NEIGHBOUR_NOT_FOUND` - no device matches the supplied neighbour-serial-number.\n* `HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND` - both devices exist but no link is recorded between them.\n* For more details regarding the error please refer to the error message",
+            "maxLength": 256,
+            "examples": [
+              "HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "$ref": "#/components/schemas/ErrorMessage"
+          },
+          "debugId": {
+            "$ref": "#/components/schemas/DebugId"
+          }
+        }
       },
       "PaginatedResponsegw": {
         "type": "object",
@@ -7304,17 +7313,18 @@
         "description": "The number of VLANs that are configured improperly.\n",
         "example": 1
       },
-      "PortMacAddressgw": {
+      "PortMacAddress": {
         "type": "string",
         "maxLength": 18,
         "example": "11:22:33:44:55:66",
         "description": "The gateway port MAC address.\n"
       },
       "PortNumber": {
-        "type": "integer",
-        "format": "int32",
+        "type": "string",
         "description": "The port number.\n",
-        "example": 1
+        "examples": [
+          "1"
+        ]
       },
       "PortType": {
         "type": "string",
@@ -7358,10 +7368,10 @@
       },
       "SiteID": {
         "type": "string",
-        "format": "uuid",
-        "maxLength": 16,
-        "description": "Id of a site where devices are associated.",
-        "example": "24833497"
+        "format": "const",
+        "maxLength": 128,
+        "example": "24833497",
+        "description": "The unique identifier of the site to which the access point has been assigned."
       },
       "SiteIDgw": {
         "type": "string",
@@ -7387,11 +7397,12 @@
         "example": "172.51.100.42",
         "description": "IP address from which the tunnel originates.\n"
       },
-      "Speedgw": {
-        "type": "integer",
-        "format": "int32",
-        "description": "The data transmission rate of the port in Mbps.\n",
-        "example": 1000
+      "Speed": {
+        "type": "string",
+        "description": "The data transmission rate of the port in Mbps. May be the value 'Auto' for ports with auto-negotiated speed.\n",
+        "examples": [
+          "1000"
+        ]
       },
       "Ssid": {
         "type": "string",
@@ -7510,7 +7521,7 @@
         "maximum": 4095,
         "description": "The VLAN ID configured in the gateway.\n"
       },
-      "VlanModegw": {
+      "VlanMode": {
         "type": "string",
         "enum": [
           "Access",
@@ -7520,10 +7531,10 @@
         "description": "The VLAN mode of the port.\n"
       },
       "Vni": {
-        "type": "integer",
-        "format": "int32",
-        "description": "Encoded value used to uniquely identify the Layer 2 segment in a VXLAN network. It is null for tunnels other than VXLAN.\n",
-        "example": 67882
+        "type": "string",
+        "example": "2",
+        "maxLength": 32,
+        "description": "Encoded value used to uniquely identify the Layer 2 segment in a VXLAN network, represented as a string. Not applicable for tunnels other than VXLAN.\n"
       },
       "Voice": {
         "type": "string",
@@ -8457,22 +8468,22 @@
         }
       },
       "NotFoundError": {
-        "description": "Not Found error",
+        "description": "Not Found. The source device, the neighbour device, or a link between them does not exist.",
         "headers": {
           "X-RateLimit-Limit": {
-            "$ref": "#/components/headers/XRateLimitLimitHeader"
+            "$ref": "#/components/headers/X-RateLimit-Limit"
           },
           "X-RateLimit-Remaining": {
-            "$ref": "#/components/headers/XRateLimitRemainingHeader"
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
           },
           "X-RateLimit-Reset": {
-            "$ref": "#/components/headers/XRateLimitResetHeader"
+            "$ref": "#/components/headers/X-RateLimit-Reset"
           }
         },
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/Error404"
+              "$ref": "#/components/schemas/NotFoundError"
             }
           }
         }
@@ -8654,15 +8665,6 @@
         },
         "description": "Request limit per hour."
       },
-      "XRateLimitLimitHeader": {
-        "schema": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 0,
-          "maximum": 9223372036854776000,
-          "description": "The request limit per hour."
-        }
-      },
       "XRateLimitRemaining": {
         "schema": {
           "type": "integer",
@@ -8672,15 +8674,6 @@
         },
         "description": "The number of requests left for the time window."
       },
-      "XRateLimitRemainingHeader": {
-        "schema": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 0,
-          "maximum": 9223372036854776000,
-          "description": "The number of requests left for the time window."
-        }
-      },
       "XRateLimitReset": {
         "schema": {
           "type": "string",
@@ -8688,14 +8681,6 @@
           "maxLength": 20
         },
         "description": "The date-time (RFC 3339 timestamp in UTC+0) at which the current rate limit window resets."
-      },
-      "XRateLimitResetHeader": {
-        "schema": {
-          "type": "string",
-          "format": "date-time",
-          "maxLength": 20
-        },
-        "description": "The UTC date/time at which the current rate limit window resets."
       }
     },
     "securitySchemes": {

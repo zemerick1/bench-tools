@@ -2,12 +2,12 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Client_Insight",
-    "version": "10.16",
+    "version": "10.18",
     "description": "RESTful interface for AOS-CX switch software"
   },
   "servers": [
     {
-      "url": "https://{switchIp}/rest/v10.16",
+      "url": "https://{switchIp}/rest/v10.18",
       "description": "AOS-CX switch",
       "variables": {
         "switchIp": {
@@ -58,6 +58,41 @@
                         }
                       }
                     },
+                    "arp_ongoing_info": {
+                      "type": "object",
+                      "description": "Per Gateway specific ARP latency for the client",
+                      "properties": {
+                        "string": {
+                          "type": "object",
+                          "properties": {
+                            "end_time": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Time (in microseconds) since Epoch when the ARP response from Gateway was received during  the on-going process, following the completion of onboarding.",
+                              "minimum": 0
+                            },
+                            "start_time": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Time (in microseconds) since Epoch when the ARP request to Gateway was received during  the on-going process, following the completion of onboarding.",
+                              "minimum": 0
+                            },
+                            "status": {
+                              "type": "string",
+                              "description": "Client ARP on-going status 'successful' : successful. 'failed'     : failed.",
+                              "enum": [
+                                "successful",
+                                "failed"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "is_infra_mac": {
+                      "type": "boolean",
+                      "description": "Set to 'true' if MAC address is determined to belong to network infrastructure device like AP/Switch."
+                    },
                     "l2_info": {
                       "type": "object",
                       "description": "Authentication related attributes for the client.",
@@ -78,6 +113,42 @@
                           "type": "string",
                           "description": "RADIUS server that authenticated the client."
                         },
+                        "authorization_failure_reason": {
+                          "type": "string",
+                          "description": "Reason for authorization failure:  `failed-to-apply-pa-policy`:         Failed to apply Port Access Policy. failed-to-apply-gbp`: Failed to apply Group Based Policy.  `failed-to-assign-mac-based-vlan`:   Failed to assign MAC based VLAN.  `failed-to-assign-vlan`:             Failed to assign VLAN.  `failed-to-assign-vlan-group`:       Failed to assign VLAN group.  `failed-to-assign-ubt-vlan`:         Failed to assign UBT VLAN.  `failed-to-assign-ubt-vlan-to-non-ubt-client`: Failed to assign VLAN - Attempt to assign UBT-VLAN to a non-UBT-client.  `failed-to-setup-user-based-tunnel`: Failed to setup User Based Tunnel.  `failed-due-to-vlan-limit-violation`: Failed to assign VLANs - VLAN limit per role exceeded.  `failed-due-to-pvlan-violation` :    Failed due to Private-VLAN violation.  `failed-to-assign-voice-vlan`:       Failed to assign voice VLAN.  `current-auth-mode-not-allowed-on-lag-interface`: Current Auth-Mode is not allowed on a LAG interface.  `failed-to-apply-macsec-policy`:         Failed to apply MACsec Policy.  `pa-policy-not-allowed-on-mclag-interface`: Port Access Policy is not allowed on a MCLAG interface.  `current-auth-mode-not-allowed-on-mclag-interface`: Current Auth-Mode is not allowed on a MCLAG interface.",
+                          "enum": [
+                            "failed-to-apply-pa-policy",
+                            "failed-to-apply-gbp",
+                            "failed-to-assign-mac-based-vlan",
+                            "role-id-not-configured-for-gbp-policy",
+                            "failed-to-assign-vlan",
+                            "failed-to-setup-user-based-tunnel",
+                            "failed-due-to-vlan-limit-violation",
+                            "failed-to-assign-vlan-group",
+                            "failed-to-assign-ubt-vlan",
+                            "failed-to-assign-ubt-vlan-to-non-ubt-client",
+                            "failed-due-to-user-based-tunnel-resource-exhaustion",
+                            "failed-due-to-pvlan-violation",
+                            "failed-to-assign-voice-vlan",
+                            "failed-to-apply-macsec-policy",
+                            "pa-policy-not-allowed-on-mclag-interface",
+                            "current-auth-mode-not-allowed-on-mclag-interface"
+                          ]
+                        },
+                        "dot1x_failed_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'DOT1x RADIUS servers' rejected due to auth failure. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "dot1x_reauth_latency": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Time (in microseconds) taken by client to complete its re-authentication. This is not applicable for non-secure clients.",
+                          "minimum": 0
+                        },
+                        "dot1x_timeout_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'DOT1x RADIUS servers' rejected due to server timeout. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
                         "failure_reason": {
                           "type": "string",
                           "description": "Client authentication failure reasons. Applicable when the status is  'auth_failed'. 'server-reject':       authentication server rejected client request. 'server-timeout':      no response from the authentication server. 'supplicant-timeout':  dot1x client timed out. 'no-server':                  no authentication servers configured 'attribute-processing-error': error processing attributes received from                               authentication server.",
@@ -87,6 +158,32 @@
                             "supplicant-timeout",
                             "no-server",
                             "attribute-processing-error"
+                          ]
+                        },
+                        "mac_auth_failed_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'MAC Auth RADIUS servers' rejected due to auth failure. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "mac_auth_reauth_latency": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Time (in microseconds) taken by client to complete its re-authentication. This is not applicable for non-secure clients.",
+                          "minimum": 0
+                        },
+                        "mac_auth_timeout_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'MAC Auth RADIUS servers' rejected due to server timeout. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "role_state": {
+                          "type": "string",
+                          "description": "Per client role state status.  `not-ready`:                role is not ready for client.  `download-failed`           role download failed.  `not-valid`:                role is not valid for client.  `applied`:                  role has been applied successfully for client.  `application-in-progress`:  role update is in progress for client.  `application-failed`:       role failed to apply for client.",
+                          "enum": [
+                            "not-ready",
+                            "download-failed",
+                            "not-valid",
+                            "applied",
+                            "application-in-progress",
+                            "application-failed"
                           ]
                         },
                         "status": {
@@ -150,6 +247,36 @@
                           "type": "string",
                           "description": "RADIUS server that authenticated the client."
                         },
+                        "authorization_failure_reason": {
+                          "type": "string",
+                          "description": "Reason for authorization failure:  `failed-to-apply-pa-policy`:         Failed to apply Port Access Policy. failed-to-apply-gbp`: Failed to apply Group Based Policy.  `failed-to-assign-mac-based-vlan`:   Failed to assign MAC based VLAN.  `failed-to-assign-vlan`:             Failed to assign VLAN.  `failed-to-assign-vlan-group`:       Failed to assign VLAN group.  `failed-to-assign-ubt-vlan`:         Failed to assign UBT VLAN.  `failed-to-assign-ubt-vlan-to-non-ubt-client`: Failed to assign VLAN - Attempt to assign UBT-VLAN to a non-UBT-client.  `failed-to-setup-user-based-tunnel`: Failed to setup User Based Tunnel.  `failed-due-to-vlan-limit-violation`: Failed to assign VLANs - VLAN limit per role exceeded.  `failed-due-to-pvlan-violation` :    Failed due to Private-VLAN violation.  `failed-to-assign-voice-vlan`:       Failed to assign voice VLAN.  `current-auth-mode-not-allowed-on-lag-interface`: Current Auth-Mode is not allowed on a LAG interface.  `failed-to-apply-macsec-policy`:         Failed to apply MACsec Policy.  `pa-policy-not-allowed-on-mclag-interface`: Port Access Policy is not allowed on a MCLAG interface.  `current-auth-mode-not-allowed-on-mclag-interface`: Current Auth-Mode is not allowed on a MCLAG interface.",
+                          "enum": [
+                            "failed-to-apply-pa-policy",
+                            "failed-to-apply-gbp",
+                            "failed-to-assign-mac-based-vlan",
+                            "role-id-not-configured-for-gbp-policy",
+                            "failed-to-assign-vlan",
+                            "failed-to-setup-user-based-tunnel",
+                            "failed-due-to-vlan-limit-violation",
+                            "failed-to-assign-vlan-group",
+                            "failed-to-assign-ubt-vlan",
+                            "failed-to-assign-ubt-vlan-to-non-ubt-client",
+                            "failed-due-to-user-based-tunnel-resource-exhaustion",
+                            "failed-due-to-pvlan-violation",
+                            "failed-to-assign-voice-vlan",
+                            "failed-to-apply-macsec-policy",
+                            "pa-policy-not-allowed-on-mclag-interface",
+                            "current-auth-mode-not-allowed-on-mclag-interface"
+                          ]
+                        },
+                        "dot1x_failed_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'DOT1x RADIUS servers' rejected due to auth failure. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "dot1x_timeout_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'DOT1x RADIUS servers' rejected due to server timeout. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
                         "error": {
                           "type": "string",
                           "description": "Client authentication failure reasons. Applicable when the status is  'auth_failed'. 'server-reject':       authentication server rejected client request. 'server-timeout':      no response from the authentication server. 'supplicant-timeout':  dot1x client timed out. 'no-server':           no authentication servers configured 'attribute-processing-error': error processing attributes received from                                authentication server.",
@@ -159,6 +286,26 @@
                             "supplicant-timeout",
                             "no-server",
                             "attribute-processing-error"
+                          ]
+                        },
+                        "mac_auth_failed_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'MAC Auth RADIUS servers' rejected due to auth failure. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "mac_auth_timeout_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'MAC Auth RADIUS servers' rejected due to server timeout. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "role_state": {
+                          "type": "string",
+                          "description": "Per client role state status.  `not-ready`:                role is not ready for client.  `download-failed`           role download failed.  `not-valid`:                role is not valid for client.  `applied`:                  role has been applied successfully for client.  `application-in-progress`:  role update is in progress for client.  `application-failed`:       role failed to apply for client.",
+                          "enum": [
+                            "not-ready",
+                            "download-failed",
+                            "not-valid",
+                            "applied",
+                            "application-in-progress",
+                            "application-failed"
                           ]
                         },
                         "status": {
@@ -298,15 +445,17 @@
               "items": {
                 "type": "string",
                 "enum": [
-                  "l3_onboarding_status",
-                  "l2_info",
+                  "onboarding_status",
                   "per_vlan_client_insight",
+                  "l2_info",
                   "l2_latency",
                   "l2_onboarding_status",
-                  "arp_onboarding_info",
+                  "l3_onboarding_status",
                   "l4_onboarding_status",
-                  "onboarding_status",
-                  "mac"
+                  "mac",
+                  "is_infra_mac",
+                  "arp_onboarding_info",
+                  "arp_ongoing_info"
                 ]
               }
             },
@@ -403,6 +552,41 @@
                         }
                       }
                     },
+                    "arp_ongoing_info": {
+                      "type": "object",
+                      "description": "Per Gateway specific ARP latency for the client",
+                      "properties": {
+                        "string": {
+                          "type": "object",
+                          "properties": {
+                            "end_time": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Time (in microseconds) since Epoch when the ARP response from Gateway was received during  the on-going process, following the completion of onboarding.",
+                              "minimum": 0
+                            },
+                            "start_time": {
+                              "type": "integer",
+                              "format": "int64",
+                              "description": "Time (in microseconds) since Epoch when the ARP request to Gateway was received during  the on-going process, following the completion of onboarding.",
+                              "minimum": 0
+                            },
+                            "status": {
+                              "type": "string",
+                              "description": "Client ARP on-going status 'successful' : successful. 'failed'     : failed.",
+                              "enum": [
+                                "successful",
+                                "failed"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "is_infra_mac": {
+                      "type": "boolean",
+                      "description": "Set to 'true' if MAC address is determined to belong to network infrastructure device like AP/Switch."
+                    },
                     "l2_info": {
                       "type": "object",
                       "description": "Authentication related attributes for the client.",
@@ -423,6 +607,42 @@
                           "type": "string",
                           "description": "RADIUS server that authenticated the client."
                         },
+                        "authorization_failure_reason": {
+                          "type": "string",
+                          "description": "Reason for authorization failure:  `failed-to-apply-pa-policy`:         Failed to apply Port Access Policy. failed-to-apply-gbp`: Failed to apply Group Based Policy.  `failed-to-assign-mac-based-vlan`:   Failed to assign MAC based VLAN.  `failed-to-assign-vlan`:             Failed to assign VLAN.  `failed-to-assign-vlan-group`:       Failed to assign VLAN group.  `failed-to-assign-ubt-vlan`:         Failed to assign UBT VLAN.  `failed-to-assign-ubt-vlan-to-non-ubt-client`: Failed to assign VLAN - Attempt to assign UBT-VLAN to a non-UBT-client.  `failed-to-setup-user-based-tunnel`: Failed to setup User Based Tunnel.  `failed-due-to-vlan-limit-violation`: Failed to assign VLANs - VLAN limit per role exceeded.  `failed-due-to-pvlan-violation` :    Failed due to Private-VLAN violation.  `failed-to-assign-voice-vlan`:       Failed to assign voice VLAN.  `current-auth-mode-not-allowed-on-lag-interface`: Current Auth-Mode is not allowed on a LAG interface.  `failed-to-apply-macsec-policy`:         Failed to apply MACsec Policy.  `pa-policy-not-allowed-on-mclag-interface`: Port Access Policy is not allowed on a MCLAG interface.  `current-auth-mode-not-allowed-on-mclag-interface`: Current Auth-Mode is not allowed on a MCLAG interface.",
+                          "enum": [
+                            "failed-to-apply-pa-policy",
+                            "failed-to-apply-gbp",
+                            "failed-to-assign-mac-based-vlan",
+                            "role-id-not-configured-for-gbp-policy",
+                            "failed-to-assign-vlan",
+                            "failed-to-setup-user-based-tunnel",
+                            "failed-due-to-vlan-limit-violation",
+                            "failed-to-assign-vlan-group",
+                            "failed-to-assign-ubt-vlan",
+                            "failed-to-assign-ubt-vlan-to-non-ubt-client",
+                            "failed-due-to-user-based-tunnel-resource-exhaustion",
+                            "failed-due-to-pvlan-violation",
+                            "failed-to-assign-voice-vlan",
+                            "failed-to-apply-macsec-policy",
+                            "pa-policy-not-allowed-on-mclag-interface",
+                            "current-auth-mode-not-allowed-on-mclag-interface"
+                          ]
+                        },
+                        "dot1x_failed_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'DOT1x RADIUS servers' rejected due to auth failure. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "dot1x_reauth_latency": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Time (in microseconds) taken by client to complete its re-authentication. This is not applicable for non-secure clients.",
+                          "minimum": 0
+                        },
+                        "dot1x_timeout_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'DOT1x RADIUS servers' rejected due to server timeout. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
                         "failure_reason": {
                           "type": "string",
                           "description": "Client authentication failure reasons. Applicable when the status is  'auth_failed'. 'server-reject':       authentication server rejected client request. 'server-timeout':      no response from the authentication server. 'supplicant-timeout':  dot1x client timed out. 'no-server':                  no authentication servers configured 'attribute-processing-error': error processing attributes received from                               authentication server.",
@@ -432,6 +652,32 @@
                             "supplicant-timeout",
                             "no-server",
                             "attribute-processing-error"
+                          ]
+                        },
+                        "mac_auth_failed_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'MAC Auth RADIUS servers' rejected due to auth failure. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "mac_auth_reauth_latency": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Time (in microseconds) taken by client to complete its re-authentication. This is not applicable for non-secure clients.",
+                          "minimum": 0
+                        },
+                        "mac_auth_timeout_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'MAC Auth RADIUS servers' rejected due to server timeout. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "role_state": {
+                          "type": "string",
+                          "description": "Per client role state status.  `not-ready`:                role is not ready for client.  `download-failed`           role download failed.  `not-valid`:                role is not valid for client.  `applied`:                  role has been applied successfully for client.  `application-in-progress`:  role update is in progress for client.  `application-failed`:       role failed to apply for client.",
+                          "enum": [
+                            "not-ready",
+                            "download-failed",
+                            "not-valid",
+                            "applied",
+                            "application-in-progress",
+                            "application-failed"
                           ]
                         },
                         "status": {
@@ -495,6 +741,36 @@
                           "type": "string",
                           "description": "RADIUS server that authenticated the client."
                         },
+                        "authorization_failure_reason": {
+                          "type": "string",
+                          "description": "Reason for authorization failure:  `failed-to-apply-pa-policy`:         Failed to apply Port Access Policy. failed-to-apply-gbp`: Failed to apply Group Based Policy.  `failed-to-assign-mac-based-vlan`:   Failed to assign MAC based VLAN.  `failed-to-assign-vlan`:             Failed to assign VLAN.  `failed-to-assign-vlan-group`:       Failed to assign VLAN group.  `failed-to-assign-ubt-vlan`:         Failed to assign UBT VLAN.  `failed-to-assign-ubt-vlan-to-non-ubt-client`: Failed to assign VLAN - Attempt to assign UBT-VLAN to a non-UBT-client.  `failed-to-setup-user-based-tunnel`: Failed to setup User Based Tunnel.  `failed-due-to-vlan-limit-violation`: Failed to assign VLANs - VLAN limit per role exceeded.  `failed-due-to-pvlan-violation` :    Failed due to Private-VLAN violation.  `failed-to-assign-voice-vlan`:       Failed to assign voice VLAN.  `current-auth-mode-not-allowed-on-lag-interface`: Current Auth-Mode is not allowed on a LAG interface.  `failed-to-apply-macsec-policy`:         Failed to apply MACsec Policy.  `pa-policy-not-allowed-on-mclag-interface`: Port Access Policy is not allowed on a MCLAG interface.  `current-auth-mode-not-allowed-on-mclag-interface`: Current Auth-Mode is not allowed on a MCLAG interface.",
+                          "enum": [
+                            "failed-to-apply-pa-policy",
+                            "failed-to-apply-gbp",
+                            "failed-to-assign-mac-based-vlan",
+                            "role-id-not-configured-for-gbp-policy",
+                            "failed-to-assign-vlan",
+                            "failed-to-setup-user-based-tunnel",
+                            "failed-due-to-vlan-limit-violation",
+                            "failed-to-assign-vlan-group",
+                            "failed-to-assign-ubt-vlan",
+                            "failed-to-assign-ubt-vlan-to-non-ubt-client",
+                            "failed-due-to-user-based-tunnel-resource-exhaustion",
+                            "failed-due-to-pvlan-violation",
+                            "failed-to-assign-voice-vlan",
+                            "failed-to-apply-macsec-policy",
+                            "pa-policy-not-allowed-on-mclag-interface",
+                            "current-auth-mode-not-allowed-on-mclag-interface"
+                          ]
+                        },
+                        "dot1x_failed_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'DOT1x RADIUS servers' rejected due to auth failure. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "dot1x_timeout_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'DOT1x RADIUS servers' rejected due to server timeout. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
                         "error": {
                           "type": "string",
                           "description": "Client authentication failure reasons. Applicable when the status is  'auth_failed'. 'server-reject':       authentication server rejected client request. 'server-timeout':      no response from the authentication server. 'supplicant-timeout':  dot1x client timed out. 'no-server':           no authentication servers configured 'attribute-processing-error': error processing attributes received from                                authentication server.",
@@ -504,6 +780,26 @@
                             "supplicant-timeout",
                             "no-server",
                             "attribute-processing-error"
+                          ]
+                        },
+                        "mac_auth_failed_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'MAC Auth RADIUS servers' rejected due to auth failure. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "mac_auth_timeout_radius_server": {
+                          "type": "string",
+                          "description": "Comma separated list of 'MAC Auth RADIUS servers' rejected due to server timeout. Each Server in the form of (IP:port protocol VRF vrfname) IP will be in IP address or FQDN format."
+                        },
+                        "role_state": {
+                          "type": "string",
+                          "description": "Per client role state status.  `not-ready`:                role is not ready for client.  `download-failed`           role download failed.  `not-valid`:                role is not valid for client.  `applied`:                  role has been applied successfully for client.  `application-in-progress`:  role update is in progress for client.  `application-failed`:       role failed to apply for client.",
+                          "enum": [
+                            "not-ready",
+                            "download-failed",
+                            "not-valid",
+                            "applied",
+                            "application-in-progress",
+                            "application-failed"
                           ]
                         },
                         "status": {
@@ -652,15 +948,17 @@
               "items": {
                 "type": "string",
                 "enum": [
-                  "l2_info",
                   "l3_onboarding_status",
-                  "per_vlan_client_insight",
-                  "l2_latency",
-                  "l2_onboarding_status",
-                  "arp_onboarding_info",
                   "l4_onboarding_status",
+                  "mac",
+                  "is_infra_mac",
+                  "arp_onboarding_info",
+                  "arp_ongoing_info",
                   "onboarding_status",
-                  "mac"
+                  "per_vlan_client_insight",
+                  "l2_info",
+                  "l2_latency",
+                  "l2_onboarding_status"
                 ]
               }
             },

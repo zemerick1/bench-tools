@@ -3,7 +3,7 @@
   "info": {
     "title": "Access Points",
     "version": "1.0.0",
-    "description": "Access Point Monitoring APIs to get Access Point details and its metrics"
+    "description": "Access Point Monitoring APIs to get access point details and its metrics."
   },
   "servers": [
     {
@@ -74,7 +74,7 @@
   "tags": [
     {
       "name": "Access Points",
-      "description": "Access Point Monitoring APIs to get Access Point details and its metrics"
+      "description": "Access Point Monitoring APIs to get access point details and its metrics."
     }
   ],
   "paths": {
@@ -85,14 +85,14 @@
         ],
         "operationId": "getAccessPointsV1",
         "summary": "Get a list of Access Points",
-        "description": "This API endpoint retrieves a list of access points associated to a customer, based on the query parameters provided. Each access point in the returned list includes comprehensive details like serial number, name, MAC address, siteId, status and with latest stats. The query parameters allow you to narrow down the results to access points that meet specific criteria, ensuring you receive only the relevant data.\n",
+        "description": "This API endpoint retrieves a list of access points associated with a customer, based on the query parameters provided. Each access point in the returned list includes comprehensive details like serial number, name, MAC address, siteId, status, and the latest stats. The query parameters allow you to narrow down the results to access points that meet specific criteria, ensuring you receive only the relevant data.\n",
         "parameters": [
           {
             "name": "filter",
             "in": "query",
             "required": false,
-            "description": "OData Version 4.0 filter string (limited functionality). Supports only 'and' conjunction; ('or' and 'not' are NOT supported). Supported fields and operators are in the below given table.\n\n| Field | Operators |\n| --------- | -------- |\n| `siteId` | `eq` and `in` |\n| `siteName` | `eq` and `in` |\n| `serialNumber` | `eq` and `in` |\n| `deviceName` | `eq` and `in` |\n| `status` | `eq` and `in` |\n| `model` | `eq` and `in` |\n| `firmwareVersion` | `eq` and `in` |\n| `deployment` | `eq` and `in` |\n| `clusterId` | `eq` and `in` |\n| `clusterName` | `eq` and `in` |\n\n**The operators are implemented as follows:**\n\n* `eq`: Only values exactly matching the given value are returned.\n\n* `in`: Only values present in the given list are returned.\n\n",
-            "example": "siteId eq '12345' and deployment in ('Standalone', 'Virtual Controller')",
+            "description": "OData Version 4.0 filter string (limited functionality). Supports only 'and' conjunction; ('or' and 'not' are NOT supported). Supported fields and operators are in the below given table.\n\n| Field | Operators |\n| --------- | -------- |\n| `siteId` | `eq` and `in` |\n| `siteName` | `eq` and `in` |\n| `serialNumber` | `eq` and `in` |\n| `deviceName` | `eq` and `in` |\n| `status` | `eq` and `in` |\n| `model` | `eq` and `in` |\n| `firmwareVersion` | `eq` and `in` |\n| `deployment` | `eq` and `in` |\n| `clusterId` | `eq` and `in` |\n| `clusterName` | `eq` and `in` |\n| `hibernate` | `eq` |\n\n**The operators are implemented as follows:**\n\n* `eq`: Only values exactly matching the given value are returned. For the `hibernate` field, values `true` and `false` are case-insensitive.\n\n* `in`: Only values present in the given list are returned.\n\n",
+            "example": "siteId eq '12345' and deployment in ('Standalone', 'Virtual Controller') and hibernate eq true",
             "schema": {
               "type": "string",
               "format": "const",
@@ -119,7 +119,7 @@
             "schema": {
               "type": "integer",
               "format": "int64",
-              "minimum": 0,
+              "minimum": 1,
               "maximum": 1000,
               "example": 20,
               "default": 20
@@ -172,7 +172,7 @@
         "description": "This API retrieves detailed information about a specific access point linked to a particular site. It provides access point-related details such as MAC address, name, status, radios, ports, modem, and WLANs based on the access point's serial number associated with the site.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           }
         ],
         "responses": {
@@ -215,7 +215,7 @@
         "description": "The API retrieves CPU utilization trends data in percentage for a specified access point. The data will be fetched based on the timestamp range provided in the filter. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -254,6 +254,93 @@
         ]
       }
     },
+    "/network-monitoring/v1/aps/{serial-number}/dhcp-pools": {
+      "get": {
+        "tags": [
+          "Access Points"
+        ],
+        "operationId": "getAccessPointDHCPPoolListV1",
+        "summary": "Get a list of AP DHCP Pools",
+        "description": "This API endpoint retrieves a list of DHCP pools associated with a specific access point. Each DHCP pool in the returned list includes details like pool name, VLAN, subnet, lease duration in seconds, available addresses, pool size, and utilization.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SerialNumber"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "description": "OData Version 4.0 filter string (limited functionality). Supports only 'and' conjunction ('or' and 'not' are NOT supported). Supported fields and operators are in the below given table.\n\n| Field | Operators |\n| --------- | -------- |\n| `poolName` | `eq` and `in` |\n| `vlan` | `eq` and `in` |\n| `subnet` | `eq` and `in` |\n\n**The operators are implemented as follows:**\n\n* `eq`: Only values exactly matching the given value are returned.\n\n* `in`: Only values present in the given list are returned.\n\n",
+            "example": "poolName eq 'Pool-Alpha'",
+            "schema": {
+              "type": "string",
+              "format": "const",
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "A comma-separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted, the default direction is ascending.\n\nSupported fields are `poolName`, `vlan`, `subnet`, `leaseDurationInSecs`, `availableAddresses`, `poolSize`, and `utilization`.\n",
+            "schema": {
+              "type": "string",
+              "format": "const",
+              "maxLength": 256,
+              "example": "poolName asc,leaseDurationInSecs desc"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Denotes the maximum number of DHCP pools returned in the response.\n",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 1000,
+              "example": 20,
+              "default": 20
+            }
+          },
+          {
+            "name": "next",
+            "required": false,
+            "in": "query",
+            "description": "Specifies the pagination cursor for the next page of resources.\n\nMinimum value: 1\n",
+            "schema": {
+              "$ref": "#/components/schemas/Next"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AccessPointDHCPPoolListResponseV1"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ]
+      }
+    },
     "/network-monitoring/v1/aps/{serial-number}/memory-utilization-trends": {
       "get": {
         "tags": [
@@ -264,7 +351,7 @@
         "description": "The API retrieves memory utilization trend data in percentage for a specified access point. The data will be fetched based on the timestamp range provided in the filter. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -310,10 +397,35 @@
         ],
         "operationId": "getAccessPointPortListV1",
         "summary": "Get a list of Access Point ports",
-        "description": "This API endpoint retrieves a list of ports associated to an access point. Each port in the returned list includes comprehensive details like MAC address, port index and status.\n",
+        "description": "This API endpoint retrieves a list of ports associated with an access point. Each port in the returned list includes comprehensive details like MAC address, port index, and status.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Specifies the maximum number of ports returned in the response.\n",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 1000,
+              "examples": [
+                20
+              ],
+              "default": 20
+            }
+          },
+          {
+            "name": "next",
+            "required": false,
+            "in": "query",
+            "description": "Specifies the pagination cursor for the next page of resources.\n",
+            "schema": {
+              "$ref": "#/components/schemas/Next"
+            }
           }
         ],
         "responses": {
@@ -349,11 +461,11 @@
           "Access Points"
         ],
         "operationId": "getAccessPointPortCollisionsPerformanceV1",
-        "summary": "Get Access Point Port Collision Error",
-        "description": "This API retrieves detailed information about a specific port frame trends of an access point linked to a particular site. It provides key metrics such as Collision Errors and Percentage for a given port index.\n",
+        "summary": "Get Access Point Port Collision Errors",
+        "description": "This API retrieves detailed information about the collision trends for a specific port of an access point linked to a particular site. It provides key metrics such as Collision Errors and Percentage for a given port index.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/PortIndex"
@@ -402,10 +514,10 @@
         ],
         "operationId": "getAccessPointPortCrcPerformanceV1",
         "summary": "Get Access Point Port CRC Errors",
-        "description": "This API retrieves detailed information about a specific port frame trends of an access point linked to a particular site. It provides key metrics such as CRC Errors and Percentage for a given port index.\n",
+        "description": "This API retrieves detailed information about the CRC trends for a specific port of an access point linked to a particular site. It provides key metrics such as CRC Errors and Percentage for a given port index.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/PortIndex"
@@ -454,10 +566,10 @@
         ],
         "operationId": "getAccessPointPortFramesPerformanceV1",
         "summary": "Get Access Point Port Frame Trends",
-        "description": "This API retrieves detailed information about a specific port frame trends of an access point linked to a particular site. It provides key metrics such as Errors, Drops, Error Percentage and Drop Percentage, for a given port index.\n",
+        "description": "This API retrieves detailed information about the frame trends for a specific port of an access point linked to a particular site. It provides key metrics such as Errors, Drops, Error Percentage, and Drop Percentage for a given port index.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/PortIndex"
@@ -506,10 +618,10 @@
         ],
         "operationId": "getAccessPointPortThroughputV1",
         "summary": "Get Access Point Port throughput trend.",
-        "description": "The API retrieves throughput trend data for a specific port of an access point, including transmitted(tx) and received(rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
+        "description": "The API retrieves throughput trend data for a specific port of an access point, including transmitted (tx) and received (rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -524,7 +636,7 @@
             "name": "port-index",
             "in": "path",
             "required": true,
-            "description": "Port index of an access point, to filter the transmitted and received data for a specific port. The value can range from 0 to 6.\n",
+            "description": "Port index of an access point, used to filter the transmitted and received data for a specific port. The value can range from 0 to 6.\n",
             "example": "0",
             "schema": {
               "type": "string"
@@ -568,7 +680,7 @@
         "description": "The API retrieves power consumption trend data in watts for a specified access point. The data will be fetched based on the timestamp range provided in the filter. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -614,10 +726,35 @@
         ],
         "operationId": "getAccessPointRadioListV1",
         "summary": "Get a list of Access Point radios",
-        "description": "This API endpoint retrieves a list of radios associated to an access point. Each radio in the returned list includes comprehensive details like MAC address, band, status and its current statistics.\n",
+        "description": "This API endpoint retrieves a list of radios associated with an access point. Each radio in the returned list includes comprehensive details like MAC address, band, status, and its current statistics.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Specifies the maximum number of radios returned in the response.\n",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 1000,
+              "examples": [
+                20
+              ],
+              "default": 20
+            }
+          },
+          {
+            "name": "next",
+            "required": false,
+            "in": "query",
+            "description": "Specifies the pagination cursor for the next page of resources.\n",
+            "schema": {
+              "$ref": "#/components/schemas/Next"
+            }
           }
         ],
         "responses": {
@@ -657,7 +794,7 @@
         "description": "The API retrieves radio channel quality data in percentage for a specified radio of an access point. The data will be fetched based on the timestamp range provided in the filter. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/RadioNumber"
@@ -709,7 +846,7 @@
         "description": "The API retrieves radio channel utilization data for a specified radio of an access point, including percentages for Transmitting (tx), Receiving (rx), and Non-Wi-Fi interference. It provides insights into how effectively radio channels are being utilized. The data will be fetched based on the timestamp range provided in the filter. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/RadioNumber"
@@ -761,7 +898,7 @@
         "description": "The API retrieves transmission trend data for Drops and Retries frames, expressed as percentages for a radio of an access point. The data will be fetched based on the timestamp range provided in the filter. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/RadioNumber"
@@ -813,7 +950,7 @@
         "description": "The API retrieves noise floor data in dBm for a specified radio of an access point. The data will be fetched based on the timestamp range provided in the filter. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/RadioNumber"
@@ -862,10 +999,10 @@
         ],
         "operationId": "getAccessPointRadioThroughputV1",
         "summary": "Get Access Point Radio throughput trend.",
-        "description": "The API retrieves throughput trend data for a specific radio of an access point, including transmitted(tx) and received(rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
+        "description": "The API retrieves throughput trend data for a specific radio of an access point, including transmitted (tx) and received (rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -880,7 +1017,7 @@
             "name": "radio-number",
             "in": "path",
             "required": true,
-            "description": "Radio number of an access point, to filter the transmitted and received data for a specific radio. The value can range from 0 to 2.\n",
+            "description": "Radio number of an access point, used to filter the transmitted and received data for a specific radio. The value can range from 0 to 2.\n",
             "example": "0",
             "schema": {
               "type": "string"
@@ -921,10 +1058,10 @@
         ],
         "operationId": "getAccessPointThroughputV1",
         "summary": "Get throughput trend of an Access Point.",
-        "description": "The API retrieves throughput trend data of an access point, including transmitted(tx) and received(rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n\n***Usage Notes:***\n\n* Provide **interface-type** of **WIRELESS** to retrieve aggregated throughput data for radios.\n\n* Provide **interface-type** of **WIRED** to retrieve aggregated throughput data for a wired interface.\n\n* Provide **interface-type** of **LTE** to retrieve throughput data of modem.\n",
+        "description": "The API retrieves throughput trend data of an access point, including transmitted (tx) and received (rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n\n***Usage Notes:***\n\n* Provide **interface-type** of **WIRELESS** to retrieve aggregated throughput data for radios.\n\n* Provide **interface-type** of **WIRED** to retrieve aggregated throughput data for a wired interface.\n\n* Provide **interface-type** of **LTE** to retrieve throughput data of modem.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -986,10 +1123,10 @@
         ],
         "operationId": "getAccessPointTunnelListV1",
         "summary": "Get a list of Access Point Tunnels",
-        "description": "This API endpoint retrieves a list of tunnels associated with a specific access point, based on the query parameters provided. Each tunnel in the returned list includes comprehensive details like tunnel name, status, encapsulation, source and destination IP etc. The query parameters allow you to narrow down the results to tunnel that meet specific criteria, ensuring you receive only the relevant data.\n",
+        "description": "This API endpoint retrieves a list of tunnels associated with a specific access point, based on the query parameters provided. Each tunnel in the returned list includes comprehensive details like tunnel name, status, encapsulation, source and destination IP etc. The query parameters allow you to narrow down the results to tunnels that meet specific criteria, ensuring you receive only the relevant data.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "name": "site-id",
@@ -997,7 +1134,7 @@
             "required": false,
             "description": "ID of the Site for which access point tunnel information is requested\n",
             "schema": {
-              "$ref": "#/components/schemas/SiteIDap"
+              "$ref": "#/components/schemas/SiteID"
             }
           },
           {
@@ -1016,7 +1153,7 @@
             "name": "sort",
             "in": "query",
             "required": false,
-            "description": "A comma-separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted the default direction is ascending. By default, the response is sorted in ascending order by tunnel status.\n\nSupported fields are `tunnelName`, `encapsulationType`, `sourceIpAddress`, `destinationName`, `destinationIpAddress`, `uptimeInMillis`.\n",
+            "description": "A comma-separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted, the default direction is ascending. By default, the response is sorted in ascending order by tunnel status.\n\nSupported fields are `tunnelName`, `encapsulationType`, `sourceIpAddress`, `destinationName`, `destinationIpAddress`, `uptimeInMillis`.\n",
             "schema": {
               "type": "string",
               "format": "const",
@@ -1032,7 +1169,7 @@
             "schema": {
               "type": "integer",
               "format": "int64",
-              "minimum": 0,
+              "minimum": 1,
               "maximum": 1000,
               "example": 20,
               "default": 20
@@ -1085,7 +1222,7 @@
         "description": "This API retrieves detailed information about tunnels associated with a specific access point. It provides tunnel related details such as name, status, encapsulation type, source and destination information based on the access point's serial number.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TunnelId"
@@ -1131,7 +1268,7 @@
         "description": "The API retrieves jitter trend data in milliseconds for a specific tunnel of an access point. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -1183,7 +1320,7 @@
         "description": "The API retrieves latency trend data in milliseconds for a specific tunnel of an access point. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -1235,7 +1372,7 @@
         "description": "The API retrieves MOS score trend data for a specific tunnel of an access point. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -1287,7 +1424,7 @@
         "description": "The API retrieves packet loss trend data in percentage for a specific tunnel of an access point. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -1336,10 +1473,10 @@
         ],
         "operationId": "getAccessPointTunnelThroughputV1",
         "summary": "Get throughput trend of an Access Point Tunnel.",
-        "description": "The API retrieves throughput trend data for a specific tunnel of an access point, including transmitted(tx) and received(rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
+        "description": "The API retrieves throughput trend data for a specific tunnel of an access point, including transmitted (tx) and received (rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -1388,10 +1525,35 @@
         ],
         "operationId": "getAccessPointWlanListV1",
         "summary": "Get a list of Access Point WLANs",
-        "description": "This API endpoint retrieves a list of WLANs associated to an access point. Each WLAN in the returned list includes WLAN name and security type.\n",
+        "description": "This API endpoint retrieves a list of WLANs associated with an access point. Each WLAN in the returned list includes WLAN name and security type.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Specifies the maximum number of WLANs returned in the response.\n",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 1000,
+              "examples": [
+                20
+              ],
+              "default": 20
+            }
+          },
+          {
+            "name": "next",
+            "required": false,
+            "in": "query",
+            "description": "Specifies the pagination cursor for the next page of resources.\n",
+            "schema": {
+              "$ref": "#/components/schemas/Next"
+            }
           }
         ],
         "responses": {
@@ -1428,10 +1590,10 @@
         ],
         "operationId": "getAccessPointWlanThroughputV1",
         "summary": "Get the throughput trend for a WLAN of an Access Point.",
-        "description": "The API retrieves throughput trend data for a specific WLAN of an access point, including transmitted(tx) and received(rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
+        "description": "The API retrieves throughput trend data for a specific WLAN of an access point, including transmitted (tx) and received (rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SerialNumberap"
+            "$ref": "#/components/parameters/SerialNumber"
           },
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -1507,7 +1669,7 @@
             "name": "sort",
             "in": "query",
             "required": false,
-            "description": "A comma-separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted the default direction is ascending.\nBy default, the response is sorted in ascending order by deviceName.\nSupported fields are `siteId`, `siteName`, `serialNumber`, `deviceName`, and `wlanName`.\n",
+            "description": "A comma-separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted, the default direction is ascending.\nBy default, the response is sorted in ascending order by deviceName.\nSupported fields are `siteId`, `siteName`, `serialNumber`, `deviceName`, and `wlanName`.\n",
             "schema": {
               "type": "string",
               "format": "const",
@@ -1523,7 +1685,7 @@
             "schema": {
               "type": "integer",
               "format": "int64",
-              "minimum": 0,
+              "minimum": 1,
               "maximum": 1000,
               "example": 20,
               "default": 20
@@ -1573,7 +1735,7 @@
         ],
         "operationId": "getRadioListV1",
         "summary": "Get a list of Radios",
-        "description": "This API endpoint retrieves a list of radios associated to a customer, based on the query parameters provided. Each radio in the returned list includes comprehensive details like serial number, device name, MAC address, band, status and its current statistics . The query parameters allow you to narrow down the results to radios that meet specific criteria, ensuring you receive only the relevant data.\n",
+        "description": "This API endpoint retrieves a list of radios associated with a customer, based on the query parameters provided. Each radio in the returned list includes comprehensive details like serial number, device name, MAC address, band, status, and its current statistics. The query parameters allow you to narrow down the results to radios that meet specific criteria, ensuring you receive only the relevant data.\n",
         "parameters": [
           {
             "name": "filter",
@@ -1591,7 +1753,7 @@
             "name": "sort",
             "in": "query",
             "required": false,
-            "description": "A comma-separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted the default direction is ascending.\nBy default, the response is sorted in ascending order by deviceName and descending order by band.\n Supported fields are `deviceName`, `serialNumber`, and `band`.\n",
+            "description": "A comma-separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted, the default direction is ascending.\nBy default, the response is sorted in ascending order by deviceName and descending order by band.\n Supported fields are `deviceName`, `serialNumber`, and `band`.\n",
             "schema": {
               "type": "string",
               "format": "const",
@@ -1607,7 +1769,7 @@
             "schema": {
               "type": "integer",
               "format": "int64",
-              "minimum": 0,
+              "minimum": 1,
               "maximum": 1000,
               "example": 20,
               "default": 20
@@ -1657,7 +1819,7 @@
         ],
         "operationId": "getSwarmsV1",
         "summary": "Get a list of Swarms",
-        "description": "This API endpoint retrieves a list of swarms (clusters) associated to a customer, based on the query parameters provided. Each swarm in the returned list includes comprehensive details like cluster ID, cluster name, site ID, conductor information, IP addresses, and software version. The query parameters allow you to narrow down the results to swarms that meet specific criteria, ensuring you receive only the relevant data.\n",
+        "description": "This API endpoint retrieves a list of swarms (clusters) associated with a customer, based on the query parameters provided. Each swarm in the returned list includes comprehensive details like cluster ID, cluster name, site ID, conductor information, IP addresses, and software version. The query parameters allow you to narrow down the results to swarms that meet specific criteria, ensuring you receive only the relevant data.\n",
         "parameters": [
           {
             "name": "filter",
@@ -1675,7 +1837,7 @@
             "name": "sort",
             "in": "query",
             "required": false,
-            "description": "A comma-separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted the default direction is ascending.\n\nSupported fields are `clusterId`, `clusterName`, `conductorDeviceName`, and `conductorSerialNumber`.\n",
+            "description": "A comma-separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted, the default direction is ascending.\n\nSupported fields are `clusterId`, `clusterName`, `conductorDeviceName`, and `conductorSerialNumber`.\n",
             "schema": {
               "type": "string",
               "format": "const",
@@ -1691,7 +1853,7 @@
             "schema": {
               "type": "integer",
               "format": "int64",
-              "minimum": 0,
+              "minimum": 1,
               "maximum": 1000,
               "example": 20,
               "default": 20
@@ -1787,7 +1949,7 @@
         ],
         "operationId": "getTopAccessPointsByUsageV1",
         "summary": "Get high total bandwidth usage Access Points",
-        "description": "The API will retrieve a list of the top access points ranked by their combined bandwidth usage of wired & wireless, sorted in descending order, for a specified site and time period.\n",
+        "description": "The API retrieves a list of the top access points ranked by their combined bandwidth usage of wired & wireless, sorted in descending order, for a specified site and time period.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteIdOptional"
@@ -1857,7 +2019,7 @@
         ],
         "operationId": "getTopAccessPointsByWiredUsageV1",
         "summary": "Get high wired bandwidth usage Access Points",
-        "description": "The API will retrieve a list of the top access points ranked by their wired bandwidth usage, sorted in descending order, for a specified site and time period.\n",
+        "description": "The API retrieves a list of the top access points ranked by their wired bandwidth usage, sorted in descending order, for a specified site and time period.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteIdOptional"
@@ -1927,7 +2089,7 @@
         ],
         "operationId": "getTopAccessPointsByWirelessUsageV1",
         "summary": "Get high wireless bandwidth usage Access Points",
-        "description": "The API will retrieve a list of the top access points ranked by their wireless bandwidth usage, sorted in descending order, for a specified site and time period.\n",
+        "description": "The API retrieves a list of the top access points ranked by their wireless bandwidth usage, sorted in descending order, for a specified site and time period.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteIdOptional"
@@ -1997,7 +2159,7 @@
         ],
         "operationId": "getWlanListV1",
         "summary": "Get a list of WLANs",
-        "description": "This API endpoint retrieves a list of WLANs associated to a customer, based on the query parameters provided. Each WLAN in the returned list includes comprehensive details like name, security level, band, status, and VLAN configuration. The query parameters allow you to narrow down the results to WLANs that meet specific criteria, ensuring you receive only the relevant data.\n",
+        "description": "This API endpoint retrieves a list of WLANs associated with a customer, based on the query parameters provided. Each WLAN in the returned list includes comprehensive details like name, security level, band, status, and VLAN configuration. The query parameters allow you to narrow down the results to WLANs that meet specific criteria, ensuring you receive only the relevant data.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteIdOptional"
@@ -2012,7 +2174,7 @@
             "name": "sort",
             "in": "query",
             "required": false,
-            "description": "A comma-separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted the default direction is ascending. By default, the response is sorted in ascending order by WLAN name.\n\nSupported fields are `wlanName`, `band`, `status`, `securityLevel`, `security`, and `vlan`.\n",
+            "description": "A comma-separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted, the default direction is ascending. By default, the response is sorted in ascending order by WLAN name.\n\nSupported fields are `wlanName`, `band`, `status`, `securityLevel`, `security`, and `vlan`.\n",
             "schema": {
               "type": "string",
               "format": "const",
@@ -2028,7 +2190,7 @@
             "schema": {
               "type": "integer",
               "format": "int64",
-              "minimum": 0,
+              "minimum": 1,
               "maximum": 1000,
               "example": 20,
               "default": 20
@@ -2127,7 +2289,7 @@
         ],
         "operationId": "getWlanThroughputTrendV1",
         "summary": "Get the throughput trend for a WLAN.",
-        "description": "The API retrieves throughput trend data for a specific WLAN, including transmitted(tx) and received(rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
+        "description": "The API retrieves throughput trend data for a specific WLAN, including transmitted (tx) and received (rx) data in bits per second. If no timestamp range is specified in the filter, data for the last 3 hours will be returned by default.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/TrendsFilter"
@@ -2187,7 +2349,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -2201,8 +2364,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -2215,7 +2377,7 @@
                 "example": [
                   "avg_jitter"
                 ],
-                "description": "List of metrics which helps to evaluate the probe trend of an access point.\n"
+                "description": "List of metrics that help evaluate the probe trend of an access point.\n"
               },
               "samples": {
                 "type": "array",
@@ -2223,17 +2385,17 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
           "id": {
-            "$ref": "#/components/schemas/IDap"
+            "$ref": "#/components/schemas/ID"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -2249,11 +2411,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/tunnels/Tunnel1~Primary",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "APPublicIpAddress": {
@@ -2269,7 +2431,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -2283,8 +2446,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -2298,7 +2460,7 @@
                   "tx",
                   "rx"
                 ],
-                "description": "List of metrics which helps to evaluate the throughput trend of an access point network or an interface.\n"
+                "description": "List of metrics that help evaluate the throughput trend of an access point network or an interface.\n"
               },
               "samples": {
                 "type": "array",
@@ -2306,17 +2468,17 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
           "id": {
-            "$ref": "#/components/schemas/IDap"
+            "$ref": "#/components/schemas/ID"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -2334,11 +2496,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "AccessPointCPUUtilization": {
@@ -2347,22 +2509,22 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
             "type": "string",
             "format": "const",
             "maxLength": 128,
-            "description": "Hardware performance metric for the cpu utilization of an access point.",
+            "description": "Hardware performance metric for the CPU utilization of an access point.",
             "example": "cpu_utilization"
           },
           "graph": {
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -2375,7 +2537,7 @@
                 "example": [
                   "cpu_utilization"
                 ],
-                "description": "List of metrics which helps to evaluate the cpu utilization trend of an access point."
+                "description": "List of metrics that help evaluate the CPU utilization trend of an access point."
               },
               "samples": {
                 "type": "array",
@@ -2383,17 +2545,17 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
           "id": {
-            "$ref": "#/components/schemas/IDap"
+            "$ref": "#/components/schemas/ID"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -2409,12 +2571,112 @@
                 ],
                 "timestamp": "2022-07-30T19:38:16Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
+      },
+      "AccessPointDHCPPoolListResponseV1": {
+        "example": {
+          "items": [
+            {
+              "id": "AP00000001/dhcp-pools/Pool-Alpha",
+              "type": "network-monitoring/access-point-monitoring",
+              "poolName": "Pool-Alpha",
+              "vlan": 10,
+              "subnet": "192.168.10.0/24",
+              "leaseDurationInSecs": 86400,
+              "availableAddresses": 200,
+              "poolSize": 254,
+              "utilization": 21
+            }
+          ],
+          "count": 1,
+          "total": 1,
+          "next": null
+        },
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "maxItems": 1000,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "type",
+                    "poolName"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/DHCPPoolIdentifier"
+                    },
+                    "type": {
+                      "$ref": "#/components/schemas/Type"
+                    },
+                    "poolName": {
+                      "type": "string",
+                      "format": "const",
+                      "maxLength": 128,
+                      "description": "Name of the DHCP pool.\n",
+                      "example": "Pool-Alpha"
+                    },
+                    "vlan": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 0,
+                      "maximum": 4094,
+                      "description": "VLAN ID associated with the DHCP pool.\n",
+                      "example": 10
+                    },
+                    "subnet": {
+                      "type": "string",
+                      "format": "const",
+                      "maxLength": 19,
+                      "description": "Subnet of the DHCP pool in CIDR notation.\n",
+                      "example": "192.168.10.0/24"
+                    },
+                    "leaseDurationInSecs": {
+                      "$ref": "#/components/schemas/LeaseDurationInSecs"
+                    },
+                    "availableAddresses": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 0,
+                      "description": "Number of available IP addresses in the DHCP pool.\n",
+                      "example": 200
+                    },
+                    "poolSize": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 0,
+                      "description": "Total number of IP addresses in the DHCP pool.\n",
+                      "example": 254
+                    },
+                    "utilization": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "description": "Percentage of IP addresses in use in the DHCP pool.\n",
+                      "example": 21
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "$ref": "#/components/schemas/PaginatedResponse"
+          }
+        ]
       },
       "AccessPointListResponse": {
         "example": {
@@ -2450,7 +2712,13 @@
               "meshRole": "Portal",
               "uptimeInMillis": 1702794777,
               "buildingId": "b1d2bd91-de81-4097-8420-3ca7f87450fd",
+              "gatewayClusters": [
+                "cluster-alpha",
+                "cluster-beta"
+              ],
               "floorId": "16a0aad7-4070-4a19-8a19-fd6b8e1ff012",
+              "hibernate": false,
+              "forwardMode": "UNDERLAY",
               "id": "AP00000001",
               "type": "network-monitoring/access-point-monitoring"
             }
@@ -2484,55 +2752,55 @@
                       "$ref": "#/components/schemas/SerialNumberap"
                     },
                     "macAddress": {
-                      "$ref": "#/components/schemas/MacAddressap"
+                      "$ref": "#/components/schemas/MacAddress"
                     },
                     "deviceName": {
-                      "$ref": "#/components/schemas/DeviceNameap"
+                      "$ref": "#/components/schemas/DeviceName"
                     },
                     "model": {
-                      "$ref": "#/components/schemas/Modelap"
+                      "$ref": "#/components/schemas/Model"
                     },
                     "partNumber": {
-                      "$ref": "#/components/schemas/PartNumberap"
+                      "$ref": "#/components/schemas/PartNumber"
                     },
                     "deployment": {
                       "$ref": "#/components/schemas/Deploymentap"
                     },
                     "role": {
-                      "$ref": "#/components/schemas/Roleap"
+                      "$ref": "#/components/schemas/Role"
                     },
                     "deviceFunction": {
-                      "$ref": "#/components/schemas/DeviceFunctionap"
+                      "$ref": "#/components/schemas/DeviceFunction"
                     },
                     "firmwareVersion": {
-                      "$ref": "#/components/schemas/FirmwareVersionap"
+                      "$ref": "#/components/schemas/FirmwareVersion"
                     },
                     "ipv4": {
-                      "$ref": "#/components/schemas/IPv4Addressap"
+                      "$ref": "#/components/schemas/IPv4Address"
                     },
                     "ipv6": {
-                      "$ref": "#/components/schemas/IPv6Addressap"
+                      "$ref": "#/components/schemas/IPv6Address"
                     },
                     "publicIpv4": {
                       "$ref": "#/components/schemas/APPublicIpAddress"
                     },
                     "status": {
-                      "$ref": "#/components/schemas/Statusap"
+                      "$ref": "#/components/schemas/Status"
                     },
                     "lastSeenAt": {
-                      "$ref": "#/components/schemas/LastSeenAtap"
+                      "$ref": "#/components/schemas/LastSeenAt"
                     },
                     "lastRebootReason": {
                       "$ref": "#/components/schemas/LastRebootReason"
                     },
                     "siteId": {
-                      "$ref": "#/components/schemas/SiteIDap"
+                      "$ref": "#/components/schemas/SiteID"
                     },
                     "siteName": {
                       "$ref": "#/components/schemas/SiteNameap"
                     },
                     "clusterName": {
-                      "$ref": "#/components/schemas/ClusterNameap"
+                      "$ref": "#/components/schemas/ClusterName"
                     },
                     "clusterId": {
                       "$ref": "#/components/schemas/ClusterId"
@@ -2541,14 +2809,14 @@
                       "type": "string",
                       "format": "const",
                       "maxLength": 16,
-                      "description": "DeviceGroupId property represents the unique identifier for the group to which the device belongs. This identifier is used to group devices that share common characteristics or are part of the same operational group, facilitating easier management and monitoring.\n",
+                      "description": "The deviceGroupId property represents the unique identifier for the group to which the device belongs. This identifier is used to group devices that share common characteristics or are part of the same operational group, facilitating easier management and monitoring.\n",
                       "example": "8100143262"
                     },
                     "deviceGroupName": {
                       "type": "string",
                       "format": "const",
                       "maxLength": 256,
-                      "description": "DeviceGroupName represents the name of the group to which the device belongs. This name is used to categorize and manage devices that share common characteristics or are part of the same operational group.\n",
+                      "description": "The deviceGroupName property represents the name of the group to which the device belongs. This name is used to categorize and manage devices that share common characteristics or are part of the same operational group.\n",
                       "example": "AP Persona group"
                     },
                     "cpuUtilization": {
@@ -2570,7 +2838,7 @@
                     },
                     "clientCount": {
                       "$ref": "#/components/schemas/clientCount",
-                      "description": "The number of wireless clients associated to an Access Point. This field is supported on firmware versions 8.12.x.x and later, as well as 10.6.x.x and later."
+                      "description": "The number of wireless clients associated with an Access Point. This field is supported on firmware versions 8.12.x.x and later, as well as 10.6.x.x and later."
                     },
                     "wlanCount": {
                       "$ref": "#/components/schemas/wlanCount",
@@ -2586,16 +2854,33 @@
                       "$ref": "#/components/schemas/UptimeInMillisap"
                     },
                     "buildingId": {
-                      "$ref": "#/components/schemas/BuildingIdap"
+                      "$ref": "#/components/schemas/BuildingId"
                     },
                     "floorId": {
-                      "$ref": "#/components/schemas/FloorIdap"
+                      "$ref": "#/components/schemas/FloorId"
+                    },
+                    "gatewayClusters": {
+                      "type": "array",
+                      "description": "List of gateway clusters associated with the AP tunnel.",
+                      "items": {
+                        "$ref": "#/components/schemas/GatewayCluster"
+                      },
+                      "example": [
+                        "cluster-alpha",
+                        "cluster-beta"
+                      ]
+                    },
+                    "hibernate": {
+                      "$ref": "#/components/schemas/Hibernate"
+                    },
+                    "forwardMode": {
+                      "$ref": "#/components/schemas/ForwardMode"
                     },
                     "id": {
-                      "$ref": "#/components/schemas/IDap"
+                      "$ref": "#/components/schemas/ID"
                     },
                     "type": {
-                      "$ref": "#/components/schemas/Typeap"
+                      "$ref": "#/components/schemas/Type"
                     }
                   }
                 }
@@ -2613,7 +2898,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -2627,8 +2913,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -2641,7 +2926,7 @@
                 "example": [
                   "memory_utilization"
                 ],
-                "description": "List of metrics which helps to evaluate the memory utilization trend of an access point."
+                "description": "List of metrics that help evaluate the memory utilization trend of an access point."
               },
               "samples": {
                 "type": "array",
@@ -2649,17 +2934,17 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
           "id": {
-            "$ref": "#/components/schemas/IDap"
+            "$ref": "#/components/schemas/ID"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -2675,11 +2960,11 @@
                 ],
                 "timestamp": "2022-07-30T21:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "AccessPointPort": {
@@ -2700,7 +2985,7 @@
           "portIndex": {
             "$ref": "#/components/schemas/portIndex"
           },
-          "portStatus": {
+          "status": {
             "$ref": "#/components/schemas/portStatus"
           },
           "vlanMode": {
@@ -2735,7 +3020,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -2749,8 +3035,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -2763,7 +3048,7 @@
                 "example": [
                   "power_consumption"
                 ],
-                "description": "List of metrics which helps to evaluate the power consumption trend of an access point."
+                "description": "List of metrics that help evaluate the power consumption trend of an access point."
               },
               "samples": {
                 "type": "array",
@@ -2771,17 +3056,17 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
           "id": {
-            "$ref": "#/components/schemas/IDap"
+            "$ref": "#/components/schemas/ID"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -2797,16 +3082,16 @@
                 ],
                 "timestamp": "2022-07-30T21:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "AccessPointRadio": {
         "type": "object",
-        "description": "Access point radio attributes i.e. radio mac, band, radio status, mode, and antenna.\n",
+        "description": "Access point radio attributes, such as radio MAC, band, radio status, mode, and antenna.\n",
         "required": [
           "macAddress",
           "band",
@@ -2844,7 +3129,7 @@
             "example": 0,
             "minimum": 0,
             "maximum": 10,
-            "description": "The radio number within an access point\n"
+            "description": "The radio number within an access point.\n"
           },
           "mode": {
             "type": "string",
@@ -2887,17 +3172,19 @@
             "description": "Radio statistics including channel utilization and noise floor.",
             "properties": {
               "channelUtilization": {
-                "type": "number",
-                "format": "float",
-                "minimum": 0,
-                "maximum": 100,
-                "example": 35.5,
+                "type": "string",
+                "maxLength": 16,
+                "examples": [
+                  "35.5"
+                ],
                 "description": "Channel utilization percentage of the radio.\n"
               },
               "noiseFloor": {
-                "type": "integer",
-                "format": "int32",
-                "example": -95,
+                "type": "string",
+                "maxLength": 16,
+                "examples": [
+                  "-95"
+                ],
                 "description": "Noise floor level in dBm.\n"
               }
             }
@@ -2935,7 +3222,8 @@
             }
           ],
           "count": 1,
-          "total": 1
+          "total": 1,
+          "next": null
         },
         "allOf": [
           {
@@ -2999,7 +3287,7 @@
                       "$ref": "#/components/schemas/Power"
                     },
                     "siteId": {
-                      "$ref": "#/components/schemas/SiteIDap"
+                      "$ref": "#/components/schemas/SiteID"
                     },
                     "channelUtilization": {
                       "$ref": "#/components/schemas/ChannelUtilization"
@@ -3033,13 +3321,13 @@
                     },
                     "clientCount": {
                       "$ref": "#/components/schemas/clientCount",
-                      "description": "The number of wireless clients associated to a radio. This field is supported on firmware versions 8.12.x.x and later, as well as 10.6.x.x and later."
+                      "description": "The number of wireless clients associated with a radio. This field is supported on firmware versions 8.12.x.x and later, as well as 10.6.x.x and later."
                     },
                     "id": {
                       "$ref": "#/components/schemas/RadioIdentifier"
                     },
                     "type": {
-                      "$ref": "#/components/schemas/Typeap"
+                      "$ref": "#/components/schemas/Type"
                     }
                   }
                 }
@@ -3047,7 +3335,7 @@
             }
           },
           {
-            "$ref": "#/components/schemas/ListResponseWithoutPagination"
+            "$ref": "#/components/schemas/PaginatedResponse"
           }
         ]
       },
@@ -3079,6 +3367,12 @@
           "meshRole": "Portal",
           "currentUplinkInUse": "Ethernet",
           "notes": "Located in Building A, Floor 2",
+          "gatewayClusters": [
+            "cluster-alpha",
+            "cluster-beta"
+          ],
+          "hibernate": false,
+          "forwardMode": "UNDERLAY",
           "apStats": {
             "cpuUtilization": 25.5,
             "memoryUtilization": 45.2,
@@ -3098,8 +3392,8 @@
               "power": 13,
               "radioType": "802.11ax",
               "radioStats": {
-                "channelUtilization": 35.5,
-                "noiseFloor": -95
+                "channelUtilization": "35.5",
+                "noiseFloor": "-95"
               }
             }
           ],
@@ -3161,31 +3455,31 @@
             "$ref": "#/components/schemas/SerialNumberap"
           },
           "macAddress": {
-            "$ref": "#/components/schemas/MacAddressap"
+            "$ref": "#/components/schemas/MacAddress"
           },
           "siteId": {
-            "$ref": "#/components/schemas/SiteIDap"
+            "$ref": "#/components/schemas/SiteID"
           },
           "deviceName": {
-            "$ref": "#/components/schemas/DeviceNameap"
+            "$ref": "#/components/schemas/DeviceName"
           },
           "ipv4": {
-            "$ref": "#/components/schemas/IPv4Addressap"
+            "$ref": "#/components/schemas/IPv4Address"
           },
           "ipv6": {
-            "$ref": "#/components/schemas/IPv6Addressap"
+            "$ref": "#/components/schemas/IPv6Address"
           },
           "model": {
-            "$ref": "#/components/schemas/Modelap"
+            "$ref": "#/components/schemas/Model"
           },
           "firmwareVersion": {
-            "$ref": "#/components/schemas/FirmwareVersionap"
+            "$ref": "#/components/schemas/FirmwareVersion"
           },
           "status": {
-            "$ref": "#/components/schemas/Statusap"
+            "$ref": "#/components/schemas/Status"
           },
           "lastSeenAt": {
-            "$ref": "#/components/schemas/LastSeenAtap"
+            "$ref": "#/components/schemas/LastSeenAt"
           },
           "uptimeInMillis": {
             "$ref": "#/components/schemas/UptimeInMillisap"
@@ -3195,7 +3489,7 @@
             "format": "const",
             "maxLength": 256,
             "example": "AP_RELOAD",
-            "description": "last reboot reason description:\n* UNKNOWN:  'Unknown'\n* AP_RELOAD: 'Reload'\n* USER_REBOOT: 'User reboot'\n* WRITE_ERASE_REBOOT: 'Write erase reboot'\n* WRITE_ERASE_ALL_REBOOT: 'Write erase all reboot'\n* IMAGE_SYNC_FAILED: 'Image sync failed'\n* IMAGE_SYNC_SUCCESSFUL: 'Image sync successful'\n* IMAGE_UPGRADE: 'Image upgrade successful'\n* IMAGE_DOWNLOAD_FAILURE: 'Image download failure'\n* OUT_OF_MEMORY: 'Reboot caused by out of memory'\n* DOWN_UPLINK: 'Current uplink down, no useable uplink.'\n* CONDUCTOR_TO_LOCAL: 'Conductor transitioned to local'\n* NETWORK_DISCONNECT_USB_RESET: 'Internet connection lost, reset usb modem'\n* NETWORK_DISCONNECT: 'Internet connection lost'\n* UNREACHABLE_GATEWAY: 'Gateway unreachable'\n* FATAL_EXCEPTION: 'Reboot caused by kernel panic: fatal exception'\n* FATAL_EXCEPTION_IN_INTERRUPT: 'Reboot caused by kernel panic: fatal exception in interrupt'\n* SOFTLOCKUP: 'Reboot caused by kernel panic: softlockup: hung tasks'\n* NTP_SYNC: 'System clock is too far ahead of ntp sync result'\n* BAD_MESH_LINK: 'Mesh link bad. Rebooting mesh point by sapd'\n* MESH_TO_PORTAL: 'Mesh point transitioned to portal'\n* REBOOT_BY_AIRWAVE: 'Reboot by Airwave'\n* AMP_COMMAND: 'Amp'\n* VC_COMMAND: 'VC'\n* REBOOTED_BY_CENTRAL: 'Reboot by Central'\n* CLOUD_MANAGEMENT_COMMAND: 'Cloud management'\n* CLI_COMMAND: 'CLI'\n* CONDUCTOR_IP_FAILURE: 'Failed to get conductor-ip'\n* NON_FIPS: 'Non-fips --> fips'\n* FIPS: 'Fips --> non-fips'\n* TOPOLOGY_CHANGE: 'Rebooting AP due to topology change: hierarchy to flat'\n* AP_DISCONNECTED: 'AP disconnected from Aruba Central'\n* VC_DISCONNECTED: 'Virtual controller disconnected from Aruba Central'\n* COLD_HW_RESET: 'AP reboot caused by cold hw reset(power loss)'\n* POWER_LOSS: 'AP rebooted due to loss power'\n* THERMAL_MODE: 'Reboot due to trigger the cooldown event'\n* OVERHEAT_EVENT: 'Reboot due to trigger the overheat event'\n* PREEMPTED_BY_CONDUCTOR: 'Preempted by provisioned conductor'\n"
+            "description": "Last reboot reason description:\n* UNKNOWN:  'Unknown'\n* AP_RELOAD: 'Reload'\n* USER_REBOOT: 'User reboot'\n* WRITE_ERASE_REBOOT: 'Write erase reboot'\n* WRITE_ERASE_ALL_REBOOT: 'Write erase all reboot'\n* IMAGE_SYNC_FAILED: 'Image sync failed'\n* IMAGE_SYNC_SUCCESSFUL: 'Image sync successful'\n* IMAGE_UPGRADE: 'Image upgrade successful'\n* IMAGE_DOWNLOAD_FAILURE: 'Image download failure'\n* OUT_OF_MEMORY: 'Reboot caused by out of memory'\n* DOWN_UPLINK: 'Current uplink down, no usable uplink.'\n* CONDUCTOR_TO_LOCAL: 'Conductor transitioned to local'\n* NETWORK_DISCONNECT_USB_RESET: 'Internet connection lost, reset usb modem'\n* NETWORK_DISCONNECT: 'Internet connection lost'\n* UNREACHABLE_GATEWAY: 'Gateway unreachable'\n* FATAL_EXCEPTION: 'Reboot caused by kernel panic: fatal exception'\n* FATAL_EXCEPTION_IN_INTERRUPT: 'Reboot caused by kernel panic: fatal exception in interrupt'\n* SOFTLOCKUP: 'Reboot caused by kernel panic: softlockup: hung tasks'\n* NTP_SYNC: 'System clock is too far ahead of ntp sync result'\n* BAD_MESH_LINK: 'Mesh link bad. Rebooting mesh point by sapd'\n* MESH_TO_PORTAL: 'Mesh point transitioned to portal'\n* REBOOT_BY_AIRWAVE: 'Reboot by Airwave'\n* AMP_COMMAND: 'Amp'\n* VC_COMMAND: 'VC'\n* REBOOTED_BY_CENTRAL: 'Reboot by Central'\n* CLOUD_MANAGEMENT_COMMAND: 'Cloud management'\n* CLI_COMMAND: 'CLI'\n* CONDUCTOR_IP_FAILURE: 'Failed to get conductor-ip'\n* NON_FIPS: 'Non-fips --> fips'\n* FIPS: 'Fips --> non-fips'\n* TOPOLOGY_CHANGE: 'Rebooting AP due to topology change: hierarchy to flat'\n* AP_DISCONNECTED: 'AP disconnected from Aruba Central'\n* VC_DISCONNECTED: 'Virtual controller disconnected from Aruba Central'\n* COLD_HW_RESET: 'AP reboot caused by cold hw reset(power loss)'\n* POWER_LOSS: 'AP rebooted due to loss power'\n* THERMAL_MODE: 'Reboot due to trigger the cooldown event'\n* OVERHEAT_EVENT: 'Reboot due to trigger the overheat event'\n* PREEMPTED_BY_CONDUCTOR: 'Preempted by provisioned conductor'\n"
           },
           "manufacturer": {
             "type": "string",
@@ -3218,7 +3512,7 @@
             "description": "The power negotiated on the ethernet port of the access point.\n"
           },
           "role": {
-            "$ref": "#/components/schemas/Roleap"
+            "$ref": "#/components/schemas/Role"
           },
           "deployment": {
             "$ref": "#/components/schemas/Deploymentap"
@@ -3271,6 +3565,17 @@
             "description": "Notes or comments about the access point.\n",
             "example": "Located in Building A, Floor 2"
           },
+          "gatewayClusters": {
+            "type": "array",
+            "description": "List of gateway clusters associated with the AP tunnel.",
+            "items": {
+              "$ref": "#/components/schemas/GatewayCluster"
+            },
+            "example": [
+              "cluster-alpha",
+              "cluster-beta"
+            ]
+          },
           "apStats": {
             "$ref": "#/components/schemas/AccessPointStats"
           },
@@ -3292,7 +3597,7 @@
           },
           "modem": {
             "type": "object",
-            "description": "Access point modem attributes i.e. manufacturer, simState, status,state, model, imei, imsi, iccid, firmwareVersion, accessTechnology and bandwidth.",
+            "description": "Access point modem attributes, such as manufacturer, simState, status, state, model, imei, imsi, iccid, firmwareVersion, and bandwidth.",
             "properties": {
               "manufacturer": {
                 "type": "string",
@@ -3403,11 +3708,17 @@
             },
             "description": "List of WLANs associated with the access point"
           },
+          "hibernate": {
+            "$ref": "#/components/schemas/Hibernate"
+          },
+          "forwardMode": {
+            "$ref": "#/components/schemas/ForwardMode"
+          },
           "id": {
-            "$ref": "#/components/schemas/IDap"
+            "$ref": "#/components/schemas/ID"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
           }
         }
       },
@@ -3433,7 +3744,7 @@
           },
           "clientCount": {
             "$ref": "#/components/schemas/clientCount",
-            "description": "The number of wireless clients associated to the access point. This field is supported on firmware versions 8.12.x.x and later, as well as 10.6.x.x and later."
+            "description": "The number of wireless clients associated with the access point. This field is supported on firmware versions 8.12.x.x and later, as well as 10.6.x.x and later."
           }
         }
       },
@@ -3547,7 +3858,7 @@
             "$ref": "#/components/schemas/TunnelIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
           }
         }
       },
@@ -3641,7 +3952,7 @@
                       "$ref": "#/components/schemas/TunnelIdentifier"
                     },
                     "type": {
-                      "$ref": "#/components/schemas/Typeap"
+                      "$ref": "#/components/schemas/Type"
                     }
                   }
                 }
@@ -3666,7 +3977,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -3680,8 +3992,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -3695,7 +4006,7 @@
                   "tx",
                   "rx"
                 ],
-                "description": "List of metrics which helps to evaluate the throughput trend of an access point WLAN.\n"
+                "description": "List of metrics that help evaluate the throughput trend of an access point WLAN.\n"
               },
               "samples": {
                 "type": "array",
@@ -3703,9 +4014,6 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
@@ -3713,7 +4021,10 @@
             "$ref": "#/components/schemas/AccessPointWLANIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -3731,11 +4042,65 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/wlans/wlan1",
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
+        }
+      },
+      "AccessPointWlanInfoWithClientCount": {
+        "type": "object",
+        "example": {
+          "wlanName": "wlan1",
+          "securityLevel": "Personal",
+          "security": "Enhanced Open",
+          "band": "2.4 GHz, 5 GHz",
+          "status": "ENABLED",
+          "vlan": "1",
+          "clientCount": 15,
+          "forwardMode": "UNDERLAY",
+          "id": "wlans/wlan1",
           "type": "network-monitoring/access-point-monitoring"
+        },
+        "required": [
+          "wlanName",
+          "securityLevel",
+          "id",
+          "type"
+        ],
+        "properties": {
+          "wlanName": {
+            "$ref": "#/components/schemas/wlanName",
+            "description": "The name of the WLAN."
+          },
+          "securityLevel": {
+            "$ref": "#/components/schemas/securityLevel"
+          },
+          "security": {
+            "$ref": "#/components/schemas/security"
+          },
+          "band": {
+            "$ref": "#/components/schemas/wlanBand"
+          },
+          "status": {
+            "$ref": "#/components/schemas/wlanStatus"
+          },
+          "vlan": {
+            "$ref": "#/components/schemas/wlanVlan"
+          },
+          "clientCount": {
+            "$ref": "#/components/schemas/clientCount"
+          },
+          "forwardMode": {
+            "$ref": "#/components/schemas/ForwardMode"
+          },
+          "id": {
+            "$ref": "#/components/schemas/WLANIdentifier"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Type"
+          }
         }
       },
       "Antenna": {
@@ -3860,10 +4225,10 @@
                       "$ref": "#/components/schemas/SerialNumberap"
                     },
                     "deviceName": {
-                      "$ref": "#/components/schemas/DeviceNameap"
+                      "$ref": "#/components/schemas/DeviceName"
                     },
                     "macAddress": {
-                      "$ref": "#/components/schemas/MacAddressap"
+                      "$ref": "#/components/schemas/MacAddress"
                     },
                     "clusterId": {
                       "$ref": "#/components/schemas/ClusterId"
@@ -3881,20 +4246,20 @@
                       "$ref": "#/components/schemas/WlanName"
                     },
                     "siteId": {
-                      "$ref": "#/components/schemas/SiteIDap"
+                      "$ref": "#/components/schemas/SiteID"
                     },
                     "siteName": {
                       "$ref": "#/components/schemas/SiteNameap"
                     },
                     "clientCount": {
                       "$ref": "#/components/schemas/clientCount",
-                      "description": "The number of wireless clients associated to a Virtual Access Point. This field is supported on firmware versions 8.12.x.x and later, as well as 10.6.x.x and later."
+                      "description": "The number of wireless clients associated with a Virtual Access Point. This field is supported on firmware versions 8.12.x.x and later, as well as 10.6.x.x and later."
                     },
                     "id": {
                       "$ref": "#/components/schemas/BssidIdentifier"
                     },
                     "type": {
-                      "$ref": "#/components/schemas/Typeap"
+                      "$ref": "#/components/schemas/Type"
                     }
                   }
                 }
@@ -3906,7 +4271,7 @@
           }
         ]
       },
-      "BuildingIdap": {
+      "BuildingId": {
         "type": "string",
         "format": "uuid",
         "maxLength": 256,
@@ -3945,11 +4310,11 @@
         "description": "The unique identifier of the swarm (cluster).",
         "example": "1j4ehold0qj06kpbuy1a89dy5c69xe82ob27givar6mnbq135u"
       },
-      "ClusterNameap": {
+      "ClusterName": {
         "type": "string",
         "format": "const",
         "maxLength": 256,
-        "description": "The name of the cluster to which the device belongs. If the device is not part of any cluster then the cluster name will be null.",
+        "description": "The name of the cluster to which the device belongs. If the device is not part of any cluster, then the cluster name will be null.",
         "example": "cluster 1"
       },
       "ConductorDeviceName": {
@@ -3988,6 +4353,13 @@
         "maxLength": 64,
         "description": "Identifier of the uplink interface currently used by the access point.\n",
         "example": "Ethernet"
+      },
+      "DHCPPoolIdentifier": {
+        "type": "string",
+        "format": "const",
+        "maxLength": 36,
+        "description": "Primary identifier of a DHCP pool under an access point.",
+        "example": "AP00000001/dhcp-pools/Pool-Alpha"
       },
       "DateTime": {
         "type": "string",
@@ -4037,14 +4409,14 @@
         "description": "The name of the destination endpoint.",
         "example": "GW2"
       },
-      "DeviceFunctionap": {
+      "DeviceFunction": {
         "type": "string",
         "format": "const",
         "maxLength": 20,
         "description": "Device Function (Persona identifier) for the access point.\n",
         "example": "Instant"
       },
-      "DeviceNameap": {
+      "DeviceName": {
         "type": "string",
         "format": "const",
         "maxLength": 256,
@@ -4064,46 +4436,6 @@
         "description": "The encapsulation type used for the tunnel.",
         "example": "IPSec"
       },
-      "Error404": {
-        "type": "object",
-        "description": "Error details returned from the server.",
-        "required": [
-          "httpStatusCode",
-          "errorCode",
-          "message",
-          "debugId"
-        ],
-        "properties": {
-          "httpStatusCode": {
-            "type": "integer",
-            "minimum": 404,
-            "maximum": 404,
-            "example": 404,
-            "description": "HTTP status code."
-          },
-          "errorCode": {
-            "type": "string",
-            "format": "const",
-            "maxLength": 32,
-            "description": "Internal error code.",
-            "example": "HPE_GL_ERROR_NOT_FOUND"
-          },
-          "message": {
-            "type": "string",
-            "format": "const",
-            "maxLength": 512,
-            "description": "Not Found.",
-            "example": "Not Found"
-          },
-          "debugId": {
-            "type": "string",
-            "format": "const",
-            "maxLength": 50,
-            "description": "This can be used to help with troubleshooting",
-            "example": "abc-123-456"
-          }
-        }
-      },
       "ErrorMessage": {
         "type": "string",
         "format": "const",
@@ -4118,14 +4450,14 @@
         "description": "Error message indicating the cause of the failure.\n",
         "example": "Reason for the error"
       },
-      "FirmwareVersionap": {
+      "FirmwareVersion": {
         "type": "string",
         "format": "const",
         "maxLength": 32,
         "description": "Firmware version currently running on the access point. \n",
         "example": "8.5.2.0_59123"
       },
-      "FloorIdap": {
+      "FloorId": {
         "type": "string",
         "format": "uuid",
         "maxLength": 128,
@@ -4163,6 +4495,22 @@
           }
         }
       },
+      "ForwardMode": {
+        "type": "string",
+        "enum": [
+          "UNDERLAY",
+          "OVERLAY",
+          "MIXED"
+        ],
+        "description": "Traffic forwarding mode. This value will be null when the forwarding mode is not applicable or not available. This field is supported on firmware versions 8.12.2.0 and later.\n",
+        "example": "UNDERLAY"
+      },
+      "GatewayCluster": {
+        "type": "string",
+        "format": "const",
+        "maxLength": 256,
+        "description": "Name of the gateway cluster to which the AP tunnel is established. \n"
+      },
       "GraphDataPoint": {
         "type": "object",
         "description": "An object containing data points and a corresponding timestamp.",
@@ -4191,21 +4539,26 @@
           }
         }
       },
-      "IDap": {
+      "Hibernate": {
+        "type": "boolean",
+        "description": "Indicates whether the access point is in hibernate mode.",
+        "example": false
+      },
+      "ID": {
         "type": "string",
         "format": "const",
         "maxLength": 36,
         "example": "AP00000001",
         "description": "Primary identifier for the resource.\n"
       },
-      "IPv4Addressap": {
+      "IPv4Address": {
         "type": "string",
         "format": "ipv4",
         "maxLength": 15,
         "description": "IPv4 address of the access point.\n",
         "example": "198.51.100.42"
       },
-      "IPv6Addressap": {
+      "IPv6Address": {
         "type": "string",
         "format": "ipv6",
         "maxLength": 39,
@@ -4252,30 +4605,23 @@
         "format": "const",
         "maxLength": 256,
         "example": "AP_RELOAD",
-        "description": "Last reboot reason description:\n* UNKNOWN:  'Unknown'\n* AP_RELOAD: 'Reload'\n* USER_REBOOT: 'User reboot'\n* WRITE_ERASE_REBOOT: 'Write erase reboot'\n* WRITE_ERASE_ALL_REBOOT: 'Write erase all reboot'\n* IMAGE_SYNC_FAILED: 'Image sync failed'\n* IMAGE_SYNC_SUCCESSFUL: 'Image sync successful'\n* IMAGE_UPGRADE: 'Image upgrade successful'\n* IMAGE_DOWNLOAD_FAILURE: 'Image download failure'\n* OUT_OF_MEMORY: 'Reboot caused by out of memory'\n* DOWN_UPLINK: 'Current uplink down, no useable uplink.'\n* CONDUCTOR_TO_LOCAL: 'Conductor transitioned to local'\n* NETWORK_DISCONNECT_USB_RESET: 'Internet connection lost, reset usb modem'\n* NETWORK_DISCONNECT: 'Internet connection lost'\n* UNREACHABLE_GATEWAY: 'Gateway unreachable'\n* FATAL_EXCEPTION: 'Reboot caused by kernel panic: fatal exception'\n* FATAL_EXCEPTION_IN_INTERRUPT: 'Reboot caused by kernel panic: fatal exception in interrupt'\n* SOFTLOCKUP: 'Reboot caused by kernel panic: softlockup: hung tasks'\n* NTP_SYNC: 'System clock is too far ahead of ntp sync result'\n* BAD_MESH_LINK: 'Mesh link bad. Rebooting mesh point by sapd'\n* MESH_TO_PORTAL: 'Mesh point transitioned to portal'\n* REBOOT_BY_AIRWAVE: 'Reboot by Airwave'\n* AMP_COMMAND: 'Amp'\n* VC_COMMAND: 'VC'\n* REBOOTED_BY_CENTRAL: 'Reboot by Central'\n* CLOUD_MANAGEMENT_COMMAND: 'Cloud management'\n* CLI_COMMAND: 'CLI'\n* CONDUCTOR_IP_FAILURE: 'Failed to get conductor-ip'\n* NON_FIPS: 'Non-fips --> fips'\n* FIPS: 'Fips --> non-fips'\n* TOPOLOGY_CHANGE: 'Rebooting AP due to topology change: hierarchy to flat'\n* AP_DISCONNECTED: 'AP disconnected from Aruba Central'\n* VC_DISCONNECTED: 'Virtual controller disconnected from Aruba Central'\n* COLD_HW_RESET: 'AP reboot caused by cold hw reset(power loss)'\n* POWER_LOSS: 'AP rebooted due to loss power'\n* THERMAL_MODE: 'Reboot due to trigger the cooldown event'\n* OVERHEAT_EVENT: 'Reboot due to trigger the overheat event'\n* PREEMPTED_BY_CONDUCTOR: 'Preempted by provisioned conductor'\n"
+        "description": "Last reboot reason description:\n* UNKNOWN:  'Unknown'\n* AP_RELOAD: 'Reload'\n* USER_REBOOT: 'User reboot'\n* WRITE_ERASE_REBOOT: 'Write erase reboot'\n* WRITE_ERASE_ALL_REBOOT: 'Write erase all reboot'\n* IMAGE_SYNC_FAILED: 'Image sync failed'\n* IMAGE_SYNC_SUCCESSFUL: 'Image sync successful'\n* IMAGE_UPGRADE: 'Image upgrade successful'\n* IMAGE_DOWNLOAD_FAILURE: 'Image download failure'\n* OUT_OF_MEMORY: 'Reboot caused by out of memory'\n* DOWN_UPLINK: 'Current uplink down, no usable uplink.'\n* CONDUCTOR_TO_LOCAL: 'Conductor transitioned to local'\n* NETWORK_DISCONNECT_USB_RESET: 'Internet connection lost, reset usb modem'\n* NETWORK_DISCONNECT: 'Internet connection lost'\n* UNREACHABLE_GATEWAY: 'Gateway unreachable'\n* FATAL_EXCEPTION: 'Reboot caused by kernel panic: fatal exception'\n* FATAL_EXCEPTION_IN_INTERRUPT: 'Reboot caused by kernel panic: fatal exception in interrupt'\n* SOFTLOCKUP: 'Reboot caused by kernel panic: softlockup: hung tasks'\n* NTP_SYNC: 'System clock is too far ahead of ntp sync result'\n* BAD_MESH_LINK: 'Mesh link bad. Rebooting mesh point by sapd'\n* MESH_TO_PORTAL: 'Mesh point transitioned to portal'\n* REBOOT_BY_AIRWAVE: 'Reboot by Airwave'\n* AMP_COMMAND: 'Amp'\n* VC_COMMAND: 'VC'\n* REBOOTED_BY_CENTRAL: 'Reboot by Central'\n* CLOUD_MANAGEMENT_COMMAND: 'Cloud management'\n* CLI_COMMAND: 'CLI'\n* CONDUCTOR_IP_FAILURE: 'Failed to get conductor-ip'\n* NON_FIPS: 'Non-fips --> fips'\n* FIPS: 'Fips --> non-fips'\n* TOPOLOGY_CHANGE: 'Rebooting AP due to topology change: hierarchy to flat'\n* AP_DISCONNECTED: 'AP disconnected from Aruba Central'\n* VC_DISCONNECTED: 'Virtual controller disconnected from Aruba Central'\n* COLD_HW_RESET: 'AP reboot caused by cold hw reset(power loss)'\n* POWER_LOSS: 'AP rebooted due to loss power'\n* THERMAL_MODE: 'Reboot due to trigger the cooldown event'\n* OVERHEAT_EVENT: 'Reboot due to trigger the overheat event'\n* PREEMPTED_BY_CONDUCTOR: 'Preempted by provisioned conductor'\n"
       },
-      "LastSeenAtap": {
+      "LastSeenAt": {
         "type": "string",
         "format": "date-time",
         "maxLength": 128,
         "description": "An RFC 3339 date-time indicating the last detected time of the access point in the system. If the access point is online, this value will be null.\n",
         "example": "2024-03-12T07:20:50.52Z"
       },
-      "ListResponseWithoutPagination": {
-        "type": "object",
-        "required": [
-          "count"
-        ],
-        "properties": {
-          "count": {
-            "$ref": "#/components/schemas/Countap"
-          },
-          "total": {
-            "$ref": "#/components/schemas/Totalap"
-          }
-        }
+      "LeaseDurationInSecs": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0,
+        "description": "Duration of the DHCP lease in seconds.",
+        "example": 86400
       },
-      "MacAddressap": {
+      "MacAddress": {
         "type": "string",
         "format": "const",
         "maxLength": 18,
@@ -4294,7 +4640,7 @@
         "description": "Describes the operational mode of the radio.\n",
         "example": "Client Access"
       },
-      "Modelap": {
+      "Model": {
         "type": "string",
         "format": "const",
         "maxLength": 32,
@@ -4318,6 +4664,46 @@
         "description": "Indicates the level of non-WiFi interference affecting the radio.\n",
         "example": 3
       },
+      "NotFoundError": {
+        "type": "object",
+        "description": "Not found error details returned from the server.",
+        "required": [
+          "httpStatusCode",
+          "errorCode",
+          "message",
+          "debugId"
+        ],
+        "properties": {
+          "httpStatusCode": {
+            "type": "integer",
+            "minimum": 404,
+            "maximum": 404,
+            "description": "The HTTP status code.",
+            "examples": [
+              404
+            ]
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "HPE_GL_NETWORK_MONITORING_DEVICE_NOT_FOUND",
+              "HPE_GL_NETWORK_MONITORING_NEIGHBOUR_NOT_FOUND",
+              "HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND"
+            ],
+            "description": "* A unique, machine-friendly, but human-readable identifier for the error. It has the prefix HPE_GL_.\n* `HPE_GL_NETWORK_MONITORING_DEVICE_NOT_FOUND` - no device matches the supplied serial-number.\n* `HPE_GL_NETWORK_MONITORING_NEIGHBOUR_NOT_FOUND` - no device matches the supplied neighbour-serial-number.\n* `HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND` - both devices exist but no link is recorded between them.\n* For more details regarding the error please refer to the error message",
+            "maxLength": 256,
+            "examples": [
+              "HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "$ref": "#/components/schemas/ErrorMessage"
+          },
+          "debugId": {
+            "$ref": "#/components/schemas/DebugId"
+          }
+        }
+      },
       "PaginatedResponse": {
         "type": "object",
         "required": [
@@ -4339,7 +4725,7 @@
           }
         }
       },
-      "PartNumberap": {
+      "PartNumber": {
         "type": "string",
         "format": "const",
         "maxLength": 12,
@@ -4352,22 +4738,22 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
             "type": "string",
             "format": "const",
             "maxLength": 128,
-            "description": "Metric for the Collisions trends of an access point port.",
+            "description": "Metric for the collision trends of an access point port.",
             "example": "collision"
           },
           "graph": {
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -4381,7 +4767,7 @@
                   "collision",
                   "collision_percentage"
                 ],
-                "description": "List of metrics which helps to evaluate the Collisions trends of a port."
+                "description": "List of metrics that help evaluate the collision trends of a port."
               },
               "samples": {
                 "type": "array",
@@ -4389,9 +4775,6 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
@@ -4399,7 +4782,10 @@
             "$ref": "#/components/schemas/PortIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -4417,11 +4803,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/ports/0",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "PortCrcTrend": {
@@ -4430,22 +4816,22 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
             "type": "string",
             "format": "const",
             "maxLength": 128,
-            "description": "Metric for the Crc trends of an access point port.",
+            "description": "Metric for the CRC trends of an access point port.",
             "example": "crc"
           },
           "graph": {
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -4459,7 +4845,7 @@
                   "crc",
                   "crc_percentage"
                 ],
-                "description": "List of metrics which helps to evaluate the CRC trends of a port."
+                "description": "List of metrics that help evaluate the CRC trends of a port."
               },
               "samples": {
                 "type": "array",
@@ -4467,9 +4853,6 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
@@ -4477,7 +4860,10 @@
             "$ref": "#/components/schemas/PortIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -4495,11 +4881,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/ports/0",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "PortFramesTrend": {
@@ -4508,22 +4894,22 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
             "type": "string",
             "format": "const",
             "maxLength": 128,
-            "description": "Metric for the frames trends of an access point port.",
+            "description": "Metric for the frame trends of an access point port.",
             "example": "frames"
           },
           "graph": {
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -4539,7 +4925,7 @@
                   "error_percentage",
                   "drop_percentage"
                 ],
-                "description": "List of metrics which helps to evaluate the frames trends of a port."
+                "description": "List of metrics that help evaluate the frame trends of a port."
               },
               "samples": {
                 "type": "array",
@@ -4547,9 +4933,6 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
@@ -4557,7 +4940,10 @@
             "$ref": "#/components/schemas/PortIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -4579,11 +4965,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/ports/0",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "PortIdentifier": {
@@ -4621,7 +5007,8 @@
             }
           ],
           "count": 1,
-          "total": 1
+          "total": 1,
+          "next": null
         },
         "allOf": [
           {
@@ -4653,7 +5040,7 @@
                     "portIndex": {
                       "$ref": "#/components/schemas/portIndex"
                     },
-                    "porStatus": {
+                    "status": {
                       "$ref": "#/components/schemas/portStatus"
                     },
                     "vlanMode": {
@@ -4681,10 +5068,10 @@
                       "$ref": "#/components/schemas/isUplink"
                     },
                     "id": {
-                      "$ref": "#/components/schemas/RadioIdentifier"
+                      "$ref": "#/components/schemas/PortIdentifier"
                     },
                     "type": {
-                      "$ref": "#/components/schemas/Typeap"
+                      "$ref": "#/components/schemas/Type"
                     }
                   }
                 }
@@ -4692,7 +5079,7 @@
             }
           },
           {
-            "$ref": "#/components/schemas/ListResponseWithoutPagination"
+            "$ref": "#/components/schemas/PaginatedResponse"
           }
         ]
       },
@@ -4702,7 +5089,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -4716,8 +5104,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -4731,7 +5118,7 @@
                   "tx",
                   "rx"
                 ],
-                "description": "List of metrics which helps to evaluate the throughput trend of an access point port.\n"
+                "description": "List of metrics that help evaluate the throughput trend of an access point port.\n"
               },
               "samples": {
                 "type": "array",
@@ -4739,9 +5126,6 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
@@ -4749,7 +5133,10 @@
             "$ref": "#/components/schemas/PortIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -4767,11 +5154,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/ports/0",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "Power": {
@@ -4800,7 +5187,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -4814,8 +5202,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -4828,7 +5215,7 @@
                 "example": [
                   "channel_quality"
                 ],
-                "description": "List of metrics which helps to evaluate the channel quality trends of a radio."
+                "description": "List of metrics that help evaluate the channel quality trends of a radio."
               },
               "samples": {
                 "type": "array",
@@ -4836,9 +5223,6 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 36
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
@@ -4846,7 +5230,10 @@
             "$ref": "#/components/schemas/RadioIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -4862,11 +5249,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/radios/0",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "RFChannelUtilizationTrend": {
@@ -4875,7 +5262,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -4889,8 +5277,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -4905,7 +5292,7 @@
                   "rx",
                   "non_wifi_interference"
                 ],
-                "description": "List of metrics which helps to evaluate the channel utilization trends of a radio."
+                "description": "List of metrics that help evaluate the channel utilization trends of a radio."
               },
               "samples": {
                 "type": "array",
@@ -4913,9 +5300,6 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 36
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
@@ -4923,7 +5307,10 @@
             "$ref": "#/components/schemas/RadioIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -4943,11 +5330,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/radios/0",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "RFFramesTrend": {
@@ -4956,22 +5343,22 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
             "type": "string",
             "format": "const",
             "maxLength": 128,
-            "description": "Metric for the frames trends of an access point radio.",
+            "description": "Metric for the frame trends of an access point radio.",
             "example": "frames"
           },
           "graph": {
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -4985,7 +5372,7 @@
                   "drops",
                   "retries"
                 ],
-                "description": "List of metrics which helps to evaluate the frames trends of a radio."
+                "description": "List of metrics that help evaluate the frame trends of a radio."
               },
               "samples": {
                 "type": "array",
@@ -4993,9 +5380,6 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
@@ -5003,7 +5387,10 @@
             "$ref": "#/components/schemas/RadioIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -5021,11 +5408,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/radios/0",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "RFNoiseFloorTrend": {
@@ -5034,7 +5421,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -5048,8 +5436,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -5062,7 +5449,7 @@
                 "example": [
                   "noise_floor"
                 ],
-                "description": "List of metrics which helps to evaluate the noise floor trends of a radio."
+                "description": "List of metrics that help evaluate the noise floor trends of a radio."
               },
               "samples": {
                 "type": "array",
@@ -5070,9 +5457,6 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
@@ -5080,7 +5464,10 @@
             "$ref": "#/components/schemas/RadioIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -5096,11 +5483,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/radios/0",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "RadioIdentifier": {
@@ -5177,7 +5564,7 @@
                       "$ref": "#/components/schemas/SerialNumberap"
                     },
                     "deviceName": {
-                      "$ref": "#/components/schemas/DeviceNameap"
+                      "$ref": "#/components/schemas/DeviceName"
                     },
                     "macAddress": {
                       "type": "string",
@@ -5219,7 +5606,7 @@
                       "$ref": "#/components/schemas/Power"
                     },
                     "siteId": {
-                      "$ref": "#/components/schemas/SiteIDap"
+                      "$ref": "#/components/schemas/SiteID"
                     },
                     "siteName": {
                       "$ref": "#/components/schemas/SiteNameap"
@@ -5265,13 +5652,13 @@
                     },
                     "clientCount": {
                       "$ref": "#/components/schemas/clientCount",
-                      "description": "The number of wireless clients associated to a radio. This field is supported on firmware versions 8.12.x.x and later, as well as 10.6.x.x and later."
+                      "description": "The number of wireless clients associated with a radio. This field is supported on firmware versions 8.12.x.x and later, as well as 10.6.x.x and later."
                     },
                     "id": {
                       "$ref": "#/components/schemas/RadioIdentifier"
                     },
                     "type": {
-                      "$ref": "#/components/schemas/Typeap"
+                      "$ref": "#/components/schemas/Type"
                     }
                   }
                 }
@@ -5295,7 +5682,7 @@
         "format": "int32",
         "minimum": 0,
         "maximum": 10,
-        "description": "The radio number within an access point\n"
+        "description": "The radio number within an access point.\n"
       },
       "RadioThroughputTrend": {
         "type": "object",
@@ -5303,7 +5690,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -5317,8 +5705,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -5332,7 +5719,7 @@
                   "tx",
                   "rx"
                 ],
-                "description": "List of metrics which helps to evaluate the throughput trend of an access point radio.\n"
+                "description": "List of metrics that help evaluate the throughput trend of an access point radio.\n"
               },
               "samples": {
                 "type": "array",
@@ -5340,9 +5727,6 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
@@ -5350,7 +5734,10 @@
             "$ref": "#/components/schemas/RadioIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -5368,11 +5755,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/radios/0",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "RadioType": {
@@ -5388,11 +5775,11 @@
         "description": "Indicates the retry frames percentage.\n",
         "example": "11"
       },
-      "Roleap": {
+      "Role": {
         "type": "string",
         "format": "const",
         "maxLength": 16,
-        "description": "Role of the access point in the network-topology.\n",
+        "description": "Role of the access point in the network topology.\n",
         "example": "Conductor"
       },
       "RxUtilization": {
@@ -5410,8 +5797,6 @@
       "SerialNumber": {
         "type": "string",
         "format": "const",
-        "maxLength": 16,
-        "description": "The device serial number.\n",
         "example": "AP00000001"
       },
       "SerialNumberap": {
@@ -5422,13 +5807,6 @@
         "example": "AP00000001"
       },
       "SiteID": {
-        "type": "string",
-        "format": "uuid",
-        "maxLength": 16,
-        "description": "Id of a site where devices are associated.",
-        "example": "24833497"
-      },
-      "SiteIDap": {
         "type": "string",
         "format": "const",
         "maxLength": 128,
@@ -5446,7 +5824,7 @@
         "type": "string",
         "format": "const",
         "maxLength": 256,
-        "description": "SiteName represents the name of the site where the device is located. This name is used to identify and manage devices based on their physical location, allowing for better organization and tracking.",
+        "description": "The siteName property represents the name of the site where the device is located. This name is used to identify and manage devices based on their physical location, allowing for better organization and tracking.",
         "example": "site1"
       },
       "SourceIpAddress": {
@@ -5463,7 +5841,7 @@
         "description": "Number of spatial data streams supported by the radio.\n",
         "example": "4x4:4"
       },
-      "Statusap": {
+      "Status": {
         "type": "string",
         "enum": [
           "ONLINE",
@@ -5505,10 +5883,10 @@
             "$ref": "#/components/schemas/ClusterId"
           },
           "clusterName": {
-            "$ref": "#/components/schemas/ClusterNameap"
+            "$ref": "#/components/schemas/ClusterName"
           },
           "siteId": {
-            "$ref": "#/components/schemas/SiteIDap"
+            "$ref": "#/components/schemas/SiteID"
           },
           "conductorDeviceName": {
             "$ref": "#/components/schemas/ConductorDeviceName"
@@ -5517,25 +5895,25 @@
             "$ref": "#/components/schemas/ConductorSerialNumber"
           },
           "ipv4": {
-            "$ref": "#/components/schemas/IPv4Addressap"
+            "$ref": "#/components/schemas/IPv4Address"
           },
           "ipv6": {
-            "$ref": "#/components/schemas/IPv6Addressap"
+            "$ref": "#/components/schemas/IPv6Address"
           },
           "membersCount": {
             "$ref": "#/components/schemas/membersCount"
           },
           "firmwareVersion": {
-            "$ref": "#/components/schemas/FirmwareVersionap"
+            "$ref": "#/components/schemas/FirmwareVersion"
           },
           "publicIpAddress": {
             "$ref": "#/components/schemas/PublicIpAddress"
           },
           "id": {
-            "$ref": "#/components/schemas/IDap"
+            "$ref": "#/components/schemas/ID"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
           }
         }
       },
@@ -5565,10 +5943,10 @@
             "$ref": "#/components/schemas/ClusterId"
           },
           "clusterName": {
-            "$ref": "#/components/schemas/ClusterNameap"
+            "$ref": "#/components/schemas/ClusterName"
           },
           "siteId": {
-            "$ref": "#/components/schemas/SiteIDap"
+            "$ref": "#/components/schemas/SiteID"
           },
           "siteName": {
             "$ref": "#/components/schemas/SiteNameap"
@@ -5580,22 +5958,22 @@
             "$ref": "#/components/schemas/ConductorSerialNumber"
           },
           "ipv4": {
-            "$ref": "#/components/schemas/IPv4Addressap"
+            "$ref": "#/components/schemas/IPv4Address"
           },
           "ipv6": {
-            "$ref": "#/components/schemas/IPv6Addressap"
+            "$ref": "#/components/schemas/IPv6Address"
           },
           "firmwareVersion": {
-            "$ref": "#/components/schemas/FirmwareVersionap"
+            "$ref": "#/components/schemas/FirmwareVersion"
           },
           "publicIpAddress": {
             "$ref": "#/components/schemas/PublicIpAddress"
           },
           "id": {
-            "$ref": "#/components/schemas/IDap"
+            "$ref": "#/components/schemas/ID"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
           }
         }
       },
@@ -5687,6 +6065,7 @@
               "band": "2.4 GHz, 5 GHz",
               "status": "ENABLED",
               "vlan": "1",
+              "clientCount": 15,
               "id": "wlans/wlan1",
               "type": "network-monitoring/access-point-monitoring"
             }
@@ -5706,7 +6085,7 @@
                 "type": "array",
                 "maxItems": 1000,
                 "items": {
-                  "$ref": "#/components/schemas/WlanInfo"
+                  "$ref": "#/components/schemas/WlanInfoWithClientCount"
                 }
               }
             }
@@ -5750,7 +6129,7 @@
       "TopAPsLimit": {
         "type": "integer",
         "format": "int64",
-        "minimum": 0,
+        "minimum": 1,
         "maximum": 25,
         "example": 20,
         "default": 10
@@ -5770,7 +6149,7 @@
             "$ref": "#/components/schemas/SerialNumberap"
           },
           "deviceName": {
-            "$ref": "#/components/schemas/DeviceNameap"
+            "$ref": "#/components/schemas/DeviceName"
           },
           "totalValue": {
             "type": "number",
@@ -5790,10 +6169,10 @@
             "description": "The unit for measuring bandwidth usage value is set to Bytes by default.\n"
           },
           "id": {
-            "$ref": "#/components/schemas/IDap"
+            "$ref": "#/components/schemas/ID"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
           }
         }
       },
@@ -5926,7 +6305,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -5940,8 +6320,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -5955,7 +6334,7 @@
                   "tx",
                   "rx"
                 ],
-                "description": "List of metrics which helps to evaluate the throughput trend of an access point tunnel.\n"
+                "description": "List of metrics that help evaluate the throughput trend of an access point tunnel.\n"
               },
               "samples": {
                 "type": "array",
@@ -5963,17 +6342,17 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
           "id": {
-            "$ref": "#/components/schemas/IDap"
+            "$ref": "#/components/schemas/ID"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -5991,11 +6370,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "AP00000001/tunnels/Tunnel1~Primary",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "TunnelUptimeInMillis": {
@@ -6010,7 +6389,7 @@
         "description": "Represents the percentage of transmission utilization by the radio.\n",
         "example": 21
       },
-      "Typeap": {
+      "Type": {
         "type": "string",
         "format": "const",
         "maxLength": 36,
@@ -6069,7 +6448,8 @@
           "metric",
           "graph",
           "id",
-          "type"
+          "type",
+          "samplingIntervalInMinutes"
         ],
         "properties": {
           "metric": {
@@ -6083,8 +6463,7 @@
             "type": "object",
             "required": [
               "keys",
-              "samples",
-              "samplingIntervalInMinutes"
+              "samples"
             ],
             "properties": {
               "keys": {
@@ -6098,7 +6477,7 @@
                   "tx",
                   "rx"
                 ],
-                "description": "List of metrics which helps to evaluate the throughput trend of a WLAN.\n"
+                "description": "List of metrics that help evaluate the throughput trend of a WLAN.\n"
               },
               "samples": {
                 "type": "array",
@@ -6106,9 +6485,6 @@
                   "$ref": "#/components/schemas/GraphDataPoint"
                 },
                 "maxItems": 10000
-              },
-              "samplingIntervalInMinutes": {
-                "$ref": "#/components/schemas/SamplingIntervalInMinutes"
               }
             }
           },
@@ -6116,7 +6492,10 @@
             "$ref": "#/components/schemas/WLANIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
+          },
+          "samplingIntervalInMinutes": {
+            "$ref": "#/components/schemas/SamplingIntervalInMinutes"
           }
         },
         "example": {
@@ -6134,11 +6513,11 @@
                 ],
                 "timestamp": "2022-07-30T20:00:00Z"
               }
-            ],
-            "samplingIntervalInMinutes": 5
+            ]
           },
           "id": "wlans/wlan1",
-          "type": "network-monitoring/access-point-monitoring"
+          "type": "network-monitoring/access-point-monitoring",
+          "samplingIntervalInMinutes": 5
         }
       },
       "WlanInfo": {
@@ -6183,11 +6562,11 @@
             "$ref": "#/components/schemas/WLANIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
           }
         }
       },
-      "WlanInfoV1": {
+      "WlanInfoWithClientCount": {
         "type": "object",
         "example": {
           "wlanName": "wlan1",
@@ -6233,7 +6612,7 @@
             "$ref": "#/components/schemas/WLANIdentifier"
           },
           "type": {
-            "$ref": "#/components/schemas/Typeap"
+            "$ref": "#/components/schemas/Type"
           }
         }
       },
@@ -6247,12 +6626,15 @@
               "band": "2.4 GHz, 5 GHz",
               "status": "ENABLED",
               "vlan": "1",
+              "clientCount": 15,
+              "forwardMode": "UNDERLAY",
               "id": "AP00000001/wlans/wlan1",
               "type": "network-monitoring/access-point-monitoring"
             }
           ],
           "count": 1,
-          "total": 1
+          "total": 1,
+          "next": null
         },
         "allOf": [
           {
@@ -6265,13 +6647,13 @@
                 "type": "array",
                 "maxItems": 100,
                 "items": {
-                  "$ref": "#/components/schemas/WlanInfo"
+                  "$ref": "#/components/schemas/AccessPointWlanInfoWithClientCount"
                 }
               }
             }
           },
           {
-            "$ref": "#/components/schemas/ListResponseWithoutPagination"
+            "$ref": "#/components/schemas/PaginatedResponse"
           }
         ]
       },
@@ -6375,11 +6757,12 @@
         "description": "Native VLAN ID.\n"
       },
       "portIndex": {
-        "type": "string",
-        "format": "const",
-        "maxLength": 1,
-        "description": "The access point port number.\n",
-        "example": "1"
+        "type": "integer",
+        "format": "int64",
+        "example": 0,
+        "minimum": 0,
+        "maximum": 10,
+        "description": "The port index.\n"
       },
       "portMacAddress": {
         "type": "string",
@@ -6452,9 +6835,9 @@
       "wlanName": {
         "type": "string",
         "format": "const",
-        "maxLength": 32,
-        "example": "wlan1",
-        "description": "The name of the WLAN.\n"
+        "maxLength": 16,
+        "example": "wlan-00006",
+        "description": "SSID name.\n"
       },
       "wlanStatus": {
         "type": "string",
@@ -6494,7 +6877,7 @@
         }
       },
       "APThroughputTrendsResponse": {
-        "description": "The response object provides throughput trend of an access point.",
+        "description": "The response object provides the throughput trend of an access point.",
         "headers": {
           "X-RateLimit-Limit": {
             "$ref": "#/components/headers/XRateLimitLimit"
@@ -6515,7 +6898,7 @@
         }
       },
       "AccessPointCPUUtilizationResponse": {
-        "description": "The response object provides cpu utilization trend of an access point over a period of time.\n",
+        "description": "The response object provides the CPU utilization trend of an access point over a period of time.\n",
         "headers": {
           "X-RateLimit-Limit": {
             "$ref": "#/components/headers/XRateLimitLimit"
@@ -6531,6 +6914,27 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/AccessPointCPUUtilization"
+            }
+          }
+        }
+      },
+      "AccessPointDHCPPoolListResponseV1": {
+        "description": "List of access point DHCP pools, along with their details and associated pagination information.\n",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/XRateLimitLimit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/XRateLimitRemaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/XRateLimitReset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AccessPointDHCPPoolListResponseV1"
             }
           }
         }
@@ -6557,7 +6961,7 @@
         }
       },
       "AccessPointMemoryUtilizationResponse": {
-        "description": "The response object provides memory utilization trend of an access point over a period of time.\n",
+        "description": "The response object provides the memory utilization trend of an access point over a period of time.\n",
         "headers": {
           "X-RateLimit-Limit": {
             "$ref": "#/components/headers/XRateLimitLimit"
@@ -6578,7 +6982,7 @@
         }
       },
       "AccessPointPowerConsumptionResponse": {
-        "description": "The response object provides power consumption trend of an access point over a period of time.\n",
+        "description": "The response object provides the power consumption trend of an access point over a period of time.\n",
         "headers": {
           "X-RateLimit-Limit": {
             "$ref": "#/components/headers/XRateLimitLimit"
@@ -6683,7 +7087,7 @@
         }
       },
       "AccessPointWLANThroughputTrendsResponse": {
-        "description": "The response object provides throughput trend of an access point WLAN.",
+        "description": "The response object provides the throughput trend of an access point WLAN.",
         "headers": {
           "X-RateLimit-Limit": {
             "$ref": "#/components/headers/XRateLimitLimit"
@@ -6788,22 +7192,22 @@
         }
       },
       "NotFoundError": {
-        "description": "Not Found error",
+        "description": "Not Found. The source device, the neighbour device, or a link between them does not exist.",
         "headers": {
           "X-RateLimit-Limit": {
-            "$ref": "#/components/headers/XRateLimitLimitHeader"
+            "$ref": "#/components/headers/X-RateLimit-Limit"
           },
           "X-RateLimit-Remaining": {
-            "$ref": "#/components/headers/XRateLimitRemainingHeader"
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
           },
           "X-RateLimit-Reset": {
-            "$ref": "#/components/headers/XRateLimitResetHeader"
+            "$ref": "#/components/headers/X-RateLimit-Reset"
           }
         },
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/Error404"
+              "$ref": "#/components/schemas/NotFoundError"
             }
           }
         }
@@ -6893,7 +7297,7 @@
         }
       },
       "PortThroughputTrendsResponse": {
-        "description": "The response object provides throughput trend of an access point port.",
+        "description": "The response object provides the throughput trend of an access point port.",
         "headers": {
           "X-RateLimit-Limit": {
             "$ref": "#/components/headers/XRateLimitLimit"
@@ -7019,7 +7423,7 @@
         }
       },
       "RadioThroughputTrendsResponse": {
-        "description": "The response object provides throughput trend of an access point radio.",
+        "description": "The response object provides the throughput trend of an access point radio.",
         "headers": {
           "X-RateLimit-Limit": {
             "$ref": "#/components/headers/XRateLimitLimit"
@@ -7187,7 +7591,7 @@
         }
       },
       "TunnelThroughputTrendsResponse": {
-        "description": "The response object provides throughput trend of an access point tunnel.",
+        "description": "The response object provides the throughput trend of an access point tunnel.",
         "headers": {
           "X-RateLimit-Limit": {
             "$ref": "#/components/headers/XRateLimitLimit"
@@ -7229,7 +7633,7 @@
         }
       },
       "WLANThroughputTrendsResponse": {
-        "description": "The response object provides throughput trend of a WLAN.",
+        "description": "The response object provides the throughput trend of a WLAN.",
         "headers": {
           "X-RateLimit-Limit": {
             "$ref": "#/components/headers/XRateLimitLimit"
@@ -7265,7 +7669,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/WlanInfoV1"
+              "$ref": "#/components/schemas/WlanInfoWithClientCount"
             }
           }
         }
@@ -7336,25 +7740,25 @@
         "name": "radio-number",
         "in": "path",
         "required": true,
-        "description": "radio number within an access point.",
+        "description": "The radio number within an access point.",
         "schema": {
           "type": "string",
           "example": "0"
+        }
+      },
+      "SerialNumber": {
+        "name": "serial-number",
+        "in": "path",
+        "required": true,
+        "description": "Serial number of an access point device.",
+        "schema": {
+          "$ref": "#/components/schemas/SerialNumber"
         }
       },
       "SerialNumberQueryOptional": {
         "name": "serial-number",
         "in": "query",
         "required": false,
-        "description": "Serial number of an access point device.",
-        "schema": {
-          "$ref": "#/components/schemas/SerialNumber"
-        }
-      },
-      "SerialNumberap": {
-        "name": "serial-number",
-        "in": "path",
-        "required": true,
         "description": "Serial number of an access point device.",
         "schema": {
           "$ref": "#/components/schemas/SerialNumber"
@@ -7458,15 +7862,6 @@
         },
         "description": "Request limit per hour."
       },
-      "XRateLimitLimitHeader": {
-        "schema": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 0,
-          "maximum": 9223372036854776000,
-          "description": "The request limit per hour."
-        }
-      },
       "XRateLimitRemaining": {
         "schema": {
           "type": "integer",
@@ -7476,15 +7871,6 @@
         },
         "description": "The number of requests left for the time window."
       },
-      "XRateLimitRemainingHeader": {
-        "schema": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 0,
-          "maximum": 9223372036854776000,
-          "description": "The number of requests left for the time window."
-        }
-      },
       "XRateLimitReset": {
         "schema": {
           "type": "string",
@@ -7492,14 +7878,6 @@
           "maxLength": 20
         },
         "description": "The date-time (RFC 3339 timestamp in UTC+0) at which the current rate limit window resets."
-      },
-      "XRateLimitResetHeader": {
-        "schema": {
-          "type": "string",
-          "format": "date-time",
-          "maxLength": 20
-        },
-        "description": "The UTC date/time at which the current rate limit window resets."
       }
     },
     "securitySchemes": {

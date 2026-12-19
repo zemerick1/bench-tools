@@ -78,6 +78,69 @@
     }
   ],
   "paths": {
+    "/network-monitoring/v1/devices/{serial-number}/neighbours/{neighbour-serial-number}": {
+      "get": {
+        "tags": [
+          "Topology"
+        ],
+        "parameters": [
+          {
+            "name": "serial-number",
+            "in": "path",
+            "required": true,
+            "description": "Serial number of the source device.",
+            "schema": {
+              "$ref": "#/components/schemas/Serial"
+            },
+            "example": "SG99KN003F"
+          },
+          {
+            "name": "neighbour-serial-number",
+            "in": "path",
+            "required": true,
+            "description": "Serial number of the neighbour device.",
+            "schema": {
+              "$ref": "#/components/schemas/Serial"
+            },
+            "example": "SG99KN004G"
+          }
+        ],
+        "summary": "Returns link details between a device and one of its neighbours.",
+        "description": "This API provides the link details between a specific device and a specific neighbour device, identified by their serial numbers.",
+        "operationId": "getDeviceNeighbourLinkV1",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LinksDetailResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ]
+      }
+    },
     "/network-monitoring/v1/isolated-devices/{site-id}": {
       "get": {
         "tags": [
@@ -313,6 +376,14 @@
           }
         }
       },
+      "CreatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The date-time (RFC 3339 UTC+0) at which the resource was created.",
+        "examples": [
+          "2024-11-10T00:01:43.000Z"
+        ]
+      },
       "DebugId": {
         "type": "string",
         "format": "const",
@@ -393,6 +464,17 @@
             "format": "float",
             "description": "Timestamp of the last time the device was seen",
             "example": 0
+          },
+          "vlans": {
+            "type": "array",
+            "description": "VLAN IDs associated with the link",
+            "items": {
+              "type": "integer"
+            },
+            "example": [
+              100,
+              200
+            ]
           }
         }
       },
@@ -433,6 +515,14 @@
             "$ref": "#/components/schemas/DebugId"
           }
         }
+      },
+      "Generation": {
+        "type": "integer",
+        "format": "int64",
+        "description": "A monotonically increasing number indicating the number of times the resource has been updated.",
+        "examples": [
+          1
+        ]
       },
       "Id": {
         "type": "string",
@@ -571,6 +661,61 @@
           }
         }
       },
+      "LinkPort": {
+        "type": "object",
+        "description": "Port details for one end of a link.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Interface name.",
+            "examples": [
+              "1/1/23"
+            ]
+          },
+          "deviceName": {
+            "type": "string",
+            "description": "Name of the device that owns this port.",
+            "examples": [
+              "G-SG99KN3020"
+            ]
+          },
+          "ipAddress": {
+            "type": "string",
+            "description": "IP address of the device that owns this port.",
+            "examples": [
+              "10.97.64.117"
+            ]
+          },
+          "portNumber": {
+            "type": "string",
+            "description": "Port number/identifier on the device.",
+            "examples": [
+              "1/1/23"
+            ]
+          },
+          "serial": {
+            "type": "string",
+            "description": "Serial number of the device that owns this port. For unmanaged devices this follows the format tpd_<mac>.",
+            "examples": [
+              "SG99KN003F"
+            ]
+          },
+          "deviceType": {
+            "type": "string",
+            "description": "Type of the device that owns this port.",
+            "examples": [
+              "Switch"
+            ]
+          },
+          "mac": {
+            "type": "string",
+            "description": "MAC address of the device that owns this port.",
+            "examples": [
+              "88:3A:30:94:C3:40"
+            ]
+          }
+        }
+      },
       "Links": {
         "type": "object",
         "properties": {
@@ -628,6 +773,91 @@
             "type": "boolean",
             "description": "Indicates if the edge connects sibling devices",
             "example": false
+          }
+        }
+      },
+      "LinksDetail": {
+        "type": "object",
+        "description": "Link details between a source and destination device.",
+        "required": [
+          "id",
+          "type",
+          "generation",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "type": {
+            "type": "string",
+            "description": "The resource type, unique across the API group and prefixed by the API group name.",
+            "examples": [
+              "network-monitoring/device-neighbour-link"
+            ]
+          },
+          "generation": {
+            "$ref": "#/components/schemas/Generation"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/CreatedAt"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/UpdatedAt"
+          },
+          "links": {
+            "type": "array",
+            "description": "List of links between the source and neighbour devices.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "description": "Serial number of the from device.",
+                  "examples": [
+                    "SG99KN003F"
+                  ]
+                },
+                "to": {
+                  "type": "string",
+                  "description": "Serial number of the to device.",
+                  "examples": [
+                    "SG99KN004G"
+                  ]
+                },
+                "fromPort": {
+                  "$ref": "#/components/schemas/LinkPort"
+                },
+                "toPort": {
+                  "$ref": "#/components/schemas/LinkPort"
+                },
+                "edgeType": {
+                  "type": "string",
+                  "description": "Type of link between the devices.",
+                  "examples": [
+                    "ISL"
+                  ]
+                },
+                "health": {
+                  "type": "string",
+                  "description": "Health status of the link.",
+                  "examples": [
+                    "Good"
+                  ]
+                },
+                "healthReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Reason for the current health status of the link.",
+                  "examples": [
+                    null
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -711,12 +941,90 @@
           }
         }
       },
+      "NotFoundError": {
+        "type": "object",
+        "description": "Not found error details returned from the server.",
+        "required": [
+          "httpStatusCode",
+          "errorCode",
+          "message",
+          "debugId"
+        ],
+        "properties": {
+          "httpStatusCode": {
+            "type": "integer",
+            "minimum": 404,
+            "maximum": 404,
+            "description": "The HTTP status code.",
+            "examples": [
+              404
+            ]
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "HPE_GL_NETWORK_MONITORING_DEVICE_NOT_FOUND",
+              "HPE_GL_NETWORK_MONITORING_NEIGHBOUR_NOT_FOUND",
+              "HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND"
+            ],
+            "description": "* A unique, machine-friendly, but human-readable identifier for the error. It has the prefix HPE_GL_.\n* `HPE_GL_NETWORK_MONITORING_DEVICE_NOT_FOUND` - no device matches the supplied serial-number.\n* `HPE_GL_NETWORK_MONITORING_NEIGHBOUR_NOT_FOUND` - no device matches the supplied neighbour-serial-number.\n* `HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND` - both devices exist but no link is recorded between them.\n* For more details regarding the error please refer to the error message",
+            "maxLength": 256,
+            "examples": [
+              "HPE_GL_NETWORK_MONITORING_LINK_NOT_FOUND"
+            ]
+          },
+          "message": {
+            "$ref": "#/components/schemas/ErrorMessage"
+          },
+          "debugId": {
+            "$ref": "#/components/schemas/DebugId"
+          }
+        }
+      },
       "Serial": {
         "type": "string",
         "format": "const",
         "maxLength": 16,
         "description": "The device serial number.",
         "example": "AP00000001"
+      },
+      "ServiceUnavailableError": {
+        "type": "object",
+        "description": "Service unavailable error details returned from the server.",
+        "required": [
+          "httpStatusCode",
+          "errorCode",
+          "message",
+          "debugId"
+        ],
+        "properties": {
+          "httpStatusCode": {
+            "type": "integer",
+            "minimum": 503,
+            "maximum": 503,
+            "description": "The HTTP status code.",
+            "examples": [
+              503
+            ]
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "HPE_GL_NETWORK_MONITORING_SERVICE_UNAVAILABLE"
+            ],
+            "description": "* A unique, machine-friendly, but human-readable identifier for the error. It has the prefix HPE_GL_.\n* For more details regarding the error please refer to the error message.",
+            "maxLength": 256,
+            "examples": [
+              "HPE_GL_NETWORK_MONITORING_SERVICE_UNAVAILABLE"
+            ]
+          },
+          "message": {
+            "$ref": "#/components/schemas/ErrorMessage"
+          },
+          "debugId": {
+            "$ref": "#/components/schemas/DebugId"
+          }
+        }
       },
       "SiteId": {
         "type": "string",
@@ -827,6 +1135,26 @@
             "type": "string",
             "description": "The health reason of the port",
             "example": null
+          },
+          "vlanId": {
+            "type": "integer",
+            "description": "VLAN ID associated with the link",
+            "example": 100
+          },
+          "vlanMode": {
+            "type": "string",
+            "description": "VLAN mode configured on the link",
+            "example": "trunk"
+          },
+          "allowedVlans": {
+            "type": "string",
+            "description": "Allowed VLANs configured on the link",
+            "example": "200"
+          },
+          "nativeVlan": {
+            "type": "string",
+            "description": "Native VLAN configured on the link",
+            "example": "1"
           }
         }
       },
@@ -916,8 +1244,21 @@
             "type": "string",
             "description": "Operational status of the device",
             "example": "Active"
+          },
+          "ipv4": {
+            "type": "string",
+            "description": "IPv4 address of the device",
+            "example": "10.97.64.117"
           }
         }
+      },
+      "UpdatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The date-time (RFC 3339 UTC+0) at which the resource was last updated.",
+        "examples": [
+          "2024-11-10T00:01:43.000Z"
+        ]
       }
     },
     "responses": {
@@ -1005,6 +1346,27 @@
           }
         }
       },
+      "LinksDetailResponse": {
+        "description": "Link details between the source and neighbour device.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LinksDetail"
+            }
+          }
+        }
+      },
       "NeighboursResponse": {
         "description": "Success",
         "headers": {
@@ -1022,6 +1384,48 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Neighbours"
+            }
+          }
+        }
+      },
+      "NotFoundError": {
+        "description": "Not Found. The source device, the neighbour device, or a link between them does not exist.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/NotFoundError"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Service Unavailable. The server cannot process the request due to capacity constraints. Please retry after some time.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ServiceUnavailableError"
             }
           }
         }

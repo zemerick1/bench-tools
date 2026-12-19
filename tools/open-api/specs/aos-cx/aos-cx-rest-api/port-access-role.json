@@ -2,12 +2,12 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Port_Access_Role",
-    "version": "10.16",
+    "version": "10.18",
     "description": "RESTful interface for AOS-CX switch software"
   },
   "servers": [
     {
-      "url": "https://{switchIp}/rest/v10.16",
+      "url": "https://{switchIp}/rest/v10.18",
       "description": "AOS-CX switch",
       "variables": {
         "switchIp": {
@@ -44,6 +44,14 @@
                         "multi-domain"
                       ]
                     },
+                    "autoneg": {
+                      "type": "string",
+                      "description": "The auto negotiation mode associated with this role If not specified, the value from user_config of the 'Interface' is used.",
+                      "enum": [
+                        "on",
+                        "off"
+                      ]
+                    },
                     "base_role_name": {
                       "type": "string",
                       "description": "Name of the role from which this role has been derived. This will be published for the roles that are derived from a combination of user-role and RADIUS attributes.",
@@ -76,6 +84,12 @@
                       "description": "Time in seconds after which a client will be removed from the port for lack of activity. This is only applicable when client_inactivity_monitor mode is set to 'configured_timeout'.",
                       "maximum": 4294967295,
                       "minimum": 60
+                    },
+                    "client_limit_device_mode": {
+                      "type": "integer",
+                      "description": "Specifies the maximum number of clients that are allowed when this role is applied to a port in device mode.",
+                      "maximum": 256,
+                      "minimum": 1
                     },
                     "creation_time": {
                       "type": "integer",
@@ -125,6 +139,14 @@
                           ]
                         }
                       }
+                    },
+                    "duplex": {
+                      "type": "string",
+                      "description": "The duplex mode of interface associated with this role If not specified, the value from user_config of the 'Interface' is used.",
+                      "enum": [
+                        "half",
+                        "full"
+                      ]
                     },
                     "gateway_zone": {
                       "type": "string",
@@ -187,6 +209,13 @@
                         "critical"
                       ]
                     },
+                    "policy_mode": {
+                      "type": "string",
+                      "description": "Policy mode to be applied on this role. Type of the modes.  `firewall`   : Policy of type [Policy](#/Policy) is supported.  `classic`    : Policy of type [Port_Access_Policy](#/Port_Access_Policy)  ,[Port_Access_GBP](#/Port_Access_GBP) is supported.",
+                      "enum": [
+                        "classic"
+                      ]
+                    },
                     "pvlan_port_type": {
                       "type": "string",
                       "description": "Specifies the port's type in the context of Private-VLAN. If empty, the pvlan_port_type value of the 'Port' is used.",
@@ -225,8 +254,13 @@
                           "poe_allocate_by_method",
                           "qos_trust_mode",
                           "pvlan_port_type",
+                          "rate_limits",
                           "reauth_period",
                           "stp_admin_edge_port",
+                          "stp_bpdu_filter",
+                          "stp_bpdu_guard",
+                          "stp_root_guard",
+                          "stp_link_type",
                           "ubt_gateway_clearpass_role",
                           "ubt_gateway_role",
                           "vlan_mode",
@@ -235,10 +269,65 @@
                           "vlan_name_trunks",
                           "vlan_tag",
                           "vlan_trunks",
+                          "voice_vlan",
                           "macsec_policy"
                         ]
                       },
                       "maxItems": 9223372036854776000
+                    },
+                    "rate_limits": {
+                      "type": "object",
+                      "description": "Role-based policy assignment of rate-limit configuration. When set, this will override user configured 'qos_config.rate_limits'.",
+                      "properties": {
+                        "broadcast": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Role-based assignment of ingress broadcast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.broadcast'.",
+                          "maximum": 4294967295,
+                          "minimum": 1
+                        },
+                        "broadcast_units": {
+                          "type": "string",
+                          "description": "Role-based broadcast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                          "enum": [
+                            "kbps",
+                            "pps",
+                            "percent"
+                          ]
+                        },
+                        "multicast": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Role-based assignment of ingress multicast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.multicast'.",
+                          "maximum": 4294967295,
+                          "minimum": 1
+                        },
+                        "multicast_units": {
+                          "type": "string",
+                          "description": "Role-based multicast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                          "enum": [
+                            "kbps",
+                            "pps",
+                            "percent"
+                          ]
+                        },
+                        "unknown-unicast": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Role-based assignment of ingress unknown unicast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.unknown-unicast'.",
+                          "maximum": 4294967295,
+                          "minimum": 1
+                        },
+                        "unknown-unicast_units": {
+                          "type": "string",
+                          "description": "Role-based unknown-unicast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                          "enum": [
+                            "kbps",
+                            "pps",
+                            "percent"
+                          ]
+                        }
+                      }
                     },
                     "reauth_period": {
                       "type": "integer",
@@ -247,9 +336,41 @@
                       "maximum": 4294967295,
                       "minimum": 1
                     },
+                    "rpvst_enable": {
+                      "type": "boolean",
+                      "description": "When set to 'true' on any applied role, spanning-tree mode is set to RPVST-AUTO  on the system and enabled on all the VLANs. If there are no other roles applied on the system with RPVST enabled,  system configuration is applied."
+                    },
+                    "speed": {
+                      "type": "string",
+                      "description": "The list of interface speed settings in megabits per second associated with this role. If not specified, the value from user_config of the 'Interface' is used."
+                    },
                     "stp_admin_edge_port": {
                       "type": "boolean",
                       "description": "Specifies whether the port will operate as an STP admin_edge port. If empty, then [stp_config].admin_edge_port_enable of the `Port` is used."
+                    },
+                    "stp_bpdu_filter": {
+                      "type": "boolean",
+                      "description": "Specifies whether the port will have STP BPDU filter enabled. If empty, then [stp_config].bpdu_filter_enable of the `Port` is used."
+                    },
+                    "stp_bpdu_guard": {
+                      "type": "boolean",
+                      "description": "Specifies whether the port will have STP BPDU guard enabled. If empty, then [stp_config].bpdu_guard_enable of the `Port` is used."
+                    },
+                    "stp_link_type": {
+                      "type": "string",
+                      "description": "Specifies the STP link type that the port will operate with. If empty, then [stp_config].link_type of the `Port` is used.",
+                      "enum": [
+                        "shared",
+                        "point-to-point"
+                      ]
+                    },
+                    "stp_root_guard": {
+                      "type": "boolean",
+                      "description": "Specifies whether the port will have STP root guard enabled. When enabled, it affects all spanning-tree instances associated with the port. If empty, then [stp_config].root_guard_enable of the `Port` is used."
+                    },
+                    "toggle_link": {
+                      "type": "boolean",
+                      "description": "Specifies if the link must be toggled for the port upon application of this role. If empty, the link will not be toggled when the role is applied."
                     },
                     "ubt_gateway_clearpass_role": {
                       "type": "string",
@@ -306,6 +427,12 @@
                         "type": "integer"
                       },
                       "maxItems": 1024
+                    },
+                    "voice_vlan": {
+                      "type": "integer",
+                      "description": "Specifies the VLAN that must be used as the voice VLAN. The VLAN  specified here must also be configured as a trunk VLAN in the  role.",
+                      "maximum": 4094,
+                      "minimum": 1
                     }
                   },
                   "required": [
@@ -351,39 +478,52 @@
               "items": {
                 "type": "string",
                 "enum": [
-                  "in_gbp",
-                  "client_inactivity_monitor",
-                  "max_session_time",
-                  "vlan_name_tag",
+                  "voice_vlan",
                   "pvlan_port_type",
-                  "vlan_group_name",
-                  "device_traffic_class",
-                  "captive_portal_profile",
-                  "creation_time",
+                  "rpvst_enable",
                   "ubt_gateway_role",
-                  "macsec_policy",
-                  "description",
-                  "in_policy",
-                  "client_inactivity_timeout",
-                  "qos_trust_mode",
-                  "cached_reauth_period",
                   "radius_overridden_attributes",
-                  "vlan_mode",
+                  "max_session_time",
+                  "auth_mode",
+                  "qos_trust_mode",
+                  "stp_link_type",
+                  "ubt_gateway_clearpass_role",
+                  "policy_mode",
+                  "description",
+                  "in_gbp",
+                  "vlan_tag",
+                  "device_traffic_class",
+                  "client_inactivity_timeout",
+                  "vlan_name_trunks",
+                  "duplex",
+                  "stp_bpdu_guard",
+                  "rate_limits",
+                  "vlan_group_name",
+                  "download_status",
+                  "autoneg",
+                  "poe_allocate_by_method",
                   "vlan_trunks",
-                  "name",
+                  "captive_portal_profile",
                   "reauth_period",
+                  "vlan_name_tag",
+                  "stp_root_guard",
+                  "cached_reauth_period",
+                  "gateway_zone",
+                  "base_role_name",
+                  "client_inactivity_monitor",
                   "mtu",
                   "poe_priority",
                   "stp_admin_edge_port",
-                  "base_role_name",
-                  "vlan_tag",
-                  "vlan_name_trunks",
-                  "auth_mode",
-                  "download_status",
+                  "stp_bpdu_filter",
+                  "macsec_policy",
+                  "name",
+                  "in_policy",
+                  "speed",
+                  "toggle_link",
                   "origin",
-                  "gateway_zone",
-                  "ubt_gateway_clearpass_role",
-                  "poe_allocate_by_method"
+                  "creation_time",
+                  "client_limit_device_mode",
+                  "vlan_mode"
                 ]
               }
             },
@@ -462,6 +602,14 @@
                       "multi-domain"
                     ]
                   },
+                  "autoneg": {
+                    "type": "string",
+                    "description": "The auto negotiation mode associated with this role If not specified, the value from user_config of the 'Interface' is used.",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
+                  },
                   "cached_reauth_period": {
                     "type": "integer",
                     "format": "int64",
@@ -489,6 +637,12 @@
                     "maximum": 4294967295,
                     "minimum": 60
                   },
+                  "client_limit_device_mode": {
+                    "type": "integer",
+                    "description": "Specifies the maximum number of clients that are allowed when this role is applied to a port in device mode.",
+                    "maximum": 256,
+                    "minimum": 1
+                  },
                   "description": {
                     "type": "string",
                     "description": "Free text description of role.",
@@ -500,6 +654,14 @@
                     "description": "Specifies the class of client this role is associated with.",
                     "enum": [
                       "voice"
+                    ]
+                  },
+                  "duplex": {
+                    "type": "string",
+                    "description": "The duplex mode of interface associated with this role If not specified, the value from user_config of the 'Interface' is used.",
+                    "enum": [
+                      "half",
+                      "full"
                     ]
                   },
                   "gateway_zone": {
@@ -563,6 +725,13 @@
                       "critical"
                     ]
                   },
+                  "policy_mode": {
+                    "type": "string",
+                    "description": "Policy mode to be applied on this role. Type of the modes.  `firewall`   : Policy of type [Policy](#/Policy) is supported.  `classic`    : Policy of type [Port_Access_Policy](#/Port_Access_Policy)  ,[Port_Access_GBP](#/Port_Access_GBP) is supported.",
+                    "enum": [
+                      "classic"
+                    ]
+                  },
                   "pvlan_port_type": {
                     "type": "string",
                     "description": "Specifies the port's type in the context of Private-VLAN. If empty, the pvlan_port_type value of the 'Port' is used.",
@@ -580,6 +749,60 @@
                       "dscp"
                     ]
                   },
+                  "rate_limits": {
+                    "type": "object",
+                    "description": "Role-based policy assignment of rate-limit configuration. When set, this will override user configured 'qos_config.rate_limits'.",
+                    "properties": {
+                      "broadcast": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Role-based assignment of ingress broadcast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.broadcast'.",
+                        "maximum": 4294967295,
+                        "minimum": 1
+                      },
+                      "broadcast_units": {
+                        "type": "string",
+                        "description": "Role-based broadcast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                        "enum": [
+                          "kbps",
+                          "pps",
+                          "percent"
+                        ]
+                      },
+                      "multicast": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Role-based assignment of ingress multicast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.multicast'.",
+                        "maximum": 4294967295,
+                        "minimum": 1
+                      },
+                      "multicast_units": {
+                        "type": "string",
+                        "description": "Role-based multicast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                        "enum": [
+                          "kbps",
+                          "pps",
+                          "percent"
+                        ]
+                      },
+                      "unknown-unicast": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Role-based assignment of ingress unknown unicast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.unknown-unicast'.",
+                        "maximum": 4294967295,
+                        "minimum": 1
+                      },
+                      "unknown-unicast_units": {
+                        "type": "string",
+                        "description": "Role-based unknown-unicast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                        "enum": [
+                          "kbps",
+                          "pps",
+                          "percent"
+                        ]
+                      }
+                    }
+                  },
                   "reauth_period": {
                     "type": "integer",
                     "format": "int64",
@@ -587,9 +810,41 @@
                     "maximum": 4294967295,
                     "minimum": 1
                   },
+                  "rpvst_enable": {
+                    "type": "boolean",
+                    "description": "When set to 'true' on any applied role, spanning-tree mode is set to RPVST-AUTO  on the system and enabled on all the VLANs. If there are no other roles applied on the system with RPVST enabled,  system configuration is applied."
+                  },
+                  "speed": {
+                    "type": "string",
+                    "description": "The list of interface speed settings in megabits per second associated with this role. If not specified, the value from user_config of the 'Interface' is used."
+                  },
                   "stp_admin_edge_port": {
                     "type": "boolean",
                     "description": "Specifies whether the port will operate as an STP admin_edge port. If empty, then [stp_config].admin_edge_port_enable of the `Port` is used."
+                  },
+                  "stp_bpdu_filter": {
+                    "type": "boolean",
+                    "description": "Specifies whether the port will have STP BPDU filter enabled. If empty, then [stp_config].bpdu_filter_enable of the `Port` is used."
+                  },
+                  "stp_bpdu_guard": {
+                    "type": "boolean",
+                    "description": "Specifies whether the port will have STP BPDU guard enabled. If empty, then [stp_config].bpdu_guard_enable of the `Port` is used."
+                  },
+                  "stp_link_type": {
+                    "type": "string",
+                    "description": "Specifies the STP link type that the port will operate with. If empty, then [stp_config].link_type of the `Port` is used.",
+                    "enum": [
+                      "shared",
+                      "point-to-point"
+                    ]
+                  },
+                  "stp_root_guard": {
+                    "type": "boolean",
+                    "description": "Specifies whether the port will have STP root guard enabled. When enabled, it affects all spanning-tree instances associated with the port. If empty, then [stp_config].root_guard_enable of the `Port` is used."
+                  },
+                  "toggle_link": {
+                    "type": "boolean",
+                    "description": "Specifies if the link must be toggled for the port upon application of this role. If empty, the link will not be toggled when the role is applied."
                   },
                   "ubt_gateway_role": {
                     "type": "string",
@@ -634,6 +889,12 @@
                       "type": "integer"
                     },
                     "maxItems": 1024
+                  },
+                  "voice_vlan": {
+                    "type": "integer",
+                    "description": "Specifies the VLAN that must be used as the voice VLAN. The VLAN  specified here must also be configured as a trunk VLAN in the  role.",
+                    "maximum": 4094,
+                    "minimum": 1
                   }
                 },
                 "required": [
@@ -696,6 +957,14 @@
                         "multi-domain"
                       ]
                     },
+                    "autoneg": {
+                      "type": "string",
+                      "description": "The auto negotiation mode associated with this role If not specified, the value from user_config of the 'Interface' is used.",
+                      "enum": [
+                        "on",
+                        "off"
+                      ]
+                    },
                     "base_role_name": {
                       "type": "string",
                       "description": "Name of the role from which this role has been derived. This will be published for the roles that are derived from a combination of user-role and RADIUS attributes.",
@@ -728,6 +997,12 @@
                       "description": "Time in seconds after which a client will be removed from the port for lack of activity. This is only applicable when client_inactivity_monitor mode is set to 'configured_timeout'.",
                       "maximum": 4294967295,
                       "minimum": 60
+                    },
+                    "client_limit_device_mode": {
+                      "type": "integer",
+                      "description": "Specifies the maximum number of clients that are allowed when this role is applied to a port in device mode.",
+                      "maximum": 256,
+                      "minimum": 1
                     },
                     "creation_time": {
                       "type": "integer",
@@ -777,6 +1052,14 @@
                           ]
                         }
                       }
+                    },
+                    "duplex": {
+                      "type": "string",
+                      "description": "The duplex mode of interface associated with this role If not specified, the value from user_config of the 'Interface' is used.",
+                      "enum": [
+                        "half",
+                        "full"
+                      ]
                     },
                     "gateway_zone": {
                       "type": "string",
@@ -839,6 +1122,13 @@
                         "critical"
                       ]
                     },
+                    "policy_mode": {
+                      "type": "string",
+                      "description": "Policy mode to be applied on this role. Type of the modes.  `firewall`   : Policy of type [Policy](#/Policy) is supported.  `classic`    : Policy of type [Port_Access_Policy](#/Port_Access_Policy)  ,[Port_Access_GBP](#/Port_Access_GBP) is supported.",
+                      "enum": [
+                        "classic"
+                      ]
+                    },
                     "pvlan_port_type": {
                       "type": "string",
                       "description": "Specifies the port's type in the context of Private-VLAN. If empty, the pvlan_port_type value of the 'Port' is used.",
@@ -877,8 +1167,13 @@
                           "poe_allocate_by_method",
                           "qos_trust_mode",
                           "pvlan_port_type",
+                          "rate_limits",
                           "reauth_period",
                           "stp_admin_edge_port",
+                          "stp_bpdu_filter",
+                          "stp_bpdu_guard",
+                          "stp_root_guard",
+                          "stp_link_type",
                           "ubt_gateway_clearpass_role",
                           "ubt_gateway_role",
                           "vlan_mode",
@@ -887,10 +1182,65 @@
                           "vlan_name_trunks",
                           "vlan_tag",
                           "vlan_trunks",
+                          "voice_vlan",
                           "macsec_policy"
                         ]
                       },
                       "maxItems": 9223372036854776000
+                    },
+                    "rate_limits": {
+                      "type": "object",
+                      "description": "Role-based policy assignment of rate-limit configuration. When set, this will override user configured 'qos_config.rate_limits'.",
+                      "properties": {
+                        "broadcast": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Role-based assignment of ingress broadcast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.broadcast'.",
+                          "maximum": 4294967295,
+                          "minimum": 1
+                        },
+                        "broadcast_units": {
+                          "type": "string",
+                          "description": "Role-based broadcast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                          "enum": [
+                            "kbps",
+                            "pps",
+                            "percent"
+                          ]
+                        },
+                        "multicast": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Role-based assignment of ingress multicast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.multicast'.",
+                          "maximum": 4294967295,
+                          "minimum": 1
+                        },
+                        "multicast_units": {
+                          "type": "string",
+                          "description": "Role-based multicast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                          "enum": [
+                            "kbps",
+                            "pps",
+                            "percent"
+                          ]
+                        },
+                        "unknown-unicast": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "Role-based assignment of ingress unknown unicast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.unknown-unicast'.",
+                          "maximum": 4294967295,
+                          "minimum": 1
+                        },
+                        "unknown-unicast_units": {
+                          "type": "string",
+                          "description": "Role-based unknown-unicast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                          "enum": [
+                            "kbps",
+                            "pps",
+                            "percent"
+                          ]
+                        }
+                      }
                     },
                     "reauth_period": {
                       "type": "integer",
@@ -899,9 +1249,41 @@
                       "maximum": 4294967295,
                       "minimum": 1
                     },
+                    "rpvst_enable": {
+                      "type": "boolean",
+                      "description": "When set to 'true' on any applied role, spanning-tree mode is set to RPVST-AUTO  on the system and enabled on all the VLANs. If there are no other roles applied on the system with RPVST enabled,  system configuration is applied."
+                    },
+                    "speed": {
+                      "type": "string",
+                      "description": "The list of interface speed settings in megabits per second associated with this role. If not specified, the value from user_config of the 'Interface' is used."
+                    },
                     "stp_admin_edge_port": {
                       "type": "boolean",
                       "description": "Specifies whether the port will operate as an STP admin_edge port. If empty, then [stp_config].admin_edge_port_enable of the `Port` is used."
+                    },
+                    "stp_bpdu_filter": {
+                      "type": "boolean",
+                      "description": "Specifies whether the port will have STP BPDU filter enabled. If empty, then [stp_config].bpdu_filter_enable of the `Port` is used."
+                    },
+                    "stp_bpdu_guard": {
+                      "type": "boolean",
+                      "description": "Specifies whether the port will have STP BPDU guard enabled. If empty, then [stp_config].bpdu_guard_enable of the `Port` is used."
+                    },
+                    "stp_link_type": {
+                      "type": "string",
+                      "description": "Specifies the STP link type that the port will operate with. If empty, then [stp_config].link_type of the `Port` is used.",
+                      "enum": [
+                        "shared",
+                        "point-to-point"
+                      ]
+                    },
+                    "stp_root_guard": {
+                      "type": "boolean",
+                      "description": "Specifies whether the port will have STP root guard enabled. When enabled, it affects all spanning-tree instances associated with the port. If empty, then [stp_config].root_guard_enable of the `Port` is used."
+                    },
+                    "toggle_link": {
+                      "type": "boolean",
+                      "description": "Specifies if the link must be toggled for the port upon application of this role. If empty, the link will not be toggled when the role is applied."
                     },
                     "ubt_gateway_clearpass_role": {
                       "type": "string",
@@ -958,6 +1340,12 @@
                         "type": "integer"
                       },
                       "maxItems": 1024
+                    },
+                    "voice_vlan": {
+                      "type": "integer",
+                      "description": "Specifies the VLAN that must be used as the voice VLAN. The VLAN  specified here must also be configured as a trunk VLAN in the  role.",
+                      "maximum": 4094,
+                      "minimum": 1
                     }
                   },
                   "required": [
@@ -1012,39 +1400,52 @@
               "items": {
                 "type": "string",
                 "enum": [
-                  "ubt_gateway_clearpass_role",
-                  "gateway_zone",
-                  "poe_allocate_by_method",
-                  "client_inactivity_monitor",
-                  "max_session_time",
-                  "vlan_name_tag",
-                  "pvlan_port_type",
-                  "vlan_group_name",
-                  "device_traffic_class",
-                  "captive_portal_profile",
-                  "in_gbp",
-                  "ubt_gateway_role",
-                  "macsec_policy",
-                  "description",
+                  "origin",
                   "creation_time",
-                  "client_inactivity_timeout",
-                  "qos_trust_mode",
-                  "cached_reauth_period",
-                  "radius_overridden_attributes",
-                  "in_policy",
-                  "vlan_trunks",
-                  "name",
+                  "client_limit_device_mode",
                   "vlan_mode",
+                  "voice_vlan",
+                  "pvlan_port_type",
+                  "rpvst_enable",
+                  "ubt_gateway_role",
+                  "radius_overridden_attributes",
+                  "max_session_time",
+                  "auth_mode",
+                  "qos_trust_mode",
+                  "stp_link_type",
+                  "ubt_gateway_clearpass_role",
+                  "policy_mode",
+                  "description",
+                  "in_gbp",
+                  "vlan_tag",
+                  "device_traffic_class",
+                  "client_inactivity_timeout",
+                  "vlan_name_trunks",
+                  "duplex",
+                  "stp_bpdu_guard",
+                  "rate_limits",
+                  "vlan_group_name",
+                  "download_status",
+                  "autoneg",
+                  "poe_allocate_by_method",
+                  "vlan_trunks",
+                  "captive_portal_profile",
                   "reauth_period",
+                  "vlan_name_tag",
+                  "stp_root_guard",
+                  "cached_reauth_period",
+                  "gateway_zone",
+                  "base_role_name",
+                  "client_inactivity_monitor",
                   "mtu",
                   "poe_priority",
                   "stp_admin_edge_port",
-                  "base_role_name",
-                  "vlan_name_trunks",
-                  "auth_mode",
-                  "download_status",
-                  "origin",
-                  "vlan_tag"
+                  "stp_bpdu_filter",
+                  "macsec_policy",
+                  "name",
+                  "in_policy",
+                  "speed",
+                  "toggle_link"
                 ]
               }
             },
@@ -1123,6 +1524,14 @@
                       "multi-domain"
                     ]
                   },
+                  "autoneg": {
+                    "type": "string",
+                    "description": "The auto negotiation mode associated with this role If not specified, the value from user_config of the 'Interface' is used.",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
+                  },
                   "cached_reauth_period": {
                     "type": "integer",
                     "format": "int64",
@@ -1150,6 +1559,12 @@
                     "maximum": 4294967295,
                     "minimum": 60
                   },
+                  "client_limit_device_mode": {
+                    "type": "integer",
+                    "description": "Specifies the maximum number of clients that are allowed when this role is applied to a port in device mode.",
+                    "maximum": 256,
+                    "minimum": 1
+                  },
                   "description": {
                     "type": "string",
                     "description": "Free text description of role.",
@@ -1161,6 +1576,14 @@
                     "description": "Specifies the class of client this role is associated with.",
                     "enum": [
                       "voice"
+                    ]
+                  },
+                  "duplex": {
+                    "type": "string",
+                    "description": "The duplex mode of interface associated with this role If not specified, the value from user_config of the 'Interface' is used.",
+                    "enum": [
+                      "half",
+                      "full"
                     ]
                   },
                   "gateway_zone": {
@@ -1209,6 +1632,13 @@
                       "critical"
                     ]
                   },
+                  "policy_mode": {
+                    "type": "string",
+                    "description": "Policy mode to be applied on this role. Type of the modes.  `firewall`   : Policy of type [Policy](#/Policy) is supported.  `classic`    : Policy of type [Port_Access_Policy](#/Port_Access_Policy)  ,[Port_Access_GBP](#/Port_Access_GBP) is supported.",
+                    "enum": [
+                      "classic"
+                    ]
+                  },
                   "pvlan_port_type": {
                     "type": "string",
                     "description": "Specifies the port's type in the context of Private-VLAN. If empty, the pvlan_port_type value of the 'Port' is used.",
@@ -1226,6 +1656,60 @@
                       "dscp"
                     ]
                   },
+                  "rate_limits": {
+                    "type": "object",
+                    "description": "Role-based policy assignment of rate-limit configuration. When set, this will override user configured 'qos_config.rate_limits'.",
+                    "properties": {
+                      "broadcast": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Role-based assignment of ingress broadcast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.broadcast'.",
+                        "maximum": 4294967295,
+                        "minimum": 1
+                      },
+                      "broadcast_units": {
+                        "type": "string",
+                        "description": "Role-based broadcast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                        "enum": [
+                          "kbps",
+                          "pps",
+                          "percent"
+                        ]
+                      },
+                      "multicast": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Role-based assignment of ingress multicast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.multicast'.",
+                        "maximum": 4294967295,
+                        "minimum": 1
+                      },
+                      "multicast_units": {
+                        "type": "string",
+                        "description": "Role-based multicast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                        "enum": [
+                          "kbps",
+                          "pps",
+                          "percent"
+                        ]
+                      },
+                      "unknown-unicast": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Role-based assignment of ingress unknown unicast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.unknown-unicast'.",
+                        "maximum": 4294967295,
+                        "minimum": 1
+                      },
+                      "unknown-unicast_units": {
+                        "type": "string",
+                        "description": "Role-based unknown-unicast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                        "enum": [
+                          "kbps",
+                          "pps",
+                          "percent"
+                        ]
+                      }
+                    }
+                  },
                   "reauth_period": {
                     "type": "integer",
                     "format": "int64",
@@ -1233,9 +1717,41 @@
                     "maximum": 4294967295,
                     "minimum": 1
                   },
+                  "rpvst_enable": {
+                    "type": "boolean",
+                    "description": "When set to 'true' on any applied role, spanning-tree mode is set to RPVST-AUTO  on the system and enabled on all the VLANs. If there are no other roles applied on the system with RPVST enabled,  system configuration is applied."
+                  },
+                  "speed": {
+                    "type": "string",
+                    "description": "The list of interface speed settings in megabits per second associated with this role. If not specified, the value from user_config of the 'Interface' is used."
+                  },
                   "stp_admin_edge_port": {
                     "type": "boolean",
                     "description": "Specifies whether the port will operate as an STP admin_edge port. If empty, then [stp_config].admin_edge_port_enable of the `Port` is used."
+                  },
+                  "stp_bpdu_filter": {
+                    "type": "boolean",
+                    "description": "Specifies whether the port will have STP BPDU filter enabled. If empty, then [stp_config].bpdu_filter_enable of the `Port` is used."
+                  },
+                  "stp_bpdu_guard": {
+                    "type": "boolean",
+                    "description": "Specifies whether the port will have STP BPDU guard enabled. If empty, then [stp_config].bpdu_guard_enable of the `Port` is used."
+                  },
+                  "stp_link_type": {
+                    "type": "string",
+                    "description": "Specifies the STP link type that the port will operate with. If empty, then [stp_config].link_type of the `Port` is used.",
+                    "enum": [
+                      "shared",
+                      "point-to-point"
+                    ]
+                  },
+                  "stp_root_guard": {
+                    "type": "boolean",
+                    "description": "Specifies whether the port will have STP root guard enabled. When enabled, it affects all spanning-tree instances associated with the port. If empty, then [stp_config].root_guard_enable of the `Port` is used."
+                  },
+                  "toggle_link": {
+                    "type": "boolean",
+                    "description": "Specifies if the link must be toggled for the port upon application of this role. If empty, the link will not be toggled when the role is applied."
                   },
                   "ubt_gateway_role": {
                     "type": "string",
@@ -1280,6 +1796,12 @@
                       "type": "integer"
                     },
                     "maxItems": 1024
+                  },
+                  "voice_vlan": {
+                    "type": "integer",
+                    "description": "Specifies the VLAN that must be used as the voice VLAN. The VLAN  specified here must also be configured as a trunk VLAN in the  role.",
+                    "maximum": 4094,
+                    "minimum": 1
                   }
                 },
                 "type": "object"
@@ -1394,6 +1916,14 @@
                       "multi-domain"
                     ]
                   },
+                  "autoneg": {
+                    "type": "string",
+                    "description": "The auto negotiation mode associated with this role If not specified, the value from user_config of the 'Interface' is used.",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
+                  },
                   "cached_reauth_period": {
                     "type": "integer",
                     "format": "int64",
@@ -1421,6 +1951,12 @@
                     "maximum": 4294967295,
                     "minimum": 60
                   },
+                  "client_limit_device_mode": {
+                    "type": "integer",
+                    "description": "Specifies the maximum number of clients that are allowed when this role is applied to a port in device mode.",
+                    "maximum": 256,
+                    "minimum": 1
+                  },
                   "description": {
                     "type": "string",
                     "description": "Free text description of role.",
@@ -1432,6 +1968,14 @@
                     "description": "Specifies the class of client this role is associated with.",
                     "enum": [
                       "voice"
+                    ]
+                  },
+                  "duplex": {
+                    "type": "string",
+                    "description": "The duplex mode of interface associated with this role If not specified, the value from user_config of the 'Interface' is used.",
+                    "enum": [
+                      "half",
+                      "full"
                     ]
                   },
                   "gateway_zone": {
@@ -1480,6 +2024,13 @@
                       "critical"
                     ]
                   },
+                  "policy_mode": {
+                    "type": "string",
+                    "description": "Policy mode to be applied on this role. Type of the modes.  `firewall`   : Policy of type [Policy](#/Policy) is supported.  `classic`    : Policy of type [Port_Access_Policy](#/Port_Access_Policy)  ,[Port_Access_GBP](#/Port_Access_GBP) is supported.",
+                    "enum": [
+                      "classic"
+                    ]
+                  },
                   "pvlan_port_type": {
                     "type": "string",
                     "description": "Specifies the port's type in the context of Private-VLAN. If empty, the pvlan_port_type value of the 'Port' is used.",
@@ -1497,6 +2048,60 @@
                       "dscp"
                     ]
                   },
+                  "rate_limits": {
+                    "type": "object",
+                    "description": "Role-based policy assignment of rate-limit configuration. When set, this will override user configured 'qos_config.rate_limits'.",
+                    "properties": {
+                      "broadcast": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Role-based assignment of ingress broadcast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.broadcast'.",
+                        "maximum": 4294967295,
+                        "minimum": 1
+                      },
+                      "broadcast_units": {
+                        "type": "string",
+                        "description": "Role-based broadcast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                        "enum": [
+                          "kbps",
+                          "pps",
+                          "percent"
+                        ]
+                      },
+                      "multicast": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Role-based assignment of ingress multicast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.multicast'.",
+                        "maximum": 4294967295,
+                        "minimum": 1
+                      },
+                      "multicast_units": {
+                        "type": "string",
+                        "description": "Role-based multicast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                        "enum": [
+                          "kbps",
+                          "pps",
+                          "percent"
+                        ]
+                      },
+                      "unknown-unicast": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Role-based assignment of ingress unknown unicast rate-limit bandwidth value.  When set, this will override user configured 'qos_config.rate_limits.unknown-unicast'.",
+                        "maximum": 4294967295,
+                        "minimum": 1
+                      },
+                      "unknown-unicast_units": {
+                        "type": "string",
+                        "description": "Role-based unknown-unicast rate-limit units: kbps - the units are in kilobits per second. pps - the units are in packets per second. percent - the units are in percent of port speed.",
+                        "enum": [
+                          "kbps",
+                          "pps",
+                          "percent"
+                        ]
+                      }
+                    }
+                  },
                   "reauth_period": {
                     "type": "integer",
                     "format": "int64",
@@ -1504,9 +2109,41 @@
                     "maximum": 4294967295,
                     "minimum": 1
                   },
+                  "rpvst_enable": {
+                    "type": "boolean",
+                    "description": "When set to 'true' on any applied role, spanning-tree mode is set to RPVST-AUTO  on the system and enabled on all the VLANs. If there are no other roles applied on the system with RPVST enabled,  system configuration is applied."
+                  },
+                  "speed": {
+                    "type": "string",
+                    "description": "The list of interface speed settings in megabits per second associated with this role. If not specified, the value from user_config of the 'Interface' is used."
+                  },
                   "stp_admin_edge_port": {
                     "type": "boolean",
                     "description": "Specifies whether the port will operate as an STP admin_edge port. If empty, then [stp_config].admin_edge_port_enable of the `Port` is used."
+                  },
+                  "stp_bpdu_filter": {
+                    "type": "boolean",
+                    "description": "Specifies whether the port will have STP BPDU filter enabled. If empty, then [stp_config].bpdu_filter_enable of the `Port` is used."
+                  },
+                  "stp_bpdu_guard": {
+                    "type": "boolean",
+                    "description": "Specifies whether the port will have STP BPDU guard enabled. If empty, then [stp_config].bpdu_guard_enable of the `Port` is used."
+                  },
+                  "stp_link_type": {
+                    "type": "string",
+                    "description": "Specifies the STP link type that the port will operate with. If empty, then [stp_config].link_type of the `Port` is used.",
+                    "enum": [
+                      "shared",
+                      "point-to-point"
+                    ]
+                  },
+                  "stp_root_guard": {
+                    "type": "boolean",
+                    "description": "Specifies whether the port will have STP root guard enabled. When enabled, it affects all spanning-tree instances associated with the port. If empty, then [stp_config].root_guard_enable of the `Port` is used."
+                  },
+                  "toggle_link": {
+                    "type": "boolean",
+                    "description": "Specifies if the link must be toggled for the port upon application of this role. If empty, the link will not be toggled when the role is applied."
                   },
                   "ubt_gateway_role": {
                     "type": "string",
@@ -1551,6 +2188,12 @@
                       "type": "integer"
                     },
                     "maxItems": 1024
+                  },
+                  "voice_vlan": {
+                    "type": "integer",
+                    "description": "Specifies the VLAN that must be used as the voice VLAN. The VLAN  specified here must also be configured as a trunk VLAN in the  role.",
+                    "maximum": 4094,
+                    "minimum": 1
                   }
                 },
                 "type": "object"

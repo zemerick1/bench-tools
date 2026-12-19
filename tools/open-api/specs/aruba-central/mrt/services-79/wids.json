@@ -1,0 +1,1358 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WIDS",
+    "version": "0.0.1",
+    "description": "APIs for retrieving and managing wireless APs and signatures detected by the WIDS (Wireless Intrusion Detection System)."
+  },
+  "servers": [
+    {
+      "url": "https://de1.api.central.arubanetworks.com",
+      "description": "eu"
+    },
+    {
+      "url": "https://de2.api.central.arubanetworks.com",
+      "description": "eucentral2"
+    },
+    {
+      "url": "https://de3.api.central.arubanetworks.com",
+      "description": "eucentral3"
+    },
+    {
+      "url": "https://gb1.api.central.arubanetworks.com",
+      "description": "ukwest2"
+    },
+    {
+      "url": "https://us1.api.central.arubanetworks.com",
+      "description": "prod"
+    },
+    {
+      "url": "https://us2.api.central.arubanetworks.com",
+      "description": "central-prod2"
+    },
+    {
+      "url": "https://us4.api.central.arubanetworks.com",
+      "description": "uswest4"
+    },
+    {
+      "url": "https://us5.api.central.arubanetworks.com",
+      "description": "uswest5"
+    },
+    {
+      "url": "https://us6.api.central.arubanetworks.com",
+      "description": "us-east-1"
+    },
+    {
+      "url": "https://ca1.api.central.arubanetworks.com",
+      "description": "starman"
+    },
+    {
+      "url": "https://in1.api.central.arubanetworks.com",
+      "description": "apac"
+    },
+    {
+      "url": "https://jp1.api.central.arubanetworks.com",
+      "description": "apaceast"
+    },
+    {
+      "url": "https://au1.api.central.arubanetworks.com",
+      "description": "apacsouth"
+    },
+    {
+      "url": "https://ae1.api.central.arubanetworks.com",
+      "description": "uaenorth1"
+    },
+    {
+      "url": "https://cn1.api.central.arubanetworks.com.cn",
+      "description": "china-prod"
+    },
+    {
+      "url": "https://internal.api.central.arubanetworks.com",
+      "description": "internal2"
+    }
+  ],
+  "tags": [
+    {
+      "name": "WIDS",
+      "description": " APIs for retrieving and managing wireless APs and signatures detected by the WIDS (Wireless Intrusion Detection System)."
+    }
+  ],
+  "paths": {
+    "/network-services/v1/wids-intrusions": {
+      "get": {
+        "tags": [
+          "WIDS"
+        ],
+        "summary": "Get a list of signatures over a time period.",
+        "description": "This API endpoint retrieves wireless security events and intrusion alerts detected by the WIDS system. \n\nSupports filtering by site, event category (client/infrastructure), specific event types, severity levels, radio bands, and time ranges. \n",
+        "operationId": "listIntrusionsV1",
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "filter",
+            "description": "OData Version 4.0 filter string (limited functionality). Supports only 'and' conjunction ('or' and 'not' are NOT supported).\n\n**Supported Fields and Operators:**\n\n| Field | Operators |\n|-------|----------|\n| `siteId` | `eq`, `in` |\n| `category` | `eq`, `in` |\n| `eventType` | `eq`, `in` |\n| `level` | `eq`, `in` |\n| `radioBand` | `eq`, `in`|\n\n**Operator Definitions:**\n- `eq`: Only values exactly matching the given value are returned\n- `in`: Only values present in the given list are returned\n\n**Applicable Values by Field:**\n\n| Field | Applicable Terms |\n|-------|------------------|\n| `siteId` | `string` |\n| `category` | `['CLIENT', 'INFRASTRUCTURE']` |\n| `eventType` | `See SignatureType schema for all possible values` |\n| `level` | `['LOW', 'MEDIUM', 'HIGH']` |\n| `radioBand` | `['UNSPECIFIED', 'BAND_2_4GHZ', 'BAND_5GHZ', 'BAND_6GHZ']`|",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "examples": {
+              "default": {
+                "value": "siteId eq 'site_1' and category eq 'INFRASTRUCTURE' and level in ('MEDIUM', 'HIGH')"
+              }
+            }
+          },
+          {
+            "name": "start-at",
+            "in": "query",
+            "required": false,
+            "description": "Retrieve data starting at the specified timestamp. Given in milliseconds from epoch. (Default: 3 hours ago)\n",
+            "schema": {
+              "$ref": "#/components/schemas/StartQueryTime"
+            }
+          },
+          {
+            "name": "end-at",
+            "in": "query",
+            "required": false,
+            "description": "Retrieve data ending at the specified timestamp. Given in milliseconds from epoch. (Default: current time)\n",
+            "schema": {
+              "$ref": "#/components/schemas/EndQueryTime"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Denotes the maximum number of items returned in the response. (Default: 100)\n",
+            "schema": {
+              "$ref": "#/components/schemas/Limitwids"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Specifies the zero-based resource offset to start the page from. (Default: 0)\n",
+            "schema": {
+              "$ref": "#/components/schemas/Offsetwids"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "description": "Comma separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted the default direction is ascending.\n\nSupported fields are `eventType`, `category`, `level`, `eventTime`, `stationMac`, `detectingAp`, `radioBand`, and `siteName`\n",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "examples": [
+                "level asc,eventTime desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-Rate-Limit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-Rate-Limit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-Rate-Limit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntrusionListPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/network-services/v1/wids-monitored-aps": {
+      "get": {
+        "tags": [
+          "WIDS"
+        ],
+        "summary": "Get a list of monitored APs over a time period.",
+        "description": "This API endpoint retrieves wireless access points detected and monitored by the WIDS (Wireless Intrusion Detection System). \n\nSupports filtering by site, classification type, detection method, time ranges, containment status, and encryption protocols. \n",
+        "operationId": "listMonitoredApsV1",
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "filter",
+            "description": "OData Version 4.0 filter string (limited functionality). Supports only 'and' conjunction ('or' and 'not' are NOT supported).\n\n**Supported Fields and Operators:**\n\n| Field | Operators |\n|-------|----------|\n| `siteId` | `eq`, `in` |\n| `classification` | `eq`, `in` |\n| `classificationMethod` | `eq`, `in` |\n| `firstSeen` | `le`, `ge` |\n| `lastSeen` | `le`, `ge` |\n| `containmentStatus` | `eq`, `in` |\n| `encryption` | `eq`, `in` |\n\n**Operator Definitions:**\n- `eq`: Only values exactly matching the given value are returned\n- `in`: Only values present in the given list are returned\n- `le`: Less than or equal to (for time fields)\n- `ge`: Greater than or equal to (for time fields)\n\n**Applicable Values by Field:**\n\n| Field | Applicable Terms |\n|-------|------------------|\n| `siteId` | `string` |\n| `classification` | `['UNKNOWN', 'INTERFERING', 'SUSPECT_ROGUE', 'ROGUE', 'VALID', 'DOS', 'KNOWN_INTERFERING']` |\n| `classificationMethod` | `['DEVICE', 'RULE', 'MANUAL', 'UNSPECIFIED']` |\n| `firstSeen` | `epoch time in seconds` |\n| `lastSeen` | `epoch time in seconds` |\n| `containmentStatus` | `['CONTAINED', 'UN_CONTAINED', 'KNOWN_INTERFERING']` |\n| `encryption` | `['UNSPECIFIED', 'OPEN', 'WEP', 'WPA', 'WPA2', 'WPA3']` |",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "examples": {
+              "default": {
+                "value": "siteId eq 'site_1' and classification in ('SUSPECT_ROGUE', 'ROGUE')"
+              }
+            }
+          },
+          {
+            "name": "start-at",
+            "in": "query",
+            "required": false,
+            "description": "Retrieve data starting at the specified timestamp. Given in milliseconds from epoch. (Default: 3 hours ago)\n",
+            "schema": {
+              "$ref": "#/components/schemas/StartQueryTime"
+            }
+          },
+          {
+            "name": "end-at",
+            "in": "query",
+            "required": false,
+            "description": "Retrieve data ending at the specified timestamp. Given in milliseconds from epoch. (Default: current time)\n",
+            "schema": {
+              "$ref": "#/components/schemas/EndQueryTime"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Denotes the maximum number of items returned in the response. (Default: 100)\n",
+            "schema": {
+              "$ref": "#/components/schemas/Limitwids"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Specifies the zero-based resource offset to start the page from. (Default: 0)\n",
+            "schema": {
+              "$ref": "#/components/schemas/Offsetwids"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "description": "Comma separated list of sort expressions. Each sort expression is a property name optionally followed by a direction indicator asc (ascending) or desc (descending).\n\nThe first sort expression in the list defines the primary sort order, the second defines the secondary sort order, and so on. If a direction indicator is omitted the default direction is ascending.\n\nSupported fields are `bssid`, `name`, `classification`, `classificationMethod`, `ssid`, `lastSeen`, `firstSeen`, `signal`, `encryption`, `containmentStatus`, `macVendor`, and `siteName`\n",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "examples": [
+                "name asc,lastSeen desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-Rate-Limit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-Rate-Limit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-Rate-Limit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoredApListPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Bssid": {
+        "type": "string",
+        "description": "BSSID of the Monitored AP",
+        "format": "mac",
+        "minLength": 17,
+        "maxLength": 17,
+        "examples": [
+          "REDACTED"
+        ]
+      },
+      "Classification": {
+        "type": "string",
+        "description": "The classification of the monitored AP",
+        "enum": [
+          "UNKNOWN",
+          "INTERFERING",
+          "SUSPECT_ROGUE",
+          "ROGUE",
+          "VALID",
+          "DOS",
+          "KNOWN_INTERFERING"
+        ],
+        "examples": [
+          "SUSPECT_ROGUE"
+        ]
+      },
+      "ClassificationMethod": {
+        "type": "string",
+        "description": "The method used to classify the monitored AP",
+        "enum": [
+          "DEVICE",
+          "RULE",
+          "MANUAL",
+          "UNSPECIFIED"
+        ],
+        "examples": [
+          "RULE"
+        ]
+      },
+      "ClassificationRule": {
+        "type": "string",
+        "description": "The name of the classification rule used to classify the monitored AP",
+        "maxLength": 48,
+        "examples": [
+          "Corporate_SSID_Whitelist"
+        ]
+      },
+      "ContainmentStatus": {
+        "type": "string",
+        "description": "The containment status of the monitored AP",
+        "enum": [
+          "CONTAINED",
+          "UN_CONTAINED",
+          "KNOWN_INTERFERING"
+        ],
+        "examples": [
+          "CONTAINED"
+        ]
+      },
+      "CreatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 24,
+        "description": "Time of resource creation. RFC 3339 (and ISO 8601) in UTC+0 timezone.",
+        "examples": [
+          "2023-10-01T12:00:00.000Z"
+        ]
+      },
+      "DebugId": {
+        "type": "string",
+        "format": "const",
+        "maxLength": 512,
+        "description": "A unique identifier used for troubleshooting and debugging purposes.\n",
+        "example": "78f002e32e0cefba3d8cc94fa8179342"
+      },
+      "Description": {
+        "type": "string",
+        "description": "Description of the WIDS event",
+        "maxLength": 256,
+        "examples": [
+          "An AP detected performing suspicious activity"
+        ]
+      },
+      "DetectingAp": {
+        "type": "string",
+        "description": "Serial of the AP that detected the intrusion",
+        "maxLength": 20,
+        "examples": [
+          "QWR124780123"
+        ]
+      },
+      "Encryption": {
+        "type": "string",
+        "description": "Specifies the wireless security protocol used by this SSID",
+        "enum": [
+          "UNSPECIFIED",
+          "OPEN",
+          "WEP",
+          "WPA",
+          "WPA2",
+          "WPA3"
+        ],
+        "examples": [
+          "WPA2"
+        ]
+      },
+      "EndQueryTime": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0,
+        "maximum": 9223372036854776000,
+        "description": "End timestamp in epoch time milliseconds for the query. (Default: current time)",
+        "examples": [
+          1698246458000
+        ]
+      },
+      "ErrorMessage": {
+        "type": "string",
+        "format": "const",
+        "maxLength": 1024,
+        "description": "Error message indicating the cause of the failure.\n",
+        "example": "Missing required parameter: start-at"
+      },
+      "EventTime": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 24,
+        "description": "The timestamp of the signature. RFC 3339 (and ISO 8601) in UTC+0 timezone.",
+        "examples": [
+          "2023-10-01T12:00:00.000Z"
+        ]
+      },
+      "FirstDetDeviceName": {
+        "type": "string",
+        "description": "Name of AP that first detected the monitored AP",
+        "maxLength": 128,
+        "examples": [
+          "Building-A-Floor-2-AP-001"
+        ]
+      },
+      "FirstDetDeviceSerial": {
+        "type": "string",
+        "description": "Serial of AP that first detected the monitored AP",
+        "maxLength": 20,
+        "examples": [
+          "QWR124780123"
+        ]
+      },
+      "FirstSeen": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 24,
+        "description": "The first seen time of the Monitored AP. RFC 3339 (and ISO 8601) in UTC+0 timezone.",
+        "examples": [
+          "2023-10-01T12:00:00.000Z"
+        ]
+      },
+      "Id": {
+        "type": "string",
+        "format": "uuid",
+        "maxLength": 128,
+        "description": "The unique ID identifier for the resource",
+        "examples": [
+          "3b5b0e6c-4b73-9f6e-4e89-5a080190abcd"
+        ]
+      },
+      "IntrusionCategory": {
+        "type": "string",
+        "description": "Category of the intrusion",
+        "enum": [
+          "CLIENT",
+          "INFRASTRUCTURE"
+        ],
+        "examples": [
+          "INFRASTRUCTURE"
+        ]
+      },
+      "IntrusionData": {
+        "type": "object",
+        "description": "Object with Signature details\n",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "siteId",
+          "siteName",
+          "detectingAp",
+          "category",
+          "eventType",
+          "level",
+          "eventTime",
+          "radioBand",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "type": {
+            "type": "string",
+            "description": "Resource type.\n",
+            "format": "enum",
+            "enum": [
+              "network-services/wids-intrusions"
+            ],
+            "examples": [
+              "network-services/wids-intrusions"
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/CreatedAt"
+          },
+          "siteId": {
+            "$ref": "#/components/schemas/SiteIdwids"
+          },
+          "siteName": {
+            "$ref": "#/components/schemas/SiteName"
+          },
+          "detectingAp": {
+            "$ref": "#/components/schemas/DetectingAp"
+          },
+          "stationMac": {
+            "$ref": "#/components/schemas/StationMac"
+          },
+          "category": {
+            "$ref": "#/components/schemas/IntrusionCategory"
+          },
+          "eventType": {
+            "$ref": "#/components/schemas/SignatureType"
+          },
+          "level": {
+            "$ref": "#/components/schemas/IntrusionLevel"
+          },
+          "eventTime": {
+            "$ref": "#/components/schemas/EventTime"
+          },
+          "radioBand": {
+            "$ref": "#/components/schemas/RadioBand"
+          },
+          "description": {
+            "$ref": "#/components/schemas/Description"
+          }
+        }
+      },
+      "IntrusionLevel": {
+        "type": "string",
+        "description": "Severity level of the intrusion",
+        "enum": [
+          "LOW",
+          "MEDIUM",
+          "HIGH"
+        ],
+        "examples": [
+          "MEDIUM"
+        ]
+      },
+      "IntrusionListPage": {
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "maxItems": 2147483647,
+                "items": {
+                  "$ref": "#/components/schemas/IntrusionData"
+                }
+              }
+            }
+          },
+          {
+            "$ref": "#/components/schemas/PaginationResponseProperties"
+          }
+        ]
+      },
+      "LastDetDeviceName": {
+        "type": "string",
+        "description": "Name of AP that last detected the monitored AP",
+        "examples": [
+          "Building-A-Floor-2-AP-001"
+        ]
+      },
+      "LastDetDeviceSerial": {
+        "type": "string",
+        "description": "Serial of AP that last detected the monitored AP",
+        "maxLength": 20,
+        "examples": [
+          "QWR124780123"
+        ]
+      },
+      "LastSeen": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 24,
+        "description": "The last seen time of the Monitored AP. RFC 3339 (and ISO 8601) in UTC+0 timezone.",
+        "examples": [
+          "2023-10-01T12:00:00.000Z"
+        ]
+      },
+      "Limitwids": {
+        "type": "integer",
+        "description": "Specifies the number of results to be returned. (Default: 100)\n",
+        "format": "int32",
+        "minimum": 0,
+        "maximum": 1000,
+        "default": 100,
+        "examples": [
+          20
+        ]
+      },
+      "MacVendor": {
+        "type": "string",
+        "description": "Mac Vendor of monitored AP",
+        "maxLength": 128,
+        "examples": [
+          "ProCurve Networking by HP"
+        ]
+      },
+      "MonitoredApData": {
+        "type": "object",
+        "description": "Object with Monitored AP details\n",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "bssid",
+          "siteId",
+          "siteName",
+          "classification",
+          "classificationMethod",
+          "firstSeen",
+          "firstDetDeviceSerial",
+          "firstDetDeviceName",
+          "lastSeen",
+          "lastDetDeviceSerial",
+          "lastDetDeviceName",
+          "encryption"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "type": {
+            "type": "string",
+            "description": "Resource type.\n",
+            "format": "enum",
+            "enum": [
+              "network-services/wids-monitored-aps"
+            ],
+            "examples": [
+              "network-services/wids-monitored-aps"
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/CreatedAt"
+          },
+          "bssid": {
+            "$ref": "#/components/schemas/Bssid"
+          },
+          "siteId": {
+            "$ref": "#/components/schemas/SiteIdwids"
+          },
+          "siteName": {
+            "$ref": "#/components/schemas/SiteName"
+          },
+          "ssid": {
+            "$ref": "#/components/schemas/Ssid"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/Classification"
+          },
+          "classificationMethod": {
+            "$ref": "#/components/schemas/ClassificationMethod"
+          },
+          "classificationRule": {
+            "$ref": "#/components/schemas/ClassificationRule"
+          },
+          "containmentStatus": {
+            "$ref": "#/components/schemas/ContainmentStatus"
+          },
+          "firstSeen": {
+            "$ref": "#/components/schemas/FirstSeen"
+          },
+          "firstDetDeviceSerial": {
+            "$ref": "#/components/schemas/FirstDetDeviceSerial"
+          },
+          "firstDetDeviceName": {
+            "$ref": "#/components/schemas/FirstDetDeviceName"
+          },
+          "lastSeen": {
+            "$ref": "#/components/schemas/LastSeen"
+          },
+          "lastDetDeviceSerial": {
+            "$ref": "#/components/schemas/LastDetDeviceSerial"
+          },
+          "lastDetDeviceName": {
+            "$ref": "#/components/schemas/LastDetDeviceName"
+          },
+          "signal": {
+            "$ref": "#/components/schemas/Signal"
+          },
+          "encryption": {
+            "$ref": "#/components/schemas/Encryption"
+          },
+          "macVendor": {
+            "$ref": "#/components/schemas/MacVendor"
+          },
+          "portData": {
+            "$ref": "#/components/schemas/PortData"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          }
+        }
+      },
+      "MonitoredApListPage": {
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "maxItems": 2147483647,
+                "items": {
+                  "$ref": "#/components/schemas/MonitoredApData"
+                }
+              }
+            }
+          },
+          {
+            "$ref": "#/components/schemas/PaginationResponseProperties"
+          }
+        ]
+      },
+      "Name": {
+        "type": "string",
+        "description": "Name of the monitored AP",
+        "maxLength": 128,
+        "examples": [
+          "Procurve Net-A5:E3:A1"
+        ]
+      },
+      "Offsetwids": {
+        "type": "integer",
+        "description": "Specifies the zero-based resource offset to start the response from. (Default: 0)\n",
+        "format": "int32",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "default": 0,
+        "examples": [
+          1
+        ]
+      },
+      "PaginationResponseProperties": {
+        "type": "object",
+        "description": "Fields appended to a list to facilitate paging.\n",
+        "required": [
+          "count",
+          "offset"
+        ],
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Specifies the offset of the returned page.\n",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "examples": [
+              0
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The number of objects returned in the current list.\n",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "examples": [
+              1
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The total number of objects contained in the datastore.\n",
+            "minimum": 0,
+            "maximum": 9223372036854776000,
+            "examples": [
+              1
+            ]
+          }
+        }
+      },
+      "PortData": {
+        "type": "string",
+        "description": "Switch port information where the monitored AP is connected",
+        "minLength": 3,
+        "maxLength": 128,
+        "examples": [
+          "Switch-1 name - 1/1/6"
+        ]
+      },
+      "RadioBand": {
+        "type": "string",
+        "description": "Radio band on which the signature was detected",
+        "enum": [
+          "UNSPECIFIED",
+          "BAND_2_4GHZ",
+          "BAND_5GHZ",
+          "BAND_6GHZ"
+        ],
+        "examples": [
+          "BAND_2_4GHZ"
+        ]
+      },
+      "Signal": {
+        "type": "number",
+        "description": "RSSI Signal Strength of the Rogue AP (in dBm)",
+        "exclusiveMaximum": 0,
+        "examples": [
+          -75
+        ]
+      },
+      "SignatureType": {
+        "type": "string",
+        "description": "Type of signature",
+        "enum": [
+          "EVENT_ID_IMPERSONATION_ATTACK",
+          "EVENT_ID_ANOMALY_AP",
+          "EVENT_ID_ASSOC_RESP_FLOOD",
+          "EVENT_ID_DEAUTH_DISASSOC_FLOOD",
+          "EVENT_ID_ANOMALY_STA",
+          "EVENT_ID_POT_ANOMALIES",
+          "AP_SPOOFING",
+          "WINDOWS_BRIDGE_AP",
+          "WINDOWS_BRIDGE_STA",
+          "ADHOC_BRIDGE_AP",
+          "ADHOC_BRIDGE_STA",
+          "MITM_DETECT",
+          "ADHOC_USING_VALID_SSID",
+          "MALFORMED_LARGE_DURATION",
+          "ADHOC_NETWORK",
+          "VALID_SSID_VIOLATION",
+          "WIRELESS_BRIDGE",
+          "HT_40MHZ_INTOLERANCE_AP",
+          "HT_40MHZ_INTOLERANCE_STA",
+          "HT_GREENFIELD_SUPPORTED",
+          "FAKE_AP_FLOOD",
+          "FAKE_CLIENT_FLOOD",
+          "BAD_WEP",
+          "BAD_WEP_WEAK_KEY",
+          "CTS_RATE_ANOMALY",
+          "RTS_RATE_ANOMALY",
+          "INVALID_ADDRESS_COMBINATION",
+          "MALFORMED_HTIE",
+          "MALFORMED_ASSOC_REQ",
+          "MALFORMED_AUTH_FRAME",
+          "OVERFLOW_IE",
+          "OVERFLOW_EAPOL_KEY",
+          "BEACON_WRONG_CHANNEL",
+          "INVALID_MAC_OUI_AP",
+          "INVALID_MAC_OUI_STA",
+          "GHOSTTUNNEL_SERVER",
+          "OMERTA_ATTACK",
+          "FATA_JACK",
+          "BLOCK_ACK",
+          "HOTSPOTTER",
+          "VALID_CLIENT_UNENCRYPTED",
+          "POWER_SAVE_DOS",
+          "EAP_RATE_ANOMALY",
+          "CHOPCHOP",
+          "TKIP_REPLAY",
+          "WPA_FT_ATTACK",
+          "GHOSTTUNNEL_CLIENT",
+          "VALID_STA_MISASSOCIATION",
+          "CHANNEL_RATE_ANOMALY",
+          "VALID_STA_VIOLATION",
+          "CHANNEL_MISCONFIGURATION",
+          "OUI_MISCONFIGURATION",
+          "SSID_MISCONFIGURATION",
+          "WEP_MISCONFIGURATION",
+          "STA_WEAK_WEP_VIOLATION",
+          "AP_INTERFERENCE_DETECTED",
+          "AP_INTERFERENCE_CLEARED",
+          "STA_INTERFERENCE_DETECTED",
+          "STA_INTERFERENCE_CLEARED",
+          "FRAME_RECEIVE_ERROR_RATE_EXCEEDED",
+          "FRAME_RETRY_RATE_EXCEEDED",
+          "FRAME_FRAGMENTATION_RATE_EXCEEDED",
+          "FRAME_LOW_SPEED_RATE_EXCEEDED",
+          "FRAME_BANDWIDTH_RATE_EXCEEDED",
+          "FRAME_NONUNICAST_RATE_EXCEEDED",
+          "WPA_MISCONFIGURATION",
+          "SIGNATURE_MATCH",
+          "STA_ASSOC_TO_UAP",
+          "STA_UNASSOC_FROM_UAP",
+          "CHANNEL_FRAME_RETRY_RATE_EXCEEDED",
+          "CHANNEL_FRAME_ERROR_RATE_EXCEEDED",
+          "CHANNEL_FRAME_FRAGMENTATION_RATE_EXCEEDED",
+          "AP_DEAUTH_CONTAINMENT",
+          "AP_WIRED_CONTAINMENT",
+          "STA_WIRED_CONTAINMENT",
+          "AP_TAGGED_WIRED_CONTAINMENT",
+          "STA_TAGGED_WIRED_CONTAINMENT",
+          "TARPIT_CONTAINMENT",
+          "WIRELESS_HOSTED_NETWORK",
+          "CLIENT_ASSOC_HOSTED_NETWORK",
+          "WIRELESS_NETWORK_HOST_CONTAINMENT",
+          "ENHANCE_ADHOC_NETWORK",
+          "IBSS_USING_VALID_SSID",
+          "PHONY_BSSID_DETECTED",
+          "PEER_ASSOC_TO_WIFI",
+          "PEER_ASSOC_TO_WIFI_CONTAINMENT",
+          "STA_REPEAT_WEP_VIOLATION",
+          "SIGN_NETSTUMBLER",
+          "SIGN_ASLEAP",
+          "SIGN_NULL_PROBE_RESP",
+          "SIGN_AIRJACK",
+          "SIGN_DEAUTH_BCAST",
+          "SIGN_DISASSOC_BCAST",
+          "SIGN_WELLENREITER",
+          "CLIENT_ASSOC_WRONG_CHANNEL",
+          "CLIENT_DEAUTH_CONTAINMENT",
+          "WIRELESS_HOSTED_NETWORK_CONTAINMENT"
+        ],
+        "examples": [
+          "WPA_FT_ATTACK"
+        ]
+      },
+      "SiteIdwids": {
+        "type": "string",
+        "maxLength": 128,
+        "description": "Site ID associated with the SSID.\n",
+        "examples": [
+          "82479680478"
+        ]
+      },
+      "SiteName": {
+        "type": "string",
+        "description": "The name of the site.",
+        "maxLength": 128,
+        "examples": [
+          "Main Campus"
+        ]
+      },
+      "Ssid": {
+        "type": "string",
+        "description": "The SSID of the monitored AP",
+        "maxLength": 128,
+        "examples": [
+          "NR_01_HP-425"
+        ]
+      },
+      "StartQueryTime": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0,
+        "maximum": 9223372036854776000,
+        "description": "Start timestamp in epoch time milliseconds for the query. (Default: 3 hours ago)",
+        "examples": [
+          1698246458000
+        ]
+      },
+      "StationMac": {
+        "type": "string",
+        "format": "mac",
+        "minLength": 17,
+        "maxLength": 17,
+        "description": "MAC address of the station the attack is targeting\n",
+        "examples": [
+          "11:22:33:44:55:66"
+        ]
+      },
+      "TooManyRequests": {
+        "type": "object",
+        "description": "Too many requests based on rate limit",
+        "required": [
+          "httpStatusCode",
+          "errorCode",
+          "message",
+          "debugId"
+        ],
+        "properties": {
+          "httpStatusCode": {
+            "type": "integer",
+            "minimum": 429,
+            "maximum": 429,
+            "example": "429",
+            "description": "HTTP status code.\n"
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "* A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.\n* For more details regarding error please refer to error message\n",
+            "example": "HPE_GL_ERROR_TOO_MANY_REQUESTS",
+            "maxLength": 256
+          },
+          "message": {
+            "$ref": "#/components/schemas/message"
+          },
+          "debugId": {
+            "$ref": "#/components/schemas/debugId"
+          }
+        }
+      },
+      "Unauthorized": {
+        "type": "object",
+        "description": "Missing authorization in request",
+        "required": [
+          "httpStatusCode",
+          "errorCode",
+          "message",
+          "debugId"
+        ],
+        "properties": {
+          "httpStatusCode": {
+            "type": "integer",
+            "minimum": 401,
+            "maximum": 401,
+            "example": "401",
+            "description": "HTTP status code.\n"
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "* A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.\n* For more details regarding error please refer to error message\n",
+            "example": "HPE_GL_ERROR_UNAUTHORIZED",
+            "maxLength": 256
+          },
+          "message": {
+            "$ref": "#/components/schemas/message"
+          },
+          "debugId": {
+            "$ref": "#/components/schemas/debugId"
+          }
+        }
+      },
+      "debugId": {
+        "type": "string",
+        "format": "const",
+        "maxLength": 1024,
+        "description": "Debug id of the failed request. This can be used to help with troubleshooting.",
+        "example": "a53ea9f0efeb99b2a9a52ef9c7e3093b"
+      },
+      "message": {
+        "type": "string",
+        "format": "const",
+        "maxLength": 1024,
+        "description": "Error message indicating the cause of the failure.",
+        "example": "Error message"
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid input received.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-Rate-Limit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-Rate-Limit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-Rate-Limit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "Error details returned from the server.",
+              "required": [
+                "errorCode",
+                "message",
+                "debugId",
+                "httpStatusCode"
+              ],
+              "properties": {
+                "errorCode": {
+                  "type": "string",
+                  "enum": [
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INVALID_PAGE_INFO_INPUT",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INVALID_QUERY_TIME",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INVALID_FIELD_INPUT",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INVALID_QUERY_PARAMS"
+                  ],
+                  "description": "Error code",
+                  "examples": [
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INVALID_PAGE_INFO_INPUT"
+                  ]
+                },
+                "message": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                },
+                "debugId": {
+                  "$ref": "#/components/schemas/DebugId"
+                },
+                "httpStatusCode": {
+                  "type": "integer",
+                  "minimum": 400,
+                  "maximum": 400,
+                  "examples": [
+                    400
+                  ],
+                  "description": "HTTP status code"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ForbiddenRequest": {
+        "description": "Forbidden: Access is denied.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-Rate-Limit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-Rate-Limit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-Rate-Limit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "Error details returned from the server.",
+              "required": [
+                "errorCode",
+                "message",
+                "debugId",
+                "httpStatusCode"
+              ],
+              "properties": {
+                "errorCode": {
+                  "type": "string",
+                  "enum": [
+                    "HPE_GL_ERROR_FORBIDDEN"
+                  ],
+                  "description": "* A unique machine-friendly, but human-readable identifier for the error. It has prefix HPE_GL_.\n\n* For more details regarding error please refer to error message",
+                  "examples": [
+                    "HPE_GL_ERROR_FORBIDDEN"
+                  ]
+                },
+                "message": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                },
+                "debugId": {
+                  "$ref": "#/components/schemas/DebugId"
+                },
+                "httpStatusCode": {
+                  "type": "integer",
+                  "minimum": 403,
+                  "maximum": 403,
+                  "examples": [
+                    403
+                  ],
+                  "description": "HTTP status code"
+                }
+              }
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "Internal Server Error.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-Rate-Limit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-Rate-Limit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-Rate-Limit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "Error details returned from the server.",
+              "required": [
+                "errorCode",
+                "message",
+                "debugId",
+                "httpStatusCode"
+              ],
+              "properties": {
+                "errorCode": {
+                  "type": "string",
+                  "enum": [
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INTERNAL_SERVER_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_UNKNOWN_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_CLICKHOUSE_DATABASE_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_ARANGODB_DATABASE_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_KAFKA_PUBLISH_ERROR",
+                    "HPE_GL_NETWORK_SERVICES_WIDS_FILE_STORAGE_ERROR"
+                  ],
+                  "description": "Internal error code.",
+                  "examples": [
+                    "HPE_GL_NETWORK_SERVICES_WIDS_INTERNAL_SERVER_ERROR"
+                  ]
+                },
+                "message": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                },
+                "debugId": {
+                  "$ref": "#/components/schemas/DebugId"
+                },
+                "httpStatusCode": {
+                  "type": "integer",
+                  "minimum": 500,
+                  "maximum": 500,
+                  "examples": [
+                    500
+                  ],
+                  "description": "HTTP status code."
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too Many Requests. Rate limit exceeded.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/XRateLimitLimit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/XRateLimitRemaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/XRateLimitReset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TooManyRequests"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Unauthorized request.",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/XRateLimitLimit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/XRateLimitRemaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/XRateLimitReset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Unauthorized"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "X-Rate-Limit-Limit": {
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854776000
+        },
+        "description": "Request limit per hour."
+      },
+      "X-Rate-Limit-Remaining": {
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854776000
+        },
+        "description": "The number of requests left for the time window."
+      },
+      "X-Rate-Limit-Reset": {
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 20
+        },
+        "description": "The UTC date/time at which the current rate limit window resets."
+      },
+      "XRateLimitLimit": {
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854776000
+        },
+        "description": "Request limit per hour."
+      },
+      "XRateLimitRemaining": {
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854776000
+        },
+        "description": "The number of requests left for the time window."
+      },
+      "XRateLimitReset": {
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 20
+        },
+        "description": "The date-time (RFC 3339 timestamp in UTC+0) at which the current rate limit window resets."
+      }
+    },
+    "securitySchemes": {
+      "OAuth2": {
+        "type": "oauth2",
+        "description": "OAuth 2.0 authentication with client credentials flow. You can also use your own access token.",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://sso.common.cloud.hpe.com/as/token.oauth2",
+            "scopes": {}
+          }
+        }
+      }
+    }
+  }
+}

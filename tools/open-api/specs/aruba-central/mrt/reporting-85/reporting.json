@@ -1146,6 +1146,15 @@
             "example": "1"
           },
           {
+            "name": "filter",
+            "description": "OData filter on report run execution `status`. Only the `status` field with `eq` or `in` is supported (`and`, `or`, `not` are not). Allowed values: `RUNNING`, `EXPORTING`, `COMPLETED`, `PARTIALLY_SUCCESSFUL`, `FAILED`, `EXPORT_FAILED`. Blank or absent returns all runs; an unknown status or field is rejected.",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "status in ('COMPLETED', 'PARTIALLY_SUCCESSFUL')"
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -1818,6 +1827,13 @@
               "Vendor Summary"
             ]
           },
+          "info": {
+            "type": "string",
+            "description": "Shows supplementary information about the KPI widget.",
+            "examples": [
+              "This KPI is SNAPSHOT."
+            ]
+          },
           "reportName": {
             "type": "string",
             "examples": [
@@ -1931,9 +1947,10 @@
           "PAUSED",
           "STOPPED",
           "COMPLETED",
+          "PARTIALLY_SUCCESSFUL",
           "ERROR"
         ],
-        "description": "Specifies the run status as New, Active, Paused, Stopped, Completed, or Error",
+        "description": "Specifies the run status as New, Active, Paused, Stopped, Completed, Partially Successful, or Error",
         "examples": [
           "COMPLETED"
         ]
@@ -2326,6 +2343,28 @@
             "items": {
               "$ref": "#/components/schemas/ExportDetail"
             }
+          },
+          "successKpiCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "examples": [
+              8
+            ],
+            "description": "Number of fully successful KPIs in the run. Null for historical runs or when partial-success accounting is unavailable. Less than totalKpiCount when status is PARTIALLY_SUCCESSFUL."
+          },
+          "totalKpiCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "examples": [
+              10
+            ],
+            "description": "Total number of KPIs in the run. Null for historical runs or when partial-success accounting is unavailable."
           }
         }
       },
@@ -2643,10 +2682,11 @@
           "RUNNING",
           "EXPORTING",
           "COMPLETED",
+          "PARTIALLY_SUCCESSFUL",
           "FAILED",
           "EXPORT_FAILED"
         ],
-        "description": "Specifies the report export status as New, In Progress, Completed, or Failed",
+        "description": "Report run status: RUNNING, EXPORTING, COMPLETED, PARTIALLY_SUCCESSFUL (completed with some KPI groups failing; see successKpiCount and totalKpiCount), FAILED, or EXPORT_FAILED.",
         "examples": [
           "COMPLETED"
         ]
@@ -2831,6 +2871,7 @@
                       "kpiWidget": "vendorSummary",
                       "displayName": "Vendor Summary",
                       "description": "Vendor Summary",
+                      "info": "This KPI is SNAPSHOT.",
                       "reportName": "Inventory",
                       "reportType": "inventory",
                       "reportCategory": "infrastructure",

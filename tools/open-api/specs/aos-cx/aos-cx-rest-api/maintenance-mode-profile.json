@@ -1,0 +1,653 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Maintenance_Mode_Profile",
+    "version": "10.18",
+    "description": "RESTful interface for AOS-CX switch software"
+  },
+  "servers": [
+    {
+      "url": "https://{switchIp}/rest/v10.18",
+      "description": "AOS-CX switch",
+      "variables": {
+        "switchIp": {
+          "default": "192.0.2.1",
+          "description": "Switch management IP or hostname"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Maintenance_Mode_Profile"
+    }
+  ],
+  "paths": {
+    "/system/maintenance_mode_profiles": {
+      "get": {
+        "tags": [
+          "Maintenance_Mode_Profile"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "activated": {
+                      "type": "boolean",
+                      "description": "Indicates whether the maintenance node profile is currently activated. When true, the default stage and all its maintenance profiles are activated simultaneously. Corresponds to CLI command 'maintenance-mode apply profile <name>'. This activation state persists across system reboots."
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Optional description of the maintenance node profile. Provides additional context about the profile's purpose and usage.",
+                      "maxLength": 255
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+                      "maxLength": 64
+                    },
+                    "origin": {
+                      "type": "string",
+                      "description": "Indicator of whether the node profile is built-in (system-defined) or configured by the user. Built-in node profiles cannot be deleted; configured profiles are user-managed.",
+                      "enum": [
+                        "built-in",
+                        "configuration"
+                      ]
+                    },
+                    "stages": {
+                      "type": "object",
+                      "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated.",
+                      "properties": {
+                        "integer": {
+                          "type": "string",
+                          "description": "Reference resource URI of Maintenance_Stage"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/304"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "attributes",
+            "in": "query",
+            "description": "Columns to display.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "name",
+                  "activated",
+                  "stages",
+                  "description",
+                  "origin"
+                ]
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "description": "Depth to traverse.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "Select configuration, status and/or statistics. Default is all categories.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configuration",
+                "status",
+                "statistics",
+                "writable"
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter rows by attribute values.  Format: attribute:value",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Count the number of rows found.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Entity-tag value for representation comparison (see RFC 7232 - Conditional Requests - section 3.2)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Maintenance_Mode_Profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "activated": {
+                    "type": "boolean",
+                    "description": "Indicates whether the maintenance node profile is currently activated. When true, the default stage and all its maintenance profiles are activated simultaneously. Corresponds to CLI command 'maintenance-mode apply profile <name>'. This activation state persists across system reboots."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Optional description of the maintenance node profile. Provides additional context about the profile's purpose and usage.",
+                    "maxLength": 255
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+                    "maxLength": 64
+                  },
+                  "origin": {
+                    "type": "string",
+                    "description": "Indicator of whether the node profile is built-in (system-defined) or configured by the user. Built-in node profiles cannot be deleted; configured profiles are user-managed.",
+                    "enum": [
+                      "built-in",
+                      "configuration"
+                    ]
+                  },
+                  "stages": {
+                    "type": "object",
+                    "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated.",
+                    "properties": {
+                      "integer": {
+                        "type": "string",
+                        "description": "Reference resource URI of Maintenance_Stage"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/system/maintenance_mode_profiles/{Maintenance_Mode_Profile.name}": {
+      "get": {
+        "tags": [
+          "Maintenance_Mode_Profile"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "activated": {
+                      "type": "boolean",
+                      "description": "Indicates whether the maintenance node profile is currently activated. When true, the default stage and all its maintenance profiles are activated simultaneously. Corresponds to CLI command 'maintenance-mode apply profile <name>'. This activation state persists across system reboots."
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Optional description of the maintenance node profile. Provides additional context about the profile's purpose and usage.",
+                      "maxLength": 255
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+                      "maxLength": 64
+                    },
+                    "origin": {
+                      "type": "string",
+                      "description": "Indicator of whether the node profile is built-in (system-defined) or configured by the user. Built-in node profiles cannot be deleted; configured profiles are user-managed.",
+                      "enum": [
+                        "built-in",
+                        "configuration"
+                      ]
+                    },
+                    "stages": {
+                      "type": "object",
+                      "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated.",
+                      "properties": {
+                        "integer": {
+                          "type": "string",
+                          "description": "Reference resource URI of Maintenance_Stage"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/304"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Maintenance_Mode_Profile.name",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "attributes",
+            "in": "query",
+            "description": "Columns to display.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "origin",
+                  "name",
+                  "activated",
+                  "stages"
+                ]
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "description": "Depth to traverse.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "description": "Select configuration, status and/or statistics. Default is all categories.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "configuration",
+                "status",
+                "statistics",
+                "writable"
+              ]
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter rows by attribute values.  Format: attribute:value",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explode": false
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Count the number of rows found.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Entity-tag value for representation comparison (see RFC 7232 - Conditional Requests - section 3.2)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Maintenance_Mode_Profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "activated": {
+                    "type": "boolean",
+                    "description": "Indicates whether the maintenance node profile is currently activated. When true, the default stage and all its maintenance profiles are activated simultaneously. Corresponds to CLI command 'maintenance-mode apply profile <name>'. This activation state persists across system reboots."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Optional description of the maintenance node profile. Provides additional context about the profile's purpose and usage.",
+                    "maxLength": 255
+                  },
+                  "stages": {
+                    "type": "object",
+                    "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated.",
+                    "properties": {
+                      "integer": {
+                        "type": "string",
+                        "description": "Reference resource URI of Maintenance_Stage"
+                      }
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Maintenance_Mode_Profile.name",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Maintenance_Mode_Profile"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Maintenance_Mode_Profile.name",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Maintenance_Mode_Profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "activated": {
+                    "type": "boolean",
+                    "description": "Indicates whether the maintenance node profile is currently activated. When true, the default stage and all its maintenance profiles are activated simultaneously. Corresponds to CLI command 'maintenance-mode apply profile <name>'. This activation state persists across system reboots."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Optional description of the maintenance node profile. Provides additional context about the profile's purpose and usage.",
+                    "maxLength": 255
+                  },
+                  "stages": {
+                    "type": "object",
+                    "description": "Reference Resource: [Maintenance_Stage](#/Maintenance_Stage)<br>Map of stage IDs to Maintenance_Stage references. Key: Stage ID (1-10) defining execution order. Value: UUID reference to Maintenance_Stage table. Stages are executed in ascending order when the profile is activated.",
+                    "properties": {
+                      "integer": {
+                        "type": "string",
+                        "description": "Reference resource URI of Maintenance_Stage"
+                      }
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "415": {
+            "$ref": "#/components/responses/415"
+          },
+          "500": {
+            "$ref": "#/components/responses/500"
+          },
+          "501": {
+            "$ref": "#/components/responses/501"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Maintenance_Mode_Profile.name",
+            "in": "path",
+            "description": "Reference Resource: [Maintenance_Mode_Profile](#/Maintenance_Mode_Profile)<br>Name of the maintenance node profile. This is used as the primary identifier for the profile in CLI commands like 'maintenance-mode profile <name>'. Must be unique across all maintenance node profiles.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "304": {
+        "description": "Not Modified"
+      },
+      "400": {
+        "description": "Bad Request"
+      },
+      "401": {
+        "description": "Unauthorized"
+      },
+      "403": {
+        "description": "Forbidden"
+      },
+      "404": {
+        "description": "Not Found"
+      },
+      "415": {
+        "description": "Unsupported Media Type"
+      },
+      "500": {
+        "description": "Internal Server Error"
+      },
+      "501": {
+        "description": "Not Implemented"
+      },
+      "503": {
+        "description": "Service Unavailable"
+      }
+    }
+  }
+}

@@ -2,12 +2,12 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Container",
-    "version": "10.16",
+    "version": "10.18",
     "description": "RESTful interface for AOS-CX switch software"
   },
   "servers": [
     {
-      "url": "https://{switchIp}/rest/v10.16",
+      "url": "https://{switchIp}/rest/v10.18",
       "description": "AOS-CX switch",
       "variables": {
         "switchIp": {
@@ -122,6 +122,35 @@
                       "maxLength": 40,
                       "minLength": 1
                     },
+                    "pause_request": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Write any non-negative integer value that differs from the current value to request a pause action. When a new value is written the system will attempt to pause the container. The pause_status will be updated to indicate the request number, whether the request was honored, and if it was not honored to indicate the reason why.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0
+                    },
+                    "pause_status": {
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "type": "string",
+                          "description": "Provides details if the pause/unpause action failed. This field will be empty if the action succeeded."
+                        },
+                        "request": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "The value written to pause_request or unpause_request. This is used to track the request number for the pause/unpause action."
+                        },
+                        "result": {
+                          "type": "string",
+                          "description": "'success': The pause/unpause action was completed successfully. 'failure': The pause/unpause action failed. See 'reason' for details.",
+                          "enum": [
+                            "success",
+                            "failure"
+                          ]
+                        }
+                      }
+                    },
                     "runtime_constraints": {
                       "type": "object",
                       "description": "Constraints to be applied on the container to avoid impact on the base operation of the switch.",
@@ -142,7 +171,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "State of the container: down                          : Container is down. initializing                  : Container is initializing. operational                   : Container is up and running. network_failed                : Network provisioning failed. failed                        : Container failed to execute. configuration_failed          : User-applied configuration failed. container_waiting             : Container is waiting for config pre-requisites. container_acquiring           : Container is acquiring an image. container_deploying           : Container is deploying. container_deployed            : Container is deployed. container_exited              : Container has exited. acquire_failed                : Container failed to acquire image. deploy_failed                 : Container failed to deploy. run_failed                    : Container failed while running.",
+                      "description": "State of the container: down                          : Container is down. initializing                  : Container is initializing. operational                   : Container is up and running. network_failed                : Network provisioning failed. failed                        : Container failed to execute. configuration_failed          : User-applied configuration failed. container_waiting             : Container is waiting for config pre-requisites. container_acquiring           : Container is acquiring an image. container_deploying           : Container is deploying. container_deployed            : Container is deployed. container_exited              : Container has exited. container_paused              : Container is paused. acquire_failed                : Container failed to acquire image. deploy_failed                 : Container failed to deploy. run_failed                    : Container failed while running.",
                       "enum": [
                         "down",
                         "disabled",
@@ -156,10 +185,18 @@
                         "container_deploying",
                         "container_deployed",
                         "container_exited",
+                        "container_paused",
                         "acquire_failed",
                         "deploy_failed",
                         "run_failed"
                       ]
+                    },
+                    "unpause_request": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Write any non-negative integer value that differs from the current value to request an unpause action. When a new value is written the system will attempt to unpause the container. The pause_status will be updated to indicate the request number, whether the request was honored, and if it was not honored to indicate the reason why.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0
                     },
                     "vrfs": {
                       "type": "array",
@@ -213,24 +250,27 @@
               "items": {
                 "type": "string",
                 "enum": [
+                  "name",
+                  "enable",
+                  "allow_unsigned_image",
+                  "image_status",
+                  "image_version",
+                  "manifest_status",
+                  "manifest_status_reason",
+                  "pause_status",
+                  "environment_variables",
+                  "error_message",
+                  "pause_request",
+                  "unpause_request",
+                  "vrfs",
+                  "status",
+                  "manifest",
                   "encrypted_environment_variables",
                   "runtime_constraints",
-                  "image_version",
-                  "error_message",
-                  "manifest",
-                  "enable",
-                  "environment_variables",
-                  "image_download_vrf",
-                  "status",
-                  "image_status",
-                  "manifest_status_reason",
-                  "name",
-                  "vrfs",
                   "image_location",
-                  "allow_unsigned_image",
-                  "manifest_status",
-                  "container_networks",
-                  "container_mounts"
+                  "image_download_vrf",
+                  "container_mounts",
+                  "container_networks"
                 ]
               }
             },
@@ -343,6 +383,13 @@
                     "maxLength": 40,
                     "minLength": 1
                   },
+                  "pause_request": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Write any non-negative integer value that differs from the current value to request a pause action. When a new value is written the system will attempt to pause the container. The pause_status will be updated to indicate the request number, whether the request was honored, and if it was not honored to indicate the reason why.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0
+                  },
                   "runtime_constraints": {
                     "type": "object",
                     "description": "Constraints to be applied on the container to avoid impact on the base operation of the switch.",
@@ -360,6 +407,13 @@
                         "minimum": 1
                       }
                     }
+                  },
+                  "unpause_request": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Write any non-negative integer value that differs from the current value to request an unpause action. When a new value is written the system will attempt to unpause the container. The pause_status will be updated to indicate the request number, whether the request was honored, and if it was not honored to indicate the reason why.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0
                   },
                   "vrfs": {
                     "type": "array",
@@ -508,6 +562,35 @@
                       "maxLength": 40,
                       "minLength": 1
                     },
+                    "pause_request": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Write any non-negative integer value that differs from the current value to request a pause action. When a new value is written the system will attempt to pause the container. The pause_status will be updated to indicate the request number, whether the request was honored, and if it was not honored to indicate the reason why.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0
+                    },
+                    "pause_status": {
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "type": "string",
+                          "description": "Provides details if the pause/unpause action failed. This field will be empty if the action succeeded."
+                        },
+                        "request": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "The value written to pause_request or unpause_request. This is used to track the request number for the pause/unpause action."
+                        },
+                        "result": {
+                          "type": "string",
+                          "description": "'success': The pause/unpause action was completed successfully. 'failure': The pause/unpause action failed. See 'reason' for details.",
+                          "enum": [
+                            "success",
+                            "failure"
+                          ]
+                        }
+                      }
+                    },
                     "runtime_constraints": {
                       "type": "object",
                       "description": "Constraints to be applied on the container to avoid impact on the base operation of the switch.",
@@ -528,7 +611,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "State of the container: down                          : Container is down. initializing                  : Container is initializing. operational                   : Container is up and running. network_failed                : Network provisioning failed. failed                        : Container failed to execute. configuration_failed          : User-applied configuration failed. container_waiting             : Container is waiting for config pre-requisites. container_acquiring           : Container is acquiring an image. container_deploying           : Container is deploying. container_deployed            : Container is deployed. container_exited              : Container has exited. acquire_failed                : Container failed to acquire image. deploy_failed                 : Container failed to deploy. run_failed                    : Container failed while running.",
+                      "description": "State of the container: down                          : Container is down. initializing                  : Container is initializing. operational                   : Container is up and running. network_failed                : Network provisioning failed. failed                        : Container failed to execute. configuration_failed          : User-applied configuration failed. container_waiting             : Container is waiting for config pre-requisites. container_acquiring           : Container is acquiring an image. container_deploying           : Container is deploying. container_deployed            : Container is deployed. container_exited              : Container has exited. container_paused              : Container is paused. acquire_failed                : Container failed to acquire image. deploy_failed                 : Container failed to deploy. run_failed                    : Container failed while running.",
                       "enum": [
                         "down",
                         "disabled",
@@ -542,10 +625,18 @@
                         "container_deploying",
                         "container_deployed",
                         "container_exited",
+                        "container_paused",
                         "acquire_failed",
                         "deploy_failed",
                         "run_failed"
                       ]
+                    },
+                    "unpause_request": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Write any non-negative integer value that differs from the current value to request an unpause action. When a new value is written the system will attempt to unpause the container. The pause_status will be updated to indicate the request number, whether the request was honored, and if it was not honored to indicate the reason why.",
+                      "maximum": 9007199254740991,
+                      "minimum": 0
                     },
                     "vrfs": {
                       "type": "array",
@@ -608,22 +699,25 @@
               "items": {
                 "type": "string",
                 "enum": [
-                  "image_version",
-                  "encrypted_environment_variables",
-                  "runtime_constraints",
-                  "image_download_vrf",
-                  "status",
-                  "image_status",
-                  "error_message",
-                  "manifest",
+                  "name",
                   "enable",
-                  "environment_variables",
-                  "image_location",
                   "allow_unsigned_image",
+                  "image_status",
+                  "image_version",
                   "manifest_status",
                   "manifest_status_reason",
-                  "name",
+                  "pause_status",
+                  "environment_variables",
+                  "error_message",
+                  "pause_request",
+                  "unpause_request",
                   "vrfs",
+                  "status",
+                  "manifest",
+                  "encrypted_environment_variables",
+                  "runtime_constraints",
+                  "image_location",
+                  "image_download_vrf",
                   "container_mounts",
                   "container_networks"
                 ]
@@ -738,6 +832,13 @@
                     "maxLength": 40,
                     "minLength": 1
                   },
+                  "pause_request": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Write any non-negative integer value that differs from the current value to request a pause action. When a new value is written the system will attempt to pause the container. The pause_status will be updated to indicate the request number, whether the request was honored, and if it was not honored to indicate the reason why.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0
+                  },
                   "runtime_constraints": {
                     "type": "object",
                     "description": "Constraints to be applied on the container to avoid impact on the base operation of the switch.",
@@ -755,6 +856,13 @@
                         "minimum": 1
                       }
                     }
+                  },
+                  "unpause_request": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Write any non-negative integer value that differs from the current value to request an unpause action. When a new value is written the system will attempt to unpause the container. The pause_status will be updated to indicate the request number, whether the request was honored, and if it was not honored to indicate the reason why.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0
                   },
                   "vrfs": {
                     "type": "array",
@@ -914,6 +1022,13 @@
                     "maxLength": 40,
                     "minLength": 1
                   },
+                  "pause_request": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Write any non-negative integer value that differs from the current value to request a pause action. When a new value is written the system will attempt to pause the container. The pause_status will be updated to indicate the request number, whether the request was honored, and if it was not honored to indicate the reason why.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0
+                  },
                   "runtime_constraints": {
                     "type": "object",
                     "description": "Constraints to be applied on the container to avoid impact on the base operation of the switch.",
@@ -931,6 +1046,13 @@
                         "minimum": 1
                       }
                     }
+                  },
+                  "unpause_request": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Write any non-negative integer value that differs from the current value to request an unpause action. When a new value is written the system will attempt to unpause the container. The pause_status will be updated to indicate the request number, whether the request was honored, and if it was not honored to indicate the reason why.",
+                    "maximum": 9007199254740991,
+                    "minimum": 0
                   },
                   "vrfs": {
                     "type": "array",

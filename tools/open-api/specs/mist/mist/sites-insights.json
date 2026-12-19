@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Sites Insights",
-    "version": "2611.1.1"
+    "version": "2611.1.5"
   },
   "servers": [
     {
@@ -204,6 +204,74 @@
           }
         },
         "summary": "getSiteInsightMetricsForAP",
+        "tags": [
+          "Sites Insights"
+        ]
+      }
+    },
+    "/api/v1/sites/{site_id}/insights/call-metrics": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/site_id"
+        }
+      ],
+      "get": {
+        "description": "Get Site Call Metrics\nTime series of the number of calls and the number of distinct clients in calls. The metric definition lists `5m` (max age 24 hours) and `1h` (max age 14 days) intervals.",
+        "operationId": "getSiteInsightCallMetrics",
+        "parameters": [
+          {
+            "description": "Only aggregate call data from this app, e.g. `zoom` or `teams`",
+            "in": "query",
+            "name": "app",
+            "schema": {
+              "examples": [
+                "zoom"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only aggregate call data from wired (`true`) or wireless (`false`) clients. Omit to include both",
+            "in": "query",
+            "name": "wired",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/start"
+          },
+          {
+            "$ref": "#/components/parameters/end"
+          },
+          {
+            "$ref": "#/components/parameters/duration"
+          },
+          {
+            "$ref": "#/components/parameters/interval"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SiteCallMetrics"
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          }
+        },
+        "summary": "getSiteInsightCallMetrics",
         "tags": [
           "Sites Insights"
         ]
@@ -504,6 +572,92 @@
         ]
       }
     },
+    "/api/v1/sites/{site_id}/insights/site/{site_id}/stats": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/site_id"
+        }
+      ],
+      "get": {
+        "description": "Get Site Insight Metrics\nThe site ID is repeated in the path, as for the other `/insights/{scope}/{scope_id}/stats` endpoints.",
+        "operationId": "getSiteInsightMetricsForSite",
+        "parameters": [
+          {
+            "description": "Comma separated Metric names, e.g. `num_clients,num_aps`. See possible values at [List Insight Metrics](/#operations/listInsightMetrics)",
+            "in": "query",
+            "name": "metrics",
+            "required": true,
+            "schema": {
+              "examples": [
+                "num_clients,num_aps"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Restrict results to wired clients. When `true`, only the `num_clients` metric is supported",
+            "in": "query",
+            "name": "wired",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Comma separated device types to include in the `uptime-bar` metric, from `ap`, `switch`, `gateway`. Defaults to `ap`",
+            "in": "query",
+            "name": "device_type",
+            "schema": {
+              "examples": [
+                "ap,switch"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/start"
+          },
+          {
+            "$ref": "#/components/parameters/end"
+          },
+          {
+            "$ref": "#/components/parameters/duration"
+          },
+          {
+            "$ref": "#/components/parameters/interval"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SiteInsightStats"
+          },
+          "400": {
+            "$ref": "#/components/responses/HTTP400"
+          },
+          "401": {
+            "$ref": "#/components/responses/HTTP401"
+          },
+          "403": {
+            "$ref": "#/components/responses/HTTP403"
+          },
+          "404": {
+            "$ref": "#/components/responses/HTTP404"
+          },
+          "429": {
+            "$ref": "#/components/responses/HTTP429"
+          }
+        },
+        "summary": "getSiteInsightMetricsForSite",
+        "tags": [
+          "Sites Insights"
+        ]
+      }
+    },
     "/api/v1/sites/{site_id}/insights/switch/{device_mac}/{metric}": {
       "parameters": [
         {
@@ -631,6 +785,13 @@
         ],
         "description": "Insight metric result item, returned either as a number or an object depending on the requested metric"
       },
+      "integers": {
+        "description": "List of integer values",
+        "items": {
+          "type": "integer"
+        },
+        "type": "array"
+      },
       "response_device_metrics": {
         "additionalProperties": false,
         "description": "Time-series insight metric response for a device",
@@ -755,6 +916,103 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "response_site_call_metrics": {
+        "additionalProperties": false,
+        "description": "Time series of call counts and call user counts for a site",
+        "properties": {
+          "end": {
+            "description": "Epoch timestamp for the end of the metric query window",
+            "type": "integer"
+          },
+          "interval": {
+            "description": "Aggregation interval in seconds for each metric sample",
+            "type": "integer"
+          },
+          "limit": {
+            "description": "Echoes the requested `limit` (default 168). It is not applied to the call metric samples",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Echoes the requested `page` (default 1). It is not applied to the call metric samples",
+            "type": "integer"
+          },
+          "results": {
+            "$ref": "#/components/schemas/response_site_call_metrics_results",
+            "description": "Call metric values, aligned by position with the `rt` timestamps"
+          },
+          "rt": {
+            "$ref": "#/components/schemas/strings",
+            "description": "UTC timestamps (ISO 8601, e.g. `2022-08-30T04:10:00Z`) for the metric samples, aligned by position with the `results` values"
+          },
+          "start": {
+            "description": "Epoch timestamp for the start of the metric query window",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "end",
+          "interval",
+          "results",
+          "rt",
+          "start"
+        ],
+        "type": "object"
+      },
+      "response_site_call_metrics_results": {
+        "additionalProperties": false,
+        "description": "Call metric values per aggregation interval",
+        "properties": {
+          "num_calls": {
+            "$ref": "#/components/schemas/integers",
+            "description": "Number of distinct calls (meetings) per interval"
+          },
+          "num_users": {
+            "$ref": "#/components/schemas/integers",
+            "description": "Number of distinct clients in calls per interval"
+          }
+        },
+        "required": [
+          "num_calls",
+          "num_users"
+        ],
+        "type": "object"
+      },
+      "response_site_insight_stats": {
+        "additionalProperties": true,
+        "description": "Site insight metrics for the requested time range. Requested metrics are returned as additional top-level properties, usually named after the metric, e.g. `num_clients`. Some metrics expand to several properties, e.g. `rssi` returns `avg_rssi`, `max_rssi` and `min_rssi`. For time series metrics the values are aligned by position with `rt`, with `null` for intervals without data",
+        "properties": {
+          "end": {
+            "description": "Epoch timestamp for the end of the metric query window",
+            "type": "integer"
+          },
+          "interval": {
+            "description": "Aggregation interval in seconds for each metric sample",
+            "type": "integer"
+          },
+          "limit": {
+            "description": "Echoes the requested `limit` (default 168)",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Echoes the requested `page` (default 1)",
+            "type": "integer"
+          },
+          "rt": {
+            "$ref": "#/components/schemas/strings",
+            "description": "UTC timestamps (ISO 8601, e.g. `2022-08-30T04:10:00+00:00`) for the metric samples, present for time series metrics"
+          },
+          "start": {
+            "description": "Epoch timestamp for the start of the metric query window",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "end",
+          "interval",
+          "start"
+        ],
         "type": "object"
       },
       "strings": {
@@ -927,6 +1185,56 @@
             },
             "schema": {
               "$ref": "#/components/schemas/insight_metrics"
+            }
+          }
+        },
+        "description": "OK"
+      },
+      "SiteCallMetrics": {
+        "content": {
+          "application/json": {
+            "examples": {
+              "Example": {
+                "$ref": "#/components/examples/SiteCallMetricsExample"
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/response_site_call_metrics"
+            }
+          },
+          "application/vnd.api+json": {
+            "examples": {
+              "Example": {
+                "$ref": "#/components/examples/SiteCallMetricsExample"
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/response_site_call_metrics"
+            }
+          }
+        },
+        "description": "OK"
+      },
+      "SiteInsightStats": {
+        "content": {
+          "application/json": {
+            "examples": {
+              "Example": {
+                "$ref": "#/components/examples/SiteInsightStatsExample"
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/response_site_insight_stats"
+            }
+          },
+          "application/vnd.api+json": {
+            "examples": {
+              "Example": {
+                "$ref": "#/components/examples/SiteInsightStatsExample"
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/response_site_insight_stats"
             }
           }
         },
@@ -1141,6 +1449,51 @@
             {}
           ],
           "start": 0
+        }
+      },
+      "SiteCallMetricsExample": {
+        "value": {
+          "end": 1661833800,
+          "interval": 300,
+          "limit": 168,
+          "page": 1,
+          "results": {
+            "num_calls": [
+              10,
+              15,
+              30
+            ],
+            "num_users": [
+              6,
+              8,
+              8
+            ]
+          },
+          "rt": [
+            "2022-08-30T04:10:00Z",
+            "2022-08-30T04:15:00Z",
+            "2022-08-30T04:20:00Z"
+          ],
+          "start": 1661832600
+        }
+      },
+      "SiteInsightStatsExample": {
+        "value": {
+          "end": 1661833800,
+          "interval": 300,
+          "limit": 168,
+          "num_clients": [
+            18,
+            null,
+            15
+          ],
+          "page": 1,
+          "rt": [
+            "2022-08-30T04:10:00+00:00",
+            "2022-08-30T04:15:00+00:00",
+            "2022-08-30T04:20:00+00:00"
+          ],
+          "start": 1661832600
         }
       }
     },

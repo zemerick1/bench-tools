@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Sites Setting",
-    "version": "2611.1.1",
+    "version": "2611.1.5",
     "description": "Site settings refer to the configuration and management of of site within a Mist Organization.\n\nThese settings include access point settings, firmware upgrade schedules, and various features such as location services, occupancy analytics, and engagement analytics."
   },
   "servers": [
@@ -3252,7 +3252,7 @@
             "examples": [
               65000
             ],
-            "maximum": 65535,
+            "maximum": 4294967293,
             "minimum": 1,
             "type": "integer"
           }
@@ -3279,7 +3279,7 @@
             "examples": [
               65001
             ],
-            "maximum": 65535,
+            "maximum": 4294967293,
             "minimum": 1,
             "type": "integer"
           },
@@ -9124,14 +9124,21 @@
         "type": "object"
       },
       "site_mxtunnel_ap_subnets": {
-        "description": "List of subnets where we allow AP to establish Mist Tunnels from",
-        "items": {
-          "examples": [
-            "0.0.0.0/0"
-          ],
-          "type": "string"
-        },
-        "type": "array"
+        "anyOf": [
+          {
+            "items": {
+              "examples": [
+                "0.0.0.0/0"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "List of subnets where we allow AP to establish Mist Tunnels from. Also accepts an empty string when the Mist UI leaves the field unset (it writes \"\" instead of null)."
       },
       "site_mxtunnel_cluster": {
         "additionalProperties": false,
@@ -12414,6 +12421,10 @@
             "description": "Only if `mode`!=`dynamic`",
             "type": "boolean"
           },
+          "family": {
+            "$ref": "#/components/schemas/switch_port_usage_family",
+            "description": "Only if `mode`!=`dynamic`. Switch platform(s) this port usage is applied to. Junos switches use `junos`, `junos+aoscx` and `all`; AOS-CX switches use `aoscx`, `aos`, `junos+aoscx` and `all`. enum: `aos`, `aoscx`, `all`, `junos`, `junos+aoscx`."
+          },
           "guest_network": {
             "description": "Only if `mode`!=`dynamic` and `port_auth`==`dot1x`. Which network to put the device into if the device cannot do dot1x. default is null (i.e. not allowed)",
             "type": [
@@ -12489,6 +12500,10 @@
             "description": "Only if `mode`!=`dynamic`. Whether Perpetual PoE is enabled; keeps PoE state across reboots",
             "type": "boolean"
           },
+          "poe_legacy_pd": {
+            "description": "Only if `mode`!=`dynamic`. Whether to enable detection of legacy (pre-standard) PoE powered devices on ports using this port usage. Ignored when `poe_disabled`==`true`, when `family`==`junos+aoscx`, or on switch models without legacy PD support",
+            "type": "boolean"
+          },
           "poe_priority": {
             "$ref": "#/components/schemas/poe_priority",
             "description": "Only if `mode`!=`dynamic`. PoE priority for ports using this port usage. enum: `low`, `high`."
@@ -12521,11 +12536,18 @@
             ]
           },
           "server_fail_retry_interval": {
-            "default": 120,
-            "description": "Only if `mode`!=`dynamic` and `port_auth`==`dot1x`. Interval, in seconds. Sets the wait time before retrying authentication after RADIUS failure to reduce client flapping. Range 120-65535",
-            "maximum": 65535,
-            "minimum": 120,
-            "type": "integer"
+            "anyOf": [
+              {
+                "default": 120,
+                "maximum": 65535,
+                "minimum": 120,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Only if `mode`!=`dynamic` and `port_auth`==`dot1x`. Interval, in seconds. Sets the wait time before retrying authentication after RADIUS failure to reduce client flapping. Range 120-65535"
           },
           "server_reject_network": {
             "description": "Only if `mode`!=`dynamic` and `port_auth`==`dot1x`. When RADIUS server reject / fails",
@@ -12696,6 +12718,20 @@
           "type": "string"
         },
         "type": "array"
+      },
+      "switch_port_usage_family": {
+        "description": "Switch platform(s) this port usage is applied to. enum: `aos`, `aoscx`, `all`, `junos`, `junos+aoscx`",
+        "enum": [
+          "aos",
+          "aoscx",
+          "all",
+          "junos",
+          "junos+aoscx"
+        ],
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "switch_port_usage_mac_auth_protocol": {
         "default": "eap-md5",
@@ -12914,6 +12950,10 @@
           "coa_port": {
             "$ref": "#/components/schemas/radius_coa_port",
             "description": "UDP port used for RADIUS Change of Authorization (CoA)"
+          },
+          "enabled": {
+            "description": "Whether port-access RADIUS is enabled",
+            "type": "boolean"
           },
           "fast_dot1x_timers": {
             "default": false,

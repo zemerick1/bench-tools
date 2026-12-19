@@ -85,7 +85,8 @@
           "Alert Configurations"
         ],
         "operationId": "getAlertConfigs",
-        "description": "Retrieves alert configurations for a given scope. Each configuration defines the threshold rules, severity mappings, and settings for a specific alert type. Configurations may be locally defined or inherited from a parent scope.\n\n**Scope types:**\n\n| Value | Description |\n|-------|-------------|\n| `GLOBAL` | Tenant-level scope (default) |\n| `SITE` | Site-level scope |\n| `DEVICE` | Device-level scope |\n\n**Pagination:**\n\nUse `limit` and `next` together to page through large result sets. When `limit` is supplied the response includes `total` (total available configurations) and `offset` (zero-based index of the first item returned), enabling clients to determine whether additional pages exist.\n",
+        "deprecated": true,
+        "description": "(Deprecated) Retrieves alert configurations for a given scope. Each configuration defines the threshold rules, severity mappings, and settings for a specific alert type. Configurations may be locally defined or inherited from a parent scope.\n\n**Scope types:**\n\n| Value | Description |\n|-------|-------------|\n| `GLOBAL` | Tenant-level scope (default) |\n| `SITE` | Site-level scope |\n| `DEVICE` | Device-level scope |\n\n**Pagination:**\n\nUse `limit` and `offset` to page through large result sets. The deprecated `next` parameter is a legacy string alias for `offset`; prefer `offset` for new clients. Do not supply both parameters in one request; doing so returns `400 Bad Request`. When `limit` is supplied, the response includes `total` and `offset` (the zero-based index of the first item returned).\n",
         "parameters": [
           {
             "name": "scope-id",
@@ -115,27 +116,146 @@
           },
           {
             "name": "limit",
-            "description": "Maximum number of alert configurations to return per page. Defaults to `20` when not specified.\n",
+            "description": "The current GCM runtime accepts 0 to 50 inclusive; `0` returns an empty page. Defaults to `20` when not specified.\n",
             "in": "query",
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
+              "minimum": 0,
+              "maximum": 50,
               "default": 20,
               "example": 20
             }
           },
           {
             "name": "next",
-            "description": "Zero-based offset of the first alert configuration to return. Use together with `limit` to paginate through results. Defaults to `0` when not specified.\n",
+            "description": "Deprecated legacy string alias for the zero-based `offset` of the first alert configuration to return. Prefer `offset` for new clients. Do not supply `next` and `offset` together. Defaults to `0` when not specified.\n",
+            "in": "query",
+            "required": false,
+            "deprecated": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "default": "0",
+              "examples": [
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "description": "Zero-based index of the first alert configuration to return. Use with `limit` to paginate through results. Defaults to `0` when not specified.\n",
             "in": "query",
             "required": false,
             "schema": {
               "type": "integer",
               "minimum": 0,
               "default": 0,
-              "example": 0
+              "examples": [
+                0
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AlertConfigDeprecatedListResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/AlertConfigServiceUnavailableError"
+          }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ]
+      }
+    },
+    "/network-notifications/v1/alert-configs": {
+      "get": {
+        "summary": "List alert configurations",
+        "tags": [
+          "Alert Configurations"
+        ],
+        "operationId": "listAlertConfigsV1",
+        "description": "Retrieves alert configurations for a given scope. Each configuration defines the threshold rules, severity mappings, and settings for a specific alert type. Configurations may be locally defined or inherited from a parent scope.\n\n**Scope types:**\n\n| Value | Description |\n|-------|-------------|\n| `GLOBAL` | Tenant-level scope (default) |\n| `SITE` | Site-level scope |\n| `DEVICE` | Device-level scope |\n\n**Pagination:**\n\nUse `limit` and `offset` to page through large result sets. `offset` is the zero-based index of the first item returned and defaults to `0`. When `limit` is supplied, the response includes `total` (total available configurations) and `offset`.\n",
+        "parameters": [
+          {
+            "name": "scope-id",
+            "description": "The scope identifier for which alert configurations are retrieved.\n",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "1021882040"
+              ]
+            }
+          },
+          {
+            "name": "scope-type",
+            "description": "The scope type. Determines the level at which the configuration applies.\n\n| Value | Description |\n|-------|-------------|\n| `GLOBAL` | Tenant-level scope (default) |\n| `SITE` | Site-level scope |\n| `DEVICE` | Device-level scope |\n",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "GLOBAL",
+                "SITE",
+                "DEVICE"
+              ],
+              "default": "GLOBAL",
+              "examples": [
+                "SITE"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "description": "The current GCM runtime accepts 0 to 50 inclusive; `0` returns an empty page. Defaults to `20` when not specified.\n",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50,
+              "default": 20,
+              "examples": [
+                20
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "description": "Zero-based index of the first alert configuration to return. Use with `limit` to paginate through results. Defaults to `0` when not specified.\n",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "examples": [
+                0
+              ]
             }
           }
         ],
@@ -160,6 +280,154 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/AlertConfigServiceUnavailableError"
+          }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ]
+      }
+    },
+    "/network-notifications/v1/alert-configs/{name}": {
+      "patch": {
+        "summary": "Update an alert configuration",
+        "tags": [
+          "Alert Configurations"
+        ],
+        "operationId": "updateAlertConfigV1",
+        "description": "Updates an existing alert configuration for the selected scope using RFC 7396 JSON Merge Patch semantics: omitted members remain unchanged and explicit null values remove the corresponding target member. Use the configuration name returned by GET /network-notifications/v1/alert-configs, URL-encoded as a path segment. The name is supplied in the path; scopeId, scopeType and input are supplied in the request body. This operation does not create a custom alert. The current implementation completes synchronously and returns success. The message and name result fields are optional and nullable when unavailable. This route exposes neither asynchronous processing nor If-Match conditional requests. Rules for Network Intelligence alerts are system-managed and cannot be updated through this operation.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AlertConfigName"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAlertConfigRequest"
+              },
+              "examples": {
+                "disable": {
+                  "summary": "Disable a predefined alert for a site",
+                  "value": {
+                    "scopeId": "1021882040",
+                    "scopeType": "SITE",
+                    "input": {
+                      "enabled": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AlertConfigMutationResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/AlertConfigConflictError"
+          },
+          "415": {
+            "$ref": "#/components/responses/AlertConfigUnsupportedMediaTypeError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/AlertConfigServiceUnavailableError"
+          }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ]
+      }
+    },
+    "/network-notifications/v1/alert-configs/{name}/reset": {
+      "post": {
+        "summary": "Reset an alert configuration to its defaults",
+        "tags": [
+          "Alert Configurations"
+        ],
+        "operationId": "resetAlertConfigV1",
+        "description": "Resets the rules of an alert configuration for the selected scope; it does not delete the alert type. Use the configuration name returned by GET /network-notifications/v1/alert-configs, URL-encoded as a path segment. Supply scopeId and optional scopeType in the JSON body. A successful reset returns 200 OK with a JSON result. This route exposes neither asynchronous processing nor If-Match conditional requests.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AlertConfigName"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetAlertConfigRequest"
+              },
+              "examples": {
+                "resetSiteRules": {
+                  "summary": "Reset a predefined alert's site rules",
+                  "value": {
+                    "scopeId": "1021882040",
+                    "scopeType": "SITE"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AlertConfigMutationResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "409": {
+            "$ref": "#/components/responses/AlertConfigConflictError"
+          },
+          "415": {
+            "$ref": "#/components/responses/AlertConfigUnsupportedMediaTypeError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/AlertConfigServiceUnavailableError"
           }
         },
         "security": [
@@ -172,6 +440,317 @@
   },
   "components": {
     "schemas": {
+      "AlertConfigAdditionalConditionInput": {
+        "type": "object",
+        "description": "An indexed additional metric filter.\n",
+        "required": [
+          "index"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Nonnegative filter index.\n",
+            "examples": [
+              0
+            ]
+          },
+          "metric": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Metric identifier.\n",
+            "examples": [
+              "occurrences"
+            ]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/AlertConfigConditionOperator"
+          },
+          "valueNumber": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Numeric comparison value.\n",
+            "examples": [
+              100
+            ]
+          },
+          "valueString": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "String comparison value.\n",
+            "examples": [
+              "example"
+            ]
+          },
+          "valueBool": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Boolean comparison value.\n",
+            "examples": [
+              true
+            ]
+          }
+        }
+      },
+      "AlertConfigConditionInput": {
+        "type": "object",
+        "description": "Severity and optional threshold expression for a rule.\n",
+        "required": [
+          "severity"
+        ],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "CRITICAL",
+              "MAJOR",
+              "MINOR",
+              "INFO"
+            ],
+            "description": "Severity. Supported values are CRITICAL, MAJOR, MINOR and INFO.\n",
+            "examples": [
+              "CRITICAL"
+            ]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/AlertConfigConditionOperator"
+          },
+          "threshold": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "multipleOf": 1,
+            "description": "Whole-number threshold within the selected alert's supported range. An expression is sent only when both operator and threshold are supplied.\n",
+            "examples": [
+              90
+            ]
+          }
+        }
+      },
+      "AlertConfigConditionOperator": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "EQ",
+          "GT",
+          "GTE",
+          "LT",
+          "LTE",
+          "NEQ",
+          "IN",
+          "NIN",
+          null
+        ],
+        "description": "Comparison operator: EQ, GT, GTE, LT, LTE, NEQ, IN or NIN; null removes the target member under RFC 7396.\n",
+        "examples": [
+          "GTE"
+        ]
+      },
+      "AlertConfigErrorDetails": {
+        "type": "object",
+        "description": "Standard error fields for the additional configuration-operation responses.\n",
+        "required": [
+          "httpStatusCode",
+          "errorCode",
+          "message",
+          "debugId"
+        ],
+        "properties": {
+          "httpStatusCode": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599,
+            "description": "HTTP status code corresponding to the response.\n"
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "Machine-readable error identifier.\n"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error description.\n"
+          },
+          "debugId": {
+            "type": "string",
+            "description": "Identifier for correlating the error with diagnostics.\n"
+          }
+        }
+      },
+      "AlertConfigListResponseBody": {
+        "type": "object",
+        "description": "Paginated list of alert configurations.\n",
+        "required": [
+          "id",
+          "type",
+          "items",
+          "count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this collection resource.\n",
+            "examples": [
+              "network-notifications/v1/alert-configs"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "description": "Resource type identifier.\n",
+            "examples": [
+              "network-notifications/alert-configs"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "description": "List of alert configuration entries in the current page.\n",
+            "items": {
+              "$ref": "#/components/schemas/AlertConfigResponse"
+            }
+          },
+          "count": {
+            "type": "integer",
+            "description": "Number of alert configurations returned in the current page.\n",
+            "examples": [
+              10
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total number of alert configurations available across all pages. Present only when the request includes a `limit` parameter.\n",
+            "examples": [
+              99
+            ]
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Zero-based index of the first item returned in this page. Present only when the request includes a `limit` parameter.\n",
+            "examples": [
+              0
+            ]
+          }
+        },
+        "examples": [
+          {
+            "id": "network-notifications/v1/alert-configs",
+            "type": "network-notifications/alert-configs",
+            "count": 2,
+            "total": 99,
+            "offset": 0,
+            "items": [
+              {
+                "name": "AP CPU Utilization",
+                "description": "Triggers when access point CPU usage exceeds configured thresholds.",
+                "label": "CPU",
+                "category": "System",
+                "deviceType": "Access Point",
+                "enabled": true,
+                "ruleSource": "USER",
+                "clearTimeout": "1H",
+                "inherited": false,
+                "scopeId": "1021882040",
+                "scopeType": "GLOBAL",
+                "rules": [
+                  {
+                    "ruleNumber": 0,
+                    "rule": {
+                      "duration": 5,
+                      "metric": "cpu_utilization",
+                      "condition": [
+                        {
+                          "severity": "CRITICAL",
+                          "expression": {
+                            "metric": "cpu_utilization",
+                            "operator": "GTE",
+                            "valueNumber": 90
+                          }
+                        },
+                        {
+                          "severity": "MAJOR",
+                          "expression": {
+                            "metric": "cpu_utilization",
+                            "operator": "GTE",
+                            "valueNumber": 80
+                          }
+                        },
+                        {
+                          "severity": "MINOR",
+                          "expression": {
+                            "metric": "cpu_utilization",
+                            "operator": "GTE",
+                            "valueNumber": 70
+                          }
+                        }
+                      ],
+                      "additionalCondition": []
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Switch CPU Utilization",
+                "description": "Triggers when switch CPU usage exceeds configured thresholds.",
+                "label": "CPU",
+                "category": "System",
+                "deviceType": "Switch",
+                "enabled": true,
+                "ruleSource": "SYSTEM",
+                "clearTimeout": null,
+                "inherited": false,
+                "scopeId": "1021882040",
+                "scopeType": "GLOBAL",
+                "rules": []
+              }
+            ]
+          }
+        ]
+      },
+      "AlertConfigMutationResult": {
+        "type": "object",
+        "description": "Result fields selected by the configuration mutation routes. Only success is required; message and name are optional and nullable when unavailable.\n",
+        "required": [
+          "success"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the configuration operation succeeded.\n",
+            "examples": [
+              true
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Human-readable operation result.\n",
+            "examples": [
+              "Operation completed successfully."
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the affected configuration, returned by update.\n",
+            "examples": [
+              "AP CPU Utilization"
+            ]
+          }
+        }
+      },
       "AlertConfigResponse": {
         "type": "object",
         "description": "A single alert configuration entry returned from the list endpoint.\n",
@@ -245,6 +824,53 @@
             "description": "List of threshold rules for this alert configuration.\n",
             "items": {
               "$ref": "#/components/schemas/AlertConfigRuleResponse"
+            }
+          }
+        }
+      },
+      "AlertConfigRuleInput": {
+        "type": "object",
+        "description": "An evaluation rule in the mutation input format, distinct from the list response format.\n",
+        "properties": {
+          "ruleNumber": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Rule index. Omit to leave unchanged; null removes the member under RFC 7396.\n",
+            "examples": [
+              0
+            ]
+          },
+          "duration": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Observation window in minutes, matching the duration returned by GET /network-notifications/v1/alert-configs. Supplied values must satisfy the selected alert's minimum and maximum duration. Omit to leave unchanged; null removes the member under RFC 7396.\n",
+            "examples": [
+              5
+            ]
+          },
+          "conditions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Severity conditions. Severities and supplied threshold values must be unique within a rule.\n",
+            "items": {
+              "$ref": "#/components/schemas/AlertConfigConditionInput"
+            }
+          },
+          "additionalConditions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Additional metric filters.\n",
+            "items": {
+              "$ref": "#/components/schemas/AlertConfigAdditionalConditionInput"
             }
           }
         }
@@ -332,9 +958,58 @@
           }
         }
       },
+      "AlertConfigScopeType": {
+        "type": "string",
+        "description": "Configuration scope. GLOBAL is the default when omitted.\n",
+        "enum": [
+          "GLOBAL",
+          "SITE",
+          "DEVICE"
+        ],
+        "default": "GLOBAL",
+        "examples": [
+          "SITE"
+        ]
+      },
+      "AlertConfigUpdateInput": {
+        "type": "object",
+        "description": "Configuration values to update. Omitted members remain unchanged. Explicit null values remove the corresponding target member under RFC 7396; use POST /network-notifications/v1/alert-configs/{name}/reset to reset rules.\n",
+        "properties": {
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether the alert configuration is enabled. Omit to leave unchanged; null removes the member under RFC 7396.\n",
+            "examples": [
+              false
+            ]
+          },
+          "clearTimeout": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^0*(?:([1-9]|[1-9][0-9]|[1-6][0-9]{2}|7[01][0-9]|720)[Hh]|([1-9]|[12][0-9]|30)[Dd]|[1-9][0-9]*[Mm])$",
+            "description": "Positive auto-clear interval with an H, D or M unit (case-insensitive). Hours cannot exceed 720 and days cannot exceed 30. Omit to leave unchanged; null removes the member under RFC 7396.\n",
+            "examples": [
+              "1H"
+            ]
+          },
+          "rules": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Rules to update. Rules cannot be supplied for Network Intelligence alerts.\n",
+            "items": {
+              "$ref": "#/components/schemas/AlertConfigRuleInput"
+            }
+          }
+        }
+      },
       "BadRequestErrorDetails": {
         "type": "object",
-        "description": "Error details returned from the server.",
         "required": [
           "httpStatusCode",
           "errorCode",
@@ -346,20 +1021,18 @@
             "type": "integer",
             "minimum": 400,
             "maximum": 400,
-            "example": 400,
-            "description": "HTTP status code."
+            "example": 400
           },
           "errorCode": {
             "type": "string",
+            "enum": [
+              "HPE_GL_NETWORK_NOTIFICATIONS_INVALID_INPUT"
+            ],
             "maxLength": 128,
-            "description": "Internal error code.",
-            "example": "HPE_GL_NETWORK_NOTIFICATIONS_BAD_REQUEST"
+            "example": "HPE_GL_NETWORK_NOTIFICATIONS_INVALID_INPUT"
           },
           "message": {
-            "type": "string",
-            "maxLength": 512,
-            "description": "Error message indicating the cause of the failure.",
-            "example": "Invalid input received for notification rule."
+            "$ref": "#/components/schemas/ErrorMessage"
           },
           "debugId": {
             "$ref": "#/components/schemas/DebugId"
@@ -368,13 +1041,22 @@
       },
       "DebugId": {
         "type": "string",
+        "description": "Unique identifier for debugging purposes. This ID can be used to trace the error in server logs.",
+        "maxLength": 256
+      },
+      "DebugIdnotifications": {
+        "type": "string",
         "maxLength": 512,
         "description": "A unique identifier used for troubleshooting and debugging purposes.",
         "example": "78f002e32e0cefba3d8cc94fa8179342"
       },
+      "ErrorMessage": {
+        "type": "string",
+        "description": "Error message providing additional details about the error.",
+        "maxLength": 512
+      },
       "ForbiddenErrorDetails": {
         "type": "object",
-        "description": "Error details returned from the server.",
         "required": [
           "httpStatusCode",
           "errorCode",
@@ -386,20 +1068,16 @@
             "type": "integer",
             "minimum": 403,
             "maximum": 403,
-            "example": 403,
-            "description": "HTTP status code."
+            "example": 403
           },
           "errorCode": {
             "type": "string",
-            "maxLength": 128,
-            "description": "Internal error code.",
-            "example": "HPE_GL_NETWORK_NOTIFICATIONS_FORBIDDEN"
+            "description": "Error code indicating the reason for access denial.",
+            "example": "HPE_GL_NETWORK_NOTIFICATIONS_FORBIDDEN",
+            "maxLength": 128
           },
           "message": {
-            "type": "string",
-            "maxLength": 512,
-            "description": "Error message indicating the cause of the failure.",
-            "example": "Access forbidden."
+            "$ref": "#/components/schemas/ErrorMessage"
           },
           "debugId": {
             "$ref": "#/components/schemas/DebugId"
@@ -408,7 +1086,6 @@
       },
       "InternalServerErrorDetails": {
         "type": "object",
-        "description": "Error details returned from the server.",
         "required": [
           "httpStatusCode",
           "errorCode",
@@ -420,20 +1097,15 @@
             "type": "integer",
             "minimum": 500,
             "maximum": 500,
-            "example": 500,
-            "description": "HTTP status code."
+            "example": 500
           },
           "errorCode": {
             "type": "string",
-            "maxLength": 128,
-            "description": "Internal error code.",
-            "example": "HPE_GL_NETWORK_NOTIFICATIONS_INTERNAL_SERVER_ERROR"
+            "example": "HPE_GL_NETWORK_NOTIFICATIONS_INTERNAL_SERVER_ERROR",
+            "maxLength": 128
           },
           "message": {
-            "type": "string",
-            "maxLength": 512,
-            "description": "Error message indicating the cause of the failure.",
-            "example": "Internal Server Error while processing the request."
+            "$ref": "#/components/schemas/ErrorMessage"
           },
           "debugId": {
             "$ref": "#/components/schemas/DebugId"
@@ -470,13 +1142,31 @@
             "example": "Notification rule not found."
           },
           "debugId": {
-            "$ref": "#/components/schemas/DebugId"
+            "$ref": "#/components/schemas/DebugIdnotifications"
+          }
+        }
+      },
+      "ResetAlertConfigRequest": {
+        "type": "object",
+        "description": "Scope of the predefined alert configuration whose rules should be reset.\n",
+        "required": [
+          "scopeId"
+        ],
+        "properties": {
+          "scopeId": {
+            "type": "string",
+            "description": "Identifier of the scope to reset.\n",
+            "examples": [
+              "1021882040"
+            ]
+          },
+          "scopeType": {
+            "$ref": "#/components/schemas/AlertConfigScopeType"
           }
         }
       },
       "TooManyRequestsErrorDetails": {
         "type": "object",
-        "description": "Error details returned from the server.",
         "required": [
           "httpStatusCode",
           "errorCode",
@@ -488,20 +1178,15 @@
             "type": "integer",
             "minimum": 429,
             "maximum": 429,
-            "example": 429,
-            "description": "HTTP status code."
+            "example": 429
           },
           "errorCode": {
             "type": "string",
-            "maxLength": 128,
-            "description": "Internal error code.",
-            "example": "HPE_GL_NETWORK_NOTIFICATIONS_TOO_MANY_REQUESTS"
+            "example": "HPE_GL_NETWORK_NOTIFICATIONS_TOO_MANY_REQUESTS",
+            "maxLength": 128
           },
           "message": {
-            "type": "string",
-            "maxLength": 512,
-            "description": "Error message indicating the cause of the failure.",
-            "example": "Too Many Requests. Rate limit exceeded."
+            "$ref": "#/components/schemas/ErrorMessage"
           },
           "debugId": {
             "$ref": "#/components/schemas/DebugId"
@@ -510,7 +1195,6 @@
       },
       "UnauthorizedErrorDetails": {
         "type": "object",
-        "description": "Error details returned from the server.",
         "required": [
           "httpStatusCode",
           "errorCode",
@@ -522,28 +1206,94 @@
             "type": "integer",
             "minimum": 401,
             "maximum": 401,
-            "example": 401,
-            "description": "HTTP status code."
+            "example": 401
           },
           "errorCode": {
             "type": "string",
-            "maxLength": 128,
-            "description": "Internal error code.",
-            "example": "HPE_GL_NETWORK_NOTIFICATIONS_UNAUTHORIZED"
+            "example": "HPE_GL_NETWORK_NOTIFICATIONS_UNAUTHORIZED",
+            "maxLength": 256
           },
           "message": {
-            "type": "string",
-            "maxLength": 512,
-            "description": "Error message indicating the cause of the failure.",
-            "example": "Unauthorized request."
+            "$ref": "#/components/schemas/ErrorMessage"
           },
           "debugId": {
             "$ref": "#/components/schemas/DebugId"
           }
         }
+      },
+      "UpdateAlertConfigRequest": {
+        "type": "object",
+        "description": "Scope and input envelope for updating an existing alert configuration.\n",
+        "required": [
+          "scopeId",
+          "input"
+        ],
+        "properties": {
+          "scopeId": {
+            "type": "string",
+            "description": "Identifier of the scope to update.\n",
+            "examples": [
+              "1021882040"
+            ]
+          },
+          "scopeType": {
+            "$ref": "#/components/schemas/AlertConfigScopeType"
+          },
+          "input": {
+            "$ref": "#/components/schemas/AlertConfigUpdateInput"
+          }
+        }
       }
     },
     "responses": {
+      "AlertConfigConflictError": {
+        "description": "The request conflicts with the current configuration state.\n",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/XRateLimitLimit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/XRateLimitRemaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/XRateLimitReset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AlertConfigErrorDetails"
+            }
+          }
+        }
+      },
+      "AlertConfigDeprecatedListResponse": {
+        "description": "List of alert configurations for the requested scope.\n",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/XRateLimitLimit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/XRateLimitRemaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/XRateLimitReset"
+          },
+          "Deprecation": {
+            "$ref": "#/components/headers/Deprecation"
+          },
+          "Sunset": {
+            "$ref": "#/components/headers/Sunset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AlertConfigListResponseBody"
+            }
+          }
+        }
+      },
       "AlertConfigListResponse": {
         "description": "List of alert configurations for the requested scope.\n",
         "headers": {
@@ -560,118 +1310,86 @@
         "content": {
           "application/json": {
             "schema": {
-              "type": "object",
-              "description": "Paginated list of alert configurations.\n",
-              "required": [
-                "id",
-                "type",
-                "items",
-                "count"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "description": "Unique identifier for this collection resource.\n",
-                  "example": "network-notifications/v1/alert-config"
-                },
-                "type": {
-                  "type": "string",
-                  "description": "Resource type identifier.\n",
-                  "example": "network-notifications/alert-configs"
-                },
-                "items": {
-                  "type": "array",
-                  "description": "List of alert configuration entries in the current page.\n",
-                  "items": {
-                    "$ref": "#/components/schemas/AlertConfigResponse"
-                  }
-                },
-                "count": {
-                  "type": "integer",
-                  "description": "Number of alert configurations returned in the current page.\n",
-                  "example": 10
-                },
-                "total": {
-                  "type": "integer",
-                  "description": "Total number of alert configurations available across all pages. Present only when the request includes a `limit` parameter.\n",
-                  "example": 99
-                },
-                "offset": {
-                  "type": "integer",
-                  "description": "Zero-based index of the first item returned in this page. Present only when the request includes a `limit` parameter.\n",
-                  "example": 0
+              "$ref": "#/components/schemas/AlertConfigListResponseBody"
+            }
+          }
+        }
+      },
+      "AlertConfigMutationResponse": {
+        "description": "Result of the synchronous configuration update or rule reset.\n",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/XRateLimitLimit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/XRateLimitRemaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/XRateLimitReset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AlertConfigMutationResult"
+            },
+            "examples": {
+              "completed": {
+                "value": {
+                  "success": true,
+                  "message": "Operation completed successfully.",
+                  "name": "AP CPU Utilization"
                 }
-              },
-              "example": {
-                "count": 2,
-                "total": 99,
-                "offset": 0,
-                "items": [
-                  {
-                    "name": "AP CPU Utilization",
-                    "description": "Triggers when access point CPU usage exceeds configured thresholds.",
-                    "label": "CPU",
-                    "category": "System",
-                    "deviceType": "Access Point",
-                    "enabled": true,
-                    "ruleSource": "USER",
-                    "clearTimeout": "1H",
-                    "inherited": false,
-                    "scopeId": "1021882040",
-                    "scopeType": "GLOBAL",
-                    "rules": [
-                      {
-                        "ruleNumber": 0,
-                        "rule": {
-                          "duration": 5,
-                          "metric": "cpu_utilization",
-                          "condition": [
-                            {
-                              "severity": "CRITICAL",
-                              "expression": {
-                                "metric": "cpu_utilization",
-                                "operator": "GTE",
-                                "valueNumber": 90
-                              }
-                            },
-                            {
-                              "severity": "MAJOR",
-                              "expression": {
-                                "metric": "cpu_utilization",
-                                "operator": "GTE",
-                                "valueNumber": 80
-                              }
-                            },
-                            {
-                              "severity": "MINOR",
-                              "expression": {
-                                "metric": "cpu_utilization",
-                                "operator": "GTE",
-                                "valueNumber": 70
-                              }
-                            }
-                          ],
-                          "additionalCondition": []
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "name": "Switch CPU Utilization",
-                    "description": "Triggers when switch CPU usage exceeds configured thresholds.",
-                    "label": "CPU",
-                    "category": "System",
-                    "deviceType": "Switch",
-                    "enabled": true,
-                    "ruleSource": "SYSTEM",
-                    "clearTimeout": null,
-                    "inherited": false,
-                    "scopeId": "1021882040",
-                    "scopeType": "GLOBAL",
-                    "rules": []
-                  }
-                ]
               }
+            }
+          }
+        }
+      },
+      "AlertConfigServiceUnavailableError": {
+        "description": "The API service or gateway is temporarily unavailable. Retry the request after the indicated delay, when supplied.\n",
+        "headers": {
+          "Retry-After": {
+            "description": "Delay in seconds before retrying the request.\n",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/XRateLimitLimit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/XRateLimitRemaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/XRateLimitReset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AlertConfigErrorDetails"
+            }
+          }
+        }
+      },
+      "AlertConfigUnsupportedMediaTypeError": {
+        "description": "The request content type is not supported. Send the content type documented for this operation.\n",
+        "headers": {
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/XRateLimitLimit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/XRateLimitRemaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/XRateLimitReset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AlertConfigErrorDetails"
             }
           }
         }
@@ -806,7 +1524,31 @@
         }
       }
     },
+    "parameters": {
+      "AlertConfigName": {
+        "name": "name",
+        "in": "path",
+        "required": true,
+        "description": "The name of a predefined alert configuration returned by the list endpoint. URL-encode spaces and other reserved characters when constructing the path.\n",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "examples": [
+            "AP CPU Utilization"
+          ]
+        }
+      }
+    },
     "headers": {
+      "Deprecation": {
+        "schema": {
+          "type": "string",
+          "examples": [
+            "true"
+          ]
+        },
+        "description": "Deprecation header indicating deprecation of the API."
+      },
       "RetryAfter": {
         "schema": {
           "type": "integer",
@@ -815,6 +1557,15 @@
           "example": 60
         },
         "description": "Number of seconds to wait before retrying the request."
+      },
+      "Sunset": {
+        "schema": {
+          "type": "string",
+          "examples": [
+            "Fri, 08 Oct 2027 23:59:59 GMT"
+          ]
+        },
+        "description": "Sunset header indicating the sunset time of the API."
       },
       "XRateLimitLimit": {
         "schema": {
