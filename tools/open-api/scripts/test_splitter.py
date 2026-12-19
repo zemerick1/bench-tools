@@ -249,6 +249,59 @@ class SplitterFixtureTests(unittest.TestCase):
         results = split_spec(spec, api="fix", source_stem="core")
         self.assertEqual([item.group_id for item in results], ["uncategorized"])
 
+    def test_aoscx_internal_test_tables_are_omitted(self) -> None:
+        spec = _base()
+        spec["tags"] = [
+            {"name": "Test_Dynamic_Ephemeral"},
+            {"name": "Test_Table_One_Capability_Present"},
+            {"name": "AAA_Test_Server"},
+            {"name": "Diag_Test_Result"},
+        ]
+        spec["paths"] = {
+            "/test/ephemeral": {
+                "get": {
+                    "tags": ["Test_Dynamic_Ephemeral"],
+                    "responses": {"200": {"description": "ok"}},
+                }
+            },
+            "/test/capability": {
+                "get": {
+                    "tags": ["Test_Table_One_Capability_Present", "AAA_Test_Server"],
+                    "responses": {"200": {"description": "ok"}},
+                }
+            },
+            "/aaa/test-server": {
+                "get": {
+                    "tags": ["AAA_Test_Server"],
+                    "responses": {"200": {"description": "ok"}},
+                }
+            },
+            "/diag/test-result": {
+                "get": {
+                    "tags": ["Diag_Test_Result"],
+                    "responses": {"200": {"description": "ok"}},
+                }
+            },
+        }
+        results = {item.group_id: item for item in split_spec(spec, api="aos-cx", source_stem="core")}
+        self.assertEqual(set(results), {"aaa-test-server", "diag-test-result"})
+        self.assertNotIn("uncategorized", results)
+        self.assertEqual(results["aaa-test-server"].operation_count, 1)
+        self.assertEqual(results["diag-test-result"].operation_count, 1)
+
+    def test_non_aoscx_keeps_test_prefix_tags(self) -> None:
+        spec = _base()
+        spec["paths"] = {
+            "/test/ephemeral": {
+                "get": {
+                    "tags": ["Test_Dynamic_Ephemeral"],
+                    "responses": {"200": {"description": "ok"}},
+                }
+            }
+        }
+        results = split_spec(spec, api="fix", source_stem="core")
+        self.assertEqual([item.group_id for item in results], ["test-dynamic-ephemeral"])
+
     def test_token_path_becomes_authentication(self) -> None:
         spec = _base()
         spec["paths"] = {

@@ -842,6 +842,10 @@ def split_spec(
     categories: dict[str, str | None] = {}
 
     for path, method, operation, path_item in iter_operations(spec):
+        # AOS-CX internal OVSDB/KCONFIG tables are tagged Test_*.
+        primary = operation_tags(operation)
+        if api == "aos-cx" and primary and re.match(r"^Test_", primary[0]):
+            continue
         group_id, group_title, category, tags = assign_group(path, method, operation, grouping)
         if not tags and group_title != "Uncategorized":
             operation = deepcopy(operation)
